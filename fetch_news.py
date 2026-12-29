@@ -39,7 +39,7 @@ DETAIL_BATCH_DELAY = 13          # 第 2 步批次间停顿（秒），缓冲免
 FREE_LLM_INTEL_MANUAL_URLS = []
 FREE_LLM_INTEL_REPO = "rockbenben/free-llm-intel"
 FREE_LLM_INTEL_DIR = "docs/feeds"
-MAX_FREE_LLM_INTEL_FILES = 5
+MAX_FREE_LLM_INTEL_FILES = 10
 MAX_FREE_LLM_INTEL_PER_FILE = 3
 
 # 按优先级排队：主模型堵车 (5xx/429) 或输出异常 JSON 时自动切换
@@ -116,8 +116,8 @@ RSS_FEEDS = [
     ("Ars Technica AI", "https://arstechnica.com/ai/feed/", 3),
     ("量子位 (QbitAI)", "https://www.qbitai.com/feed", 5),
 
-# --- 关键词补漏：Bing News RSS（url= 参数直接拆出明文直链，免解码请求） ---
-(
+    # --- 关键词补漏：Bing News RSS（瘦身查询 + url= 参数明文拆链，免解码请求） ---
+    (
         "Other AI News (EN) [Bing]",
         "https://www.bing.com/news/search?q="
         + quote_plus("DeepSeek OR Kimi OR Qwen OR Grok OR GLM AI")
@@ -981,7 +981,7 @@ def fetch_raw_rss():
 
 
 def fetch_free_llm_intel_feeds():
-    """自动探测 rockbenben/free-llm-intel 的 docs/feeds/（不硬编码未核实文件名）"""
+    """自动探测 rockbenben/free-llm-intel 的 docs/feeds/（只抓 9 家目标厂商单厂 XML）"""
     items = []
     if FREE_LLM_INTEL_MANUAL_URLS:
         print(f"📡 拉取手动指定的 free-llm-intel 源 ({len(FREE_LLM_INTEL_MANUAL_URLS)} 个)...")
@@ -1001,7 +1001,7 @@ def fetch_free_llm_intel_feeds():
         api_headers["Authorization"] = f"Bearer {gh_token}"
 
     api_url = f"https://api.github.com/repos/{FREE_LLM_INTEL_REPO}/contents/{FREE_LLM_INTEL_DIR}"
-    try:    
+    try:
         resp = requests.get(api_url, headers=api_headers, timeout=12)
         if resp.status_code == 404:
             print(f"   [WARN] {FREE_LLM_INTEL_REPO}/{FREE_LLM_INTEL_DIR} 不存在，探测根目录结构...")
@@ -1018,18 +1018,19 @@ def fetch_free_llm_intel_feeds():
             print(f"   [WARN] 探测 {FREE_LLM_INTEL_REPO} 返回 HTTP {resp.status_code}，本轮跳过。")
             return items
 
-        listing = resp.json()        
+        listing = resp.json()
         if not isinstance(listing, list):
-            return items            
+            return items
 
-xml_files = [        
+        xml_files = [
             x for x in listing
             if x.get("type") == "file"
             and str(x.get("name") or "").lower().endswith((".xml", ".rss", ".atom"))
             and x.get("download_url")
         ]
-        # 去掉 [:30] 截断，下轮就能看全 h-z 有没有 openai/meta/kimi/xai/glm
-        print(f"   [DEBUG] free-llm-intel 全部订阅文件 ({len(xml_files)} 个): {', '.join(x['name'] for x in xml_files)}")
+        # 去掉 [:30] 截断，完整打印全部订阅文件以便看全 h-z 厂商
+        xml_names = ", ".join(str(x["name"]) for x in xml_files)
+        print(f"   [DEBUG] free-llm-intel 全部订阅文件 ({len(xml_files)} 个): {xml_names}")
 
         # 只挑 9 家目标厂商的单厂 XML，避开 ai21/aws_bedrock/cerebras/all 杂讯
         target_tokens = (
@@ -1052,8 +1053,8 @@ xml_files = [
             print("   [INFO] docs/feeds/ 下未匹配到目标厂商 XML，本轮跳过。")
             return items
 
-        for fobj in feed_files[:10]:        
-            fname = fobj["name"]            
+        for fobj in feed_files[:MAX_FREE_LLM_INTEL_FILES]:
+            fname = fobj["name"]
             durl = fobj["download_url"]
             try:
                 got = _parse_feed_entries(f"free-llm-intel ({fname})", durl, MAX_FREE_LLM_INTEL_PER_FILE)
@@ -1603,7 +1604,7 @@ def generate_details_step2(client, all_fresh):
 
 
 def main():
-    print("🚀 开始抓取知名 AI 情报（v4.1 · 直链源 + Bing 拆链 + free-llm-intel 探测 + 诊断日志）...")
+    print("🚀 开始抓取知名 AI 情报（v4.2 · 9 家单厂过滤 + Bing 瘦身查询 + 诊断日志）...")
     old_data = load_existing_data()
     old_tabs = build_clean_old_tabs(old_data)
 
