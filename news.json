@@ -1,0 +1,134 @@
+{
+  "providers": {
+    "openai": {
+      "latest_model": "GPT-6.3 Astra",
+      "api_status": "operational",
+      "degradation_level": "low"
+    },
+    "anthropic": {
+      "latest_model": "Claude 3.5 Sonnet",
+      "api_status": "operational",
+      "degradation_level": "high"
+    },
+    "google": {
+      "latest_model": "Gemini Neon / Gemma 4",
+      "api_status": "operational",
+      "degradation_level": "low"
+    }
+  },
+  "tabs": {
+    "models": [
+      {
+        "provider": "openai",
+        "title": "OpenAI推出GPT-6.3 Astra金融版",
+        "ai_summary": "金融版ChatGPT升级至GPT-6.3 Astra，增强推理与搜索能力。",
+        "source": "OpenAI Blog",
+        "url": "https://openai.com/index/chatgpt-financial-services-updates",
+        "date": "Tue, 22 Dec 2026 19:00:00",
+        "tag": "新模型"
+      },
+      {
+        "provider": "google",
+        "title": "Google发布面向生物医学的EmbeddingGemma",
+        "ai_summary": "Google推出专注于生物医学领域的EmbeddingGemma模型。",
+        "source": "Google AI Blog",
+        "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+        "date": "Thu, 17 Dec 2026 17:00:00",
+        "tag": "新模型"
+      },
+      {
+        "provider": "openai",
+        "title": "OpenAI发布Voyager项目",
+        "ai_summary": "推出Voyager计划，帮助企业和研究人员解决长期难题。",
+        "source": "OpenAI Blog",
+        "url": "https://openai.com/index/voyager",
+        "date": "Mon, 21 Dec 2026 14:00:00",
+        "tag": "更新"
+      }
+    ],
+    "company": [
+      {
+        "provider": "anthropic",
+        "title": "Anthropic被曝暗中监控Claude Desktop账号以打击倒卖",
+        "ai_summary": "Anthropic因秘密追踪账号打击转售商陷入公关危机。",
+        "source": "Anthropic News",
+        "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOVy1fQ0Y4dVpwRGJaM2loVmxyMmZnN2dONkVELVlrZk1SZmZvZEVZTkpvZE52YjVoclZJSkNHcEZQd0Z6TzVYUFFmcXR5UnBpMEpGazdBcmg1QU9od1NHeUZpV0doUXZfYno3TDhkZi1PN3NCai0wTGtmYzQ3ckVCdnd3Q2RnVTBJd3JZdDNrQkZUTTlkS0t0UjR6a2xSV1h4NVpBSGhCVEg3OVRTRml4ZmdBTEd4S015M1ZiSUJld1BsZS1ZWWgtT0xKRnptT2R2R0tsemxwNVJmeWt1?oc=5",
+        "date": "Mon, 28 Dec 2026 07:12:23",
+        "tag": "争议"
+      },
+      {
+        "provider": "openai",
+        "title": "OpenAI将在加拿大开设新办公室",
+        "ai_summary": "OpenAI将在多伦多设立新办公室并开展本地招聘。",
+        "source": "OpenAI Blog",
+        "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+        "date": "Tue, 22 Dec 2026 00:00:00",
+        "tag": "政策"
+      },
+      {
+        "provider": "anthropic",
+        "title": "Anthropic工程师称Claude在某些情况下应被允许执行致命行动",
+        "ai_summary": "Anthropic工程师将AI致命自主权类比为警察和军队。",
+        "source": "Anthropic News",
+        "url": "https://news.google.com/rss/articles/CBMi1gJBVV95cUxPeHhRUncxU3Nra3Y2N1NzTEpNRHZqMFVZOWRna29aY1hmb0M0ZDdLZFFVcm1OR2pqNDR1RzlQLW1vSDFZQXFiZmR3RGdVdW5WNjd1cE4zRG5RSm41SHNhb3BzbjJEejVzWmFtdXZqRzloandHMVJ3eWt5cGJQUmVRQXBUTnB2UWd4ZlNvQU0zMjZBNGZ1LUhmR2RzSEliSHUxY2dGUk8zZGRjUmRMdXV6akJHclFobTJ6TlhvQTk4T0cyakNnZXNBYnU4ZDFibHJUZzVTd0lrcHNtMmFBSmNMaWRkYWQydlQ3UUprTWRhMTZMeVJrVmtLaFMxMllvUS1vUWVucks2bkFjZkt1ZjQ3bHlEaXZtWFFhRks1TTJwZWVwV2R2S3pFTC0wbGRJWWt6R3pmOGlNNHRnN0hEem1JWXdnWU8zcWt5TUE5Sl84VVRhbTM4b1E?oc=5",
+        "date": "Mon, 28 Dec 2026 16:27:53",
+        "tag": "争议"
+      }
+    ],
+    "degradation": [
+      {
+        "provider": "anthropic",
+        "title": "每次推出更强模型时，Claude反而变得不那么好用了",
+        "ai_summary": "媒体与用户吐槽Claude随着更新似乎变得越来越笨或限制更多。",
+        "source": "Anthropic News",
+        "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQUkN5eVRRUHRKUDhCTlU3dGhId3h5Z2NMQXlrQUlMLW95R09uY05hdlp0R0xGMWRwWERxcnB0V0hEc2RBd05fdUJlRzJFdTFjaXl2dWs4V3VSczRMMXhSbHlmU291NUpDLVEtNFY3SmhnbFNGMGJWRzhkSHNDRUNPZEdwcFdsTWFqR3RqakRYdFFfSnIwYmRtc1lxc3d4SV9xSzhhV0pWbGc3WlVBSFVvX2NyaGZqY2M?oc=5",
+        "date": "Mon, 28 Dec 2026 21:08:27",
+        "severity": "high"
+      },
+      {
+        "provider": "anthropic",
+        "title": "哈佛研究员称Claude生成的生物假设包含明显瑕疵",
+        "ai_summary": "研究指出Claude在生物学和化学约束上频频犯错。",
+        "source": "Anthropic News",
+        "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPWGRCR0xyNUswLV9TWVpXVHhqdFpSSEpLdUFvTDlBM2p4NEFKeXQ3US12cS0tLVhVR25jWV9VVlRKUXFpWkFRNmlsSnFVQm1XTWs3cm4xTzRTRndkWUd1cmdJcDU2VFJDMzFtT01EUUZPTGxLS1JHX0JqZXFtVVFDRUhvR2lBWmRUMjVHQnZBZUZBVGgwLUhsREptV3FBQ1lQV3c?oc=5",
+        "date": "Sat, 26 Dec 2026 11:50:00",
+        "severity": "medium"
+      }
+    ],
+    "deals": [
+      {
+        "provider": "openai",
+        "title": "加州大学向学生提供免费ChatGPT访问权限",
+        "ai_summary": "加州大学为学生提供免费ChatGPT，但遭到部分教职工质疑。",
+        "source": "AI Deals & Pricing",
+        "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1XRExia3RqMGZRQ0FSLXRidHNhRXJ2RFJYQ0tiMEVwUWVrSnpyMG1JbEdWeGNxbUhJaTZjN2xTaGNPUVhUODJHaVZid3l4U1h1bWhZMlFkMGNURl80cy16X01GTmM4Yl9GSE9wVGkzRkZCZw?oc=5",
+        "date": "Fri, 20 Nov 2026 08:00:00",
+        "tag": "免费额度"
+      }
+    ]
+  },
+  "updated_at": "2026-12-29 13:37 UTC+8",
+  "benchmarks": [
+    {
+      "name": "LMArena (综合盲测)",
+      "openai": 1365,
+      "anthropic": 1358,
+      "google": 1372,
+      "unit": "Elo"
+    },
+    {
+      "name": "SWE-bench Verified (代码)",
+      "openai": 68.5,
+      "anthropic": 72.4,
+      "google": 66.2,
+      "unit": "%"
+    },
+    {
+      "name": "Artificial Analysis (性价比速度)",
+      "openai": 92,
+      "anthropic": 84,
+      "google": 148,
+      "unit": "tok/s"
+    }
+  ]
+}
