@@ -1,13 +1,19 @@
 import json
 import os
+import time
 from datetime import datetime, timezone, timedelta
 import feedparser
 import requests
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 # ===== 配置区 =====
-MODEL_NAME = "gemini-3.8-flash"  # 可按需换成 gemini-3.5-flash-lite 或 gemini-4-hydrogen
+# 按优先级排队：主模型堵车 (503) 就自动切下一个
+MODEL_CANDIDATES = [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-4-hydrogen",
+]
 HEADERS = {"User-Agent": "AI-Big-Three-Radar/1.0 (Personal Dashboard)"}
 
 # RSS 情报源（官方博客 + 新闻聚合 + Reddit 社区）
@@ -70,7 +76,7 @@ def fetch_raw_rss():
 
 
 def analyze_with_gemini(raw_items, api_statuses):
-    """一次性调用 Gemini 完成分类、去重、降智评估与一句话中文总结"""
+    """一次性调用 Gemini 完成分类、去重、降智评估与一句话中文总结（带重试与备用模型切换）"""
     client = genai.Client()  # 自动读取环境变量 GEMINI_API_KEY
 
     prompt = f"""
@@ -107,14 +113,31 @@ def analyze_with_gemini(raw_items, api_statuses):
 {json.dumps(raw_items, ensure_ascii=False)}
 """
 
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.2,
-        ),
-    )
+    response = None
+    last_err = None
+    for model_name in MODEL_CANDIDATES:
+        for attempt in range(2):
+            try:
+                print(f"🤖 尝试调用 {model_name} (第 {attempt + 1} 次)...")
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.2,
+                    ),
+                )
+                break
+            except errors.ServerError as e:
+                last_err = e
+                print(f"[WARN] {model_name} 暂时拥堵 (503)，5 秒后重试...")
+                time.sleep(5)
+        if response is not None:
+            break
+
+    if response is None:
+        raise last_err
+
     return json.loads(response.text)
 
 
