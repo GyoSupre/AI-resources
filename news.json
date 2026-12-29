@@ -120,7 +120,7 @@
         "source": "Google AI Blog",
         "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
         "date": "2026-12-18",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -142,7 +142,7 @@
         "source": "Google AI Blog",
         "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
         "date": "2026-12-28",
-        "is_new": true,
+        "is_new": false,
         "tag": "更新"
       },
       {
@@ -160,7 +160,7 @@
         "source": "TechCrunch AI",
         "url": "https://techcrunch.com/2026/12/28/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots",
         "date": "2026-12-28",
-        "is_new": true,
+        "is_new": false,
         "tag": "实测"
       },
       {
@@ -182,7 +182,8 @@
             "url": "https://openai.com/index/chatgpt-financial-services-updates"
           }
         ],
-        "is_new": false
+        "is_new": false,
+        "detail_article": "OpenAI 宣布面向金融机构与专业分析师推出全新专用版 ChatGPT。该版本核心接入了最新的前沿模型 GPT-6.3 Astra，重点强化了金融逻辑推理与多模态数据处理能力。\n\n新功能包括高度优化的金融专属搜索引擎、深度的上市公司标的筛选工具，并扩展了底层实时财经数据库。旨在辅助从业者快速完成公司财报深度审阅、市场异动追踪以及复杂投资逻辑的自动化归纳。"
       },
       {
         "provider": "anthropic",
@@ -287,7 +288,8 @@
             "url": "https://openai.com/index/animating-worlds"
           }
         ],
-        "is_new": false
+        "is_new": false,
+        "detail_article": "OpenAI 官方博客发布名为 Animating Worlds 的全新项目深度预览。与传统黑盒式“文生视频”只能整段重绘不同，该项目聚焦于创作管线的实际需求，允许数字艺术家利用 AI 生成并交互式修改全可编辑动画。\n\n技术不仅能控制整体场景动力学，还支持分层、骨骼或局部形变的精细调整，标志着生成式视觉模型正从不可控的单纯展示向生产级专业工作流大步迈进。"
       },
       {
         "provider": "openai",
@@ -335,6 +337,32 @@
       }
     ],
     "company": [
+      {
+        "id": "5ed8f51e3d",
+        "provider": "anthropic",
+        "title": "Anthropic 遭遇信评缺失与估值承压，社区对其封锁政策情绪跌入冰点",
+        "ai_summary": "Anthropic 上市后投资级信评难产，遭遇资本降温与开发者口碑双重打击。",
+        "detail_article": "在公开上市（IPO）五周后，Anthropic 依旧未能斩获投资级信用评级，随着 AI 债务融资市场急剧降温与新模型竞争加剧，其二级市场股价持续下挫，部分观察机构警告过去五个月 AI 概念股整体回撤超 50%。\n\n与此同时，Anthropic 在开发者社区中的口碑恶化。针对其接连出台的设备指纹采集与模型严苛审查，Hacker News 甚至出现其是否正变成“科技界最不受欢迎公司”的百人热议帖，反映出商业化变现与极客极化价值观之间的尖锐矛盾。",
+        "sources": [
+          {
+            "name": "TIKR",
+            "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5"
+          },
+          {
+            "name": "Substack",
+            "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5raTRzek5uVS1BOXFSRVd0YWN0MGpFSFM3TXY0UGVDNzJsNVExZjg3dnY2V3REUlpSWUxYUU1BQUFzdHJRVDJSNWdzREFwT0dUUHpXeWZDVUEwSnVBUnZBaFBUNVRNSG10WDU4UWVMUGlsT0ZmUW9Gbmp3?oc=5"
+          },
+          {
+            "name": "Hacker News",
+            "url": "https://news.ycombinator.com/item?id=51100230"
+          }
+        ],
+        "source": "TIKR",
+        "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "社区热议"
+      },
       {
         "provider": "anthropic",
         "title": "Anthropic 工程师就“赋予 AI 致命自治权”发表争议言论引发轩然大波",
@@ -392,6 +420,10 @@
           {
             "name": "Hacker News 讨论",
             "url": "https://news.ycombinator.com/item?id=51062008"
+          },
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/openai-safety-cases-update"
           }
         ],
         "is_new": false,
@@ -464,6 +496,10 @@
           {
             "name": "Axios",
             "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQTWh6MERXandLRWtJY0JUOC04X2hYS0lZT2xZbkE2NzFQeHVleHdSc0Q5R1lWd2dyQXhSTTBxLXphbFZsSXdsbW5NRnBDcTg0R0k2WWwwV1JzaGZyTVZmZklqaVcwblJJVnNHNXNueWRpVUE4b2NZXzBSUGRMTE5nelRqQndfUQ?oc=5"
+          },
+          {
+            "name": "The Verge AI",
+            "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
           }
         ],
         "is_new": false,
@@ -509,9 +545,14 @@
           {
             "name": "Hacker News (Gemini)",
             "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini"
+          },
+          {
+            "name": "Hacker News",
+            "url": "https://news.ycombinator.com/item?id=51074534"
           }
         ],
-        "is_new": false
+        "is_new": false,
+        "detail_article": "Google DeepMind 团队宣布为 Gemini 系列模型部署专用的密码分析（Cryptanalysis）安全防护机制，重点限制大模型被逆向利用于破解加密算法、利用零日密码漏洞或实施高危网络攻击。\n\n该举措在 Hacker News 等安全圈引发广泛热议。部分研究者支持针对前沿密码破译设置红线，但亦有大量白帽黑客与学术界担忧，过度的密码学防护围栏可能误伤合法的安全审计、漏洞修复与正规密码学学术推导。"
       },
       {
         "provider": "openai",
@@ -569,50 +610,6 @@
         ],
         "key_points": [],
         "is_new": false
-      },
-      {
-        "provider": "anthropic",
-        "title": "Anthropic 被曝在 Claude Desktop 中潜藏设备扫描模块引发隐私风暴",
-        "ai_summary": "用户发现 Claude Desktop 包含隐蔽的设备扫描和防黄牛检测模块，遭到社区强烈抵制。",
-        "key_points": [
-          "安全研究员在 Claude Desktop 中发现未公开明示的设备检查与防诈骗测试模块，被社区戏称为“间谍软件”。",
-          "官方随后发布公告并被迫着手移除该测试模块，相关讨论引发了用户对客户端隐私的大规模信任危机（热议项目如 DeClaude）。",
-          "用户发现 Claude Desktop 曾悄悄运行名为“Umber Finch”的隐藏检测组件，能够统计按键次数、检查开放端口并扫描硬件以检测防滥用违规。",
-          "事件曝光后引发巨大隐私争议与“间谍软件”指控，促使 Anthropic 紧急禁用并删除了该防欺诈测试模块。"
-        ],
-        "source": "Anthropic News",
-        "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPZDNEak96dk9mRHJYWlhkdS0xa1dkdjVBTTFKd1o1SFFQdTRlbEpORE55eG9JbGZtR3NPUmJnUGlMMzBUR1ltUmlRMFFhbzRhUi1JWDR4M2dVVjN5aTFPLWF1NU5iNHRlX1NMYzRsd21seHZuMEJNS2NxYnZDNkRVcVhZZw?oc=5",
-        "date": "Mon, 28 Dec 2026 11:49:51",
-        "id": "a35e095f1a",
-        "sources": [
-          {
-            "name": "Anthropic News",
-            "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPZDNEak96dk9mRHJYWlhkdS0xa1dkdjVBTTFKd1o1SFFQdTRlbEpORE55eG9JbGZtR3NPUmJnUGlMMzBUR1ltUmlRMFFhbzRhUi1JWDR4M2dVVjN5aTFPLWF1NU5iNHRlX1NMYzRsd21seHZuMEJNS2NxYnZDNkRVcVhZZw?oc=5"
-          },
-          {
-            "name": "Anthropic News",
-            "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNWFlUSlVWbm96OU5lZHZNcjJkbWx2d3oxTHB6VHZpX1Q5M3dWcGs4SEdYY3RMMGt6QUQ1MWNRU3huQ2M3azk0SUlvajgwd2t0dmlIWFhOYmpEWEtpYUo0M1A4VXJ5Y1haMW9DRDF2elRMUHpBOWk4QlhnZ0NRMDhsdWtQWS1pdElqcE1FajFIQi1Vd055YVFIMWl0dGprdw?oc=5"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://news.ycombinator.com/item?id=51097445"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://news.ycombinator.com/item?id=51093837"
-          },
-          {
-            "name": "DeClaude",
-            "url": "https://de-claude.net"
-          },
-          {
-            "name": "Hacker News (Ask HN)",
-            "url": "https://news.ycombinator.com/item?id=51100230"
-          }
-        ],
-        "is_new": false,
-        "tag": "波动反馈",
-        "detail_article": "独立社区追踪站 DeClaude（de-claude.net）近日上线，号召开发者取消 Claude 订阅并迁移至替代工具。网站汇总了近期引发不满的系列变更，包括官方封号潮、Claude 5.6 API 停止流式返回增量思考摘要，以及有法律 AI 实验室反映 Opus 5.6 拒答分词器任务后，团队已转投 Gemini 4 Neon 与 Astra 6.3。\n\n与此同时，Hacker News 上关于“Anthropic 是否已成功成为科技界最受厌恶公司”的提问引发热议，多位网友指责其背离最初的安全承诺，且对用户和科研人员的批评置若罔闻。"
       },
       {
         "provider": "anthropic",
@@ -1001,5 +998,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底）",
-  "updated_at": "2026-12-29 18:42 UTC+8"
+  "updated_at": "2026-12-29 20:52 UTC+8"
 }
