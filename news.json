@@ -8,28 +8,32 @@
           "tier": "旗舰",
           "note": "全模态旗舰·24h 长推理",
           "price_in": 8.0,
-          "price_out": 40.0
+          "price_out": 40.0,
+          "price_note": ""
         },
         {
           "name": "GPT-6.2 Sol",
           "tier": "主力",
           "note": "编码与规模化代理主力",
           "price_in": 2.0,
-          "price_out": 10.0
+          "price_out": 10.0,
+          "price_note": ""
         },
         {
           "name": "GPT-6.1 Terra",
           "tier": "均衡",
           "note": "视觉推理·电脑操作",
           "price_in": 1.0,
-          "price_out": 5.0
+          "price_out": 5.0,
+          "price_note": ""
         },
         {
           "name": "GPT-6 Luna",
           "tier": "轻量",
           "note": "极低价海量吞吐",
           "price_in": 0.1,
-          "price_out": 0.5
+          "price_out": 0.5,
+          "price_note": ""
         }
       ],
       "api_status": "operational"
@@ -42,28 +46,32 @@
           "tier": "旗舰",
           "note": "AA 综合第 1·12/21 最新",
           "price_in": 4.0,
-          "price_out": 20.0
+          "price_out": 20.0,
+          "price_note": ""
         },
         {
           "name": "Claude Fable 5.2",
           "tier": "重型",
           "note": "超难研究·多代理编排",
           "price_in": 8.0,
-          "price_out": 40.0
+          "price_out": 40.0,
+          "price_note": ""
         },
         {
           "name": "Claude Sonnet 5.6",
           "tier": "主力",
           "note": "日常 IDE 写码与审阅",
           "price_in": 2.0,
-          "price_out": 10.0
+          "price_out": 10.0,
+          "price_note": ""
         },
         {
           "name": "Claude Haiku 5.5",
           "tier": "轻量",
           "note": "极速路由与子代理",
           "price_in": 0.1,
-          "price_out": 0.5
+          "price_out": 0.5,
+          "price_note": ""
         }
       ],
       "api_status": "operational"
@@ -76,35 +84,208 @@
           "tier": "旗舰",
           "note": "深度核验·低幻觉科研",
           "price_in": 4.0,
-          "price_out": 20.0
+          "price_out": 20.0,
+          "price_note": ""
         },
         {
           "name": "Gemini 4 Neon",
           "tier": "进阶",
           "note": "Google AA 最高分·工程",
           "price_in": 3.0,
-          "price_out": 15.0
+          "price_out": 15.0,
+          "price_note": ""
         },
         {
           "name": "Gemini Helium",
           "tier": "日常",
           "note": "12/18 最新高效主力",
           "price_in": 1.5,
-          "price_out": 7.5
+          "price_out": 7.5,
+          "price_note": ""
         },
         {
           "name": "Gemini 3.5 Flash-Lite",
           "tier": "极速",
           "note": "全场最快出字·最低价",
           "price_in": 0.3,
-          "price_out": 2.5
+          "price_out": 2.5,
+          "price_note": ""
         }
-      ],
-      "api_status": "operational"
+      ]
+    },
+    "meta": {
+      "latest_model": "Muse Wonder Full",
+      "model_lineup": [
+        {
+          "name": "Muse Wonder Full",
+          "tier": "旗舰",
+          "note": "订阅专属·全模态长代理",
+          "price_in": null,
+          "price_out": null,
+          "price_note": "订阅专属"
+        },
+        {
+          "name": "Muse Wonder",
+          "tier": "API 主力",
+          "note": "开放 API·全模态长任务",
+          "price_in": 4.0,
+          "price_out": 20.0,
+          "price_note": ""
+        }
+      ]
+    },
+    "kimi": {
+      "latest_model": "Kimi K3.2 Flash",
+      "model_lineup": [
+        {
+          "name": "Kimi K3.2 Flash",
+          "tier": "极速主力",
+          "note": "12/25 最新·办公高性价比",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_note": ""
+        },
+        {
+          "name": "Kimi K3.1 Pro",
+          "tier": "旗舰",
+          "note": "2.8T 大参数·终端研究强",
+          "price_in": 2.0,
+          "price_out": 10.0,
+          "price_note": ""
+        }
+      ]
+    },
+    "deepseek": {
+      "latest_model": "DeepSeek V4.1 Flash 1214",
+      "model_lineup": [
+        {
+          "name": "DeepSeek V4.1 Flash 1214",
+          "tier": "主力",
+          "note": "12/14 更新·错峰极低价",
+          "price_in": 0.3,
+          "price_out": 1.2,
+          "price_note": "错峰 $0.15/$0.60"
+        }
+      ]
+    },
+    "qwen": {
+      "latest_model": "Qwen4 Max",
+      "model_lineup": [
+        {
+          "name": "Qwen4 Max",
+          "tier": "旗舰",
+          "note": "阿里闭源旗舰·低价均衡",
+          "price_in": 1.5,
+          "price_out": 4.5,
+          "price_note": ""
+        }
+      ]
+    },
+    "glm": {
+      "latest_model": "GLM-5.4",
+      "model_lineup": [
+        {
+          "name": "GLM-5.4",
+          "tier": "旗舰",
+          "note": "Loop 架构·原生视觉前端",
+          "price_in": 1.4,
+          "price_out": 4.4,
+          "price_note": ""
+        }
+      ]
+    },
+    "xai": {
+      "latest_model": "Grok 4.7",
+      "model_lineup": [
+        {
+          "name": "Grok 4.7",
+          "tier": "旗舰",
+          "note": "长时编码与自校验",
+          "price_in": 2.0,
+          "price_out": 6.0,
+          "price_note": ""
+        }
+      ]
     }
   },
   "tabs": {
     "models": [
+      {
+        "id": "6b7bfda5c5",
+        "provider": "kimi",
+        "title": "月之暗面发布轻量化模型 Kimi K3.2 Flash",
+        "ai_summary": "主打高速度与低延迟推理，全面推向多场景应用。",
+        "detail_article": "据《华尔街日报》（WSJ）报道，中国人工智能初创企业月之暗面（Moonshot AI）推出了全新轻量化模型 Kimi K3.2 Flash。该模型主打更低廉的使用成本与更快的响应速度，重点优化了高速度与低延迟推理表现，旨在降低模型调用门槛并加速推向更多实际应用场景。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "WSJ",
+            "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNVjduZVdTa0ViRjZETFBzZFVFQ0J0ZmlCNnpLWmE4YkN4azZzQl83TGFSSkJwLUx6amd6SFp3Mkthbk5GdGJHbTlmaXlMUkRuSDNGdmZjbjB1LWdMTzVnbTRNaFN1clhPSTN0eE4tbEhCR0tZY0FOTkVsSmtSbk5nMjJmVF9YTThGRVVaQkRTVXc3Zw?oc=5"
+          }
+        ],
+        "source": "WSJ",
+        "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNVjduZVdTa0ViRjZETFBzZFVFQ0J0ZmlCNnpLWmE4YkN4azZzQl83TGFSSkJwLUx6amd6SFp3Mkthbk5GdGJHbTlmaXlMUkRuSDNGdmZjbjB1LWdMTzVnbTRNaFN1clhPSTN0eE4tbEhCR0tZY0FOTkVsSmtSbk5nMjJmVF9YTThGRVVaQkRTVXc3Zw?oc=5",
+        "date": "2026-12-22",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
+        "id": "b0a2d38bb5",
+        "provider": "meta",
+        "title": "Meta 推出视频生成模型 Muse Video 2",
+        "ai_summary": "支持生成 30 秒高清视频，已集成至外部创意平台。",
+        "detail_article": "据科技媒体 The Next Web 报道，外部创意视频平台 Higgsfield 已正式接入 Meta 推出的全新视频生成模型 Muse Video 2。该模型支持生成长达 30 秒的高清视频片段，此次集成使创作者能够直接借助 Muse Video 2 的视频生成能力开展内容创作。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "The Next Web",
+            "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWVCRTRUdVRvSTZSVFZKdGtnSlhjZ2l3QXg4Y3gzZTZIbVpGeTR6cG4wazZzQk5NeTcxRWR4YXJlVnZZWnFWSVpQellfTXNLd2RaT3hJYmdBV19PWWlITDlrMEFDYlFfRy1CeThnLVpGT0JOTDR4b0dseXZUa2pPMVlvTFo?oc=5"
+          }
+        ],
+        "source": "The Next Web",
+        "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWVCRTRUdVRvSTZSVFZKdGtnSlhjZ2l3QXg4Y3gzZTZIbVpGeTR6cG4wazZzQk5NeTcxRWR4YXJlVnZZWnFWSVpQellfTXNLd2RaT3hJYmdBV19PWWlITDlrMEFDYlFfRy1CeThnLVpGT0JOTDR4b0dseXZUa2pPMVlvTFo?oc=5",
+        "date": "2026-12-28",
+        "is_new": true,
+        "tag": "更新"
+      },
+      {
+        "id": "17c63f2760",
+        "provider": "meta",
+        "title": "Meta 开源音乐音源分离模型 Stem Fission",
+        "ai_summary": "开源全新架构，可高精度分离人声、鼓、贝斯等音频轨。",
+        "detail_article": "Meta 研发团队负责人 Reuben 在 Hacker News 社区宣布开源全新的音乐音源分离模型 Stem Fission。该模型可将完整歌曲精确分离出人声、鼓、贝斯及其他乐器音轨。作为 Meta 此前 Demucs 模型的后续进阶研究，Stem Fission 不仅在 MUSDB18-HQ 基准测试中取得了全新的 SOTA 成绩，其盲听测试表现也获得了团队的高度评价，在社区内引发了广泛讨论。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "Hacker News (Grok)",
+            "url": "https://news.ycombinator.com/item?id=51094636"
+          }
+        ],
+        "source": "Hacker News (Grok)",
+        "url": "https://news.ycombinator.com/item?id=51094636",
+        "date": "2026-12-28",
+        "is_new": true,
+        "tag": "开源"
+      },
+      {
+        "id": "9109c26c32",
+        "provider": "qwen",
+        "title": "研究团队借助精益形式化证明显著提升 Qwen 数学能力",
+        "ai_summary": "结合黎曼猜想形式化验证，大幅跃升通义千问数学推理。",
+        "detail_article": "据 Hacker News 社区讨论，一项关于提升通义千问（Qwen）数学能力的研究引发热议。该研究借助精益（Lean）形式化证明技术，并结合黎曼猜想的形式化验证，大幅跃升了 Qwen 大模型在复杂数学逻辑与推理任务中的表现。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "Hacker News (Qwen)",
+            "url": "https://news.ycombinator.com/item?id=51080492"
+          }
+        ],
+        "source": "Hacker News (Qwen)",
+        "url": "https://news.ycombinator.com/item?id=51080492",
+        "date": "2026-12-28",
+        "is_new": true,
+        "tag": "实测"
+      },
       {
         "id": "6bce76f242",
         "provider": "google",
@@ -216,6 +397,10 @@
           {
             "name": "The Verge",
             "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOdHk3Q2ROVDhlS043SFNxckZObUpWdnhYV183UTVrZlgta1lTa3h4cnBJVUhUSUJSTXNIU2tHTTl2bVMtRElvZGozWGdIRGY2ZElqUjZ5bHRUUHdtT3JTS1MxVEdqT2Fsc0JQdDlERi1MdHpnNWpSaENONWhhODA4Qm45U21LcWQwMm5PLTgxa1pDWVdWeDBVRXB5V1NHSzA?oc=5"
+          },
+          {
+            "name": "CNBC",
+            "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPT2tWdXQxSlM5UU5QVjRpLUt3SjdXN08yZ29BTDN6TDQ3dGw1VVZlOWlOQ2h4VEZXM3lyNWpUb0xvSTdpUmtDU0prUlYtRHBsOFZqSkt2cjBtTGo1RUFpSjN6T0FZdG0wcDUwQTF5ZGR1ZmhXTkhMWnhrOWt5ektlWEVB0gGHAUFVX3lxTE5FUFUyM1VybXJQSlFEamRBY1BndTFHWGRObklKeXp3WXVCUjVSdGk3bFJJb0M0eVRXR1VzdmlfWmRJOTZDS1dIXy04c1gxUHB1T1U5UzVjWUZJSmVTRm1uUWFId1Y3ZjIySnBPRm1uaVY1a1JxdGZ3d29hTHhtTlpPMHJsWE9sOA?oc=5"
           }
         ],
         "is_new": false,
@@ -338,6 +523,67 @@
     ],
     "company": [
       {
+        "id": "0338bda46e",
+        "provider": "deepseek",
+        "title": "DeepSeek 三大服务突发异常，系当月第 9 次服务故障",
+        "ai_summary": "多项核心服务短时不可用，官方紧急修复后恢复访问。",
+        "detail_article": "据新浪财经报道，DeepSeek 旗下三大核心服务突发异常故障，导致多项服务短时不可用。官方随后展开紧急修复并逐步恢复访问。据统计，这已是该平台当月发生的第 9 次服务中断，密集的故障情况也引发了市场与用户对其服务高并发承载力及系统稳定性的持续关注。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "新浪财经",
+            "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE0wMklTdC1xd21XU0YxV0lUWE5ERGZVQ0xiS1ExVnZpeHpsWUlRSXNLZWxMY1BGbWVaclM1UE5HOENZTkEwcFJfdzJmSVN4SE9kaDFOa0k2TVE2ZDdEczFUQ0VCcGgyUzJVWk5QTVFJakNjRFgzN0Q2Qg?oc=5"
+          }
+        ],
+        "source": "新浪财经",
+        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE0wMklTdC1xd21XU0YxV0lUWE5ERGZVQ0xiS1ExVnZpeHpsWUlRSXNLZWxMY1BGbWVaclM1UE5HOENZTkEwcFJfdzJmSVN4SE9kaDFOa0k2TVE2ZDdEczFUQ0VCcGgyUzJVWk5QTVFJakNjRFgzN0Q2Qg?oc=5",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "波动反馈"
+      },
+      {
+        "id": "fb11133caa",
+        "provider": "deepseek",
+        "title": "DeepSeek 研究员预言：2027 年底 AI 能力将强大到难以想象",
+        "ai_summary": "呼吁从业者主动适应技术跃进，不可坐等模型自发迭代。",
+        "detail_article": "据联合早报与上观新闻报道，DeepSeek 一位研究员公开发表观点预言，到明年底人工智能的能力将演进到“难以想象”的强大水平。该研究员同时强调，从业者与外界绝不能处于“大睡”状态、消极坐等模型能力自发提升，而应主动适应并把握这一轮技术突进，积极投入实际构建与落地演进。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "联合早报",
+            "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1MWHhkaFFlR1FhS0VqaW9lb1A5dEd3eWpIUHRidFZYZEtUaUJRemE4UkhlQ01HU0VZYmE0dDcxY1J2S00yTDNRRHZpZ08wWFF5ZzdDbGFHYkxmTW5YbnBfWGRtRnE2OENWYnNj?oc=5"
+          },
+          {
+            "name": "上观新闻",
+            "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9QWGFWdWFrTXlqRHNaS3hYb0RRWkFsWkJBeDdZNEI0Tk1uX3E0M3dJdTVZTjJfcXVaTXhmckZMenRHeExfNE5pSFk2b19JZ1ZHZnM2SU5HVVZzeDI5OHFF?oc=5"
+          }
+        ],
+        "source": "联合早报",
+        "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1MWHhkaFFlR1FhS0VqaW9lb1A5dEd3eWpIUHRidFZYZEtUaUJRemE4UkhlQ01HU0VZYmE0dDcxY1J2S00yTDNRRHZpZ08wWFF5ZzdDbGFHYkxmTW5YbnBfWGRtRnE2OENWYnNj?oc=5",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "社区热议"
+      },
+      {
+        "id": "3b59c25fcc",
+        "provider": "deepseek",
+        "title": "DeepSeek 与月之暗面加大采用华为昇腾芯片以降低英伟达依赖",
+        "ai_summary": "受出口政策预期收紧影响，两家头部加速转向国产算力。",
+        "detail_article": "据外媒 AI Weekly 报道，国内领先的 AI 研发机构 DeepSeek 与月之暗面（Moonshot）正逐步扩大对华为昇腾（Ascend）系列芯片的采用规模。此举旨在降低对英伟达芯片的单一依赖，在外部供应链与出口政策面临收紧预期的背景下，两家头部大模型团队正加快推进国产算力适配与软硬件生态的协同迁移。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "AI Weekly",
+            "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPc2JDMkd0ZExFc3ZfeUEtVWk1aEJ4cXpUUi03M3BzVFhQd1A4ck5wVkFtZ2RTVnR3MV9zT0FqX0tDNnlLblJQbXNuMTZjWWpwVGRVUjVuQ2RteXdYVnhoc2hoYUtLaS1YWG5wTjA3Z1dyNWNrZUpfMVJZOE50QkdoeTBTT1BiSEdqczRKaEZ3NjFCSzBPMWc?oc=5"
+          }
+        ],
+        "source": "AI Weekly",
+        "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPc2JDMkd0ZExFc3ZfeUEtVWk1aEJ4cXpUUi03M3BzVFhQd1A4ck5wVkFtZ2RTVnR3MV9zT0FqX0tDNnlLblJQbXNuMTZjWWpwVGRVUjVuQ2RteXdYVnhoc2hoYUtLaS1YWG5wTjA3Z1dyNWNrZUpfMVJZOE50QkdoeTBTT1BiSEdqczRKaEZ3NjFCSzBPMWc?oc=5",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "政策"
+      },
+      {
         "id": "5ed8f51e3d",
         "provider": "anthropic",
         "title": "Anthropic 遭遇信评缺失与估值承压，社区对其封锁政策情绪跌入冰点",
@@ -360,7 +606,7 @@
         "source": "TIKR",
         "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5",
         "date": "2026-12-29",
-        "is_new": true,
+        "is_new": false,
         "tag": "社区热议"
       },
       {
@@ -500,6 +746,14 @@
           {
             "name": "The Verge AI",
             "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+          },
+          {
+            "name": "The Verge AI",
+            "url": "https://news.ycombinator.com/item?id=51101985"
+          },
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://news.ycombinator.com/item?id=51100230"
           }
         ],
         "is_new": false,
@@ -553,27 +807,6 @@
         ],
         "is_new": false,
         "detail_article": "Google DeepMind 团队宣布为 Gemini 系列模型部署专用的密码分析（Cryptanalysis）安全防护机制，重点限制大模型被逆向利用于破解加密算法、利用零日密码漏洞或实施高危网络攻击。\n\n该举措在 Hacker News 等安全圈引发广泛热议。部分研究者支持针对前沿密码破译设置红线，但亦有大量白帽黑客与学术界担忧，过度的密码学防护围栏可能误伤合法的安全审计、漏洞修复与正规密码学学术推导。"
-      },
-      {
-        "provider": "openai",
-        "title": "OpenAI 更新训练安全评估体系并在加拿大多伦多设立新办事处",
-        "ai_summary": "OpenAI 规范模型训练停机决策标准，同时加速北美本土化工程招聘。",
-        "key_points": [
-          "公布了模型训练安全案例（Safety Cases）评估更新，将系统对齐、隔离围栏和持续监控作为决定是否暂停训练的硬指标。",
-          "正式设立多伦多办公室以吸纳加拿大顶级 AI 人才，扩大在供应链管理和金融文档智能领域的落地渗透。"
-        ],
-        "source": "OpenAI Blog",
-        "url": "https://openai.com/index/openai-safety-cases-update",
-        "date": "2026-12-22",
-        "tag": "政策",
-        "id": "c0efd3bb69",
-        "sources": [
-          {
-            "name": "OpenAI Blog",
-            "url": "https://openai.com/index/openai-safety-cases-update"
-          }
-        ],
-        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -727,49 +960,23 @@
     ],
     "deals": [
       {
-        "provider": "anthropic",
-        "title": "Anthropic IPO 后股价持续低迷，投资级信用评级缺失引发资本担忧",
-        "ai_summary": "上市数周的 Anthropic 尚未获得投资级信用评级，在 AI 债务市场降温背景下面临融资压力。",
-        "key_points": [
-          "在 AI 基础设施投入巨大且债市降温的当下，缺乏投资级评级可能对其后续资金链和资本运作带来挑战。",
-          "分析人士正密切关注其股价表现及后续的宏观财务健康状况。"
-        ],
-        "source": "AI Deals & Pricing",
-        "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5",
-        "date": "Mon, 28 Dec 2026 00:51:28",
-        "tag": "优惠",
-        "id": "5ed8f51e3d",
+        "id": "08e2e2f817",
+        "provider": "xai",
+        "title": "xAI 推出 Grok 学生专属订阅折扣方案",
+        "ai_summary": "面向高校认证学生提供专属降价，降低高端模型使用门槛。",
+        "detail_article": "据 Fello AI 报道，xAI 正式针对旗下 Grok 模型推出了专属的学生订阅折扣方案。该优惠主要面向通过身份认证的高校学生群体，旨在降低年轻学生与学术群体使用顶尖 AI 模型的门槛，为校园学习、研究与开发提供更加普惠的价格支持，从而进一步拓展其教育与学术场景的用户基础。",
+        "detail_mode": "short",
         "sources": [
           {
-            "name": "AI Deals & Pricing",
-            "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5"
+            "name": "Fello AI",
+            "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9DY3lqUlVncVdhdjdITmFjb1k0M1BqdGpzcEVTQU9Zd0toSHozTGotSURVcHk4SUtYb19udE0yNWZmNTNULVZkOGhHcDVISHdSQXc4Ug?oc=5"
           }
         ],
-        "is_new": false
-      },
-      {
-        "provider": "anthropic",
-        "title": "Claude Opus 5.6 任务单价腰斩：超高智力规格下成本大幅让利",
-        "ai_summary": "旗舰级 Opus 5.6 任务调用成本削减超 50%，以极低成本体验顶级推理。",
-        "key_points": [
-          "第三方基准评测机构 Artificial Analysis 验证，Claude Opus 5.6 的单任务成本比 Fable 5.2 低 50% 以上。",
-          "即使开启低功耗推理模式（Opus 5.6 Low），其输出性能指标仍可压制上一代顶配 Opus 5.5 Max，实现极致性价比替代。",
-          "根据 Artificial Analysis 测评，Claude Opus 5.6 成功拿下智能指数首位，而其 Cost per Task 相比竞品与前代产品实现了大幅腰斩。",
-          "超高智力规格与更低成本的结合，让开发者和企业能够以极具竞争力的价格调用顶配 AI 能力。"
-        ],
-        "source": "Simon Willison (LLM)",
-        "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis",
-        "date": "2026-12-21",
-        "tag": "降价",
-        "id": "cc61d6e214",
-        "sources": [
-          {
-            "name": "Simon Willison (LLM)",
-            "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis"
-          }
-        ],
-        "is_new": false,
-        "detail_article": "Anthropic 在发布 Claude Opus 5.6 与 Sonnet 5.6 后，第三方评测机构 Artificial Analysis 公布了最新性价比数据：Opus 5.6（max 档）在以 65 分登顶智力指数榜首的同时，其单任务平均成本（Cost per Task）不到此前榜首模型 Fable 5.2 的一半，在超高推理规格下大幅降低了调用门槛。"
+        "source": "Fello AI",
+        "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9DY3lqUlVncVdhdjdITmFjb1k0M1BqdGpzcEVTQU9Zd0toSHozTGotSURVcHk4SUtYb19udE0yNWZmNTNULVZkOGhHcDVISHdSQXc4Ug?oc=5",
+        "date": "2026-12-26",
+        "is_new": true,
+        "tag": "学生免费"
       },
       {
         "provider": "openai",
@@ -995,8 +1202,146 @@
       "price_in": 0.3,
       "price_out": 2.5,
       "context_tokens": 1000000
+    },
+    {
+      "id": "muse-wonder-full",
+      "provider": "meta",
+      "name": "Muse Wonder Full",
+      "tier": "旗舰",
+      "lineup_note": "订阅专属·全模态长代理",
+      "strengths": "接替 Llama 的 Meta 最强旗舰；支持文/图/音/视频输入，主打长周期代理、科研与多代理编排（Muse Code 订阅制专属）",
+      "aa_index": 46,
+      "tb_41": null,
+      "arena_elo": null,
+      "arena_variant": "",
+      "arena_ci": null,
+      "speed_tps": null,
+      "price_in": null,
+      "price_out": null,
+      "price_note": "订阅专属",
+      "context_tokens": 1000000
+    },
+    {
+      "id": "muse-wonder",
+      "provider": "meta",
+      "name": "Muse Wonder",
+      "tier": "API 主力",
+      "lineup_note": "开放 API·全模态长任务",
+      "strengths": "开放 API 版全模态长任务模型，支持子代理调度且百万上下文无长文本加价",
+      "aa_index": 40,
+      "tb_41": null,
+      "arena_elo": 1504,
+      "arena_variant": "Max",
+      "arena_ci": 6,
+      "speed_tps": null,
+      "price_in": 4.0,
+      "price_out": 20.0,
+      "context_tokens": 1050000
+    },
+    {
+      "id": "kimi-k3.2-flash",
+      "provider": "kimi",
+      "name": "Kimi K3.2 Flash",
+      "tier": "极速主力",
+      "lineup_note": "12/25 最新·办公高性价比",
+      "strengths": "AA v5.1 反超 K3.1 Pro；办公自动化与视觉理解性价比极高，缓存读取仅 $0.006/M",
+      "aa_index": 44,
+      "tb_41": 58.6,
+      "arena_elo": null,
+      "arena_variant": "",
+      "arena_ci": null,
+      "speed_tps": 108,
+      "price_in": 0.3,
+      "price_out": 1.2,
+      "context_tokens": 1000000
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "provider": "kimi",
+      "name": "Kimi K3.1 Pro",
+      "tier": "旗舰",
+      "lineup_note": "2.8T 大参数·终端研究强",
+      "strengths": "终端编程与长链路网页研究极强，开源权重系领跑者，但出字偏慢（TB 4.1 另见 68.2%/59.7% 口径）",
+      "aa_index": 43,
+      "tb_41": 69.2,
+      "arena_elo": 1461,
+      "arena_variant": "Max",
+      "arena_ci": null,
+      "speed_tps": 35,
+      "price_in": 2.0,
+      "price_out": 10.0,
+      "context_tokens": 1000000
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "deepseek",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "tier": "主力",
+      "lineup_note": "12/14 更新·错峰极低价",
+      "strengths": "支持视觉与编码代理，极速出字；错峰价 $0.15/$0.60 全场最能打（TB 4.1 为 Vals 口径，自报 61.1%）",
+      "aa_index": 40,
+      "tb_41": 44.9,
+      "arena_elo": null,
+      "arena_variant": "",
+      "arena_ci": null,
+      "speed_tps": 216,
+      "price_in": 0.3,
+      "price_out": 1.2,
+      "price_note": "错峰 $0.15/$0.60",
+      "context_tokens": 1000000
+    },
+    {
+      "id": "qwen4-max",
+      "provider": "qwen",
+      "name": "Qwen4 Max",
+      "tier": "旗舰",
+      "lineup_note": "阿里闭源旗舰·低价均衡",
+      "strengths": "推理与通用代理均衡，价格比海外旗舰低一大截（TB 4.1 约 ±3.5% 误差区间）",
+      "aa_index": 39,
+      "tb_41": 45.2,
+      "arena_elo": null,
+      "arena_variant": "",
+      "arena_ci": null,
+      "speed_tps": 85,
+      "price_in": 1.5,
+      "price_out": 4.5,
+      "context_tokens": 984000
+    },
+    {
+      "id": "glm-5.4",
+      "provider": "glm",
+      "name": "GLM-5.4",
+      "tier": "旗舰",
+      "lineup_note": "Loop 架构·原生视觉前端",
+      "strengths": "Loop Transformer 架构 + 原生视觉；物理推理、3D/WebDev（1,691 Elo）与低幻觉提升明显",
+      "aa_index": 37,
+      "tb_41": 46.5,
+      "arena_elo": null,
+      "arena_variant": "",
+      "arena_ci": null,
+      "speed_tps": 109,
+      "price_in": 1.4,
+      "price_out": 4.4,
+      "context_tokens": 1000000
+    },
+    {
+      "id": "grok-4.7",
+      "provider": "xai",
+      "name": "Grok 4.7",
+      "tier": "旗舰",
+      "lineup_note": "长时编码与自校验",
+      "strengths": "主打长时编码与知识工作自校验，但输出偏啰嗦且超 256K 按长上下文计费",
+      "aa_index": 34,
+      "tb_41": 25.8,
+      "arena_elo": 1398,
+      "arena_variant": "xHigh",
+      "arena_ci": 5,
+      "speed_tps": 67,
+      "price_in": 2.0,
+      "price_out": 6.0,
+      "context_tokens": 500000
     }
   ],
-  "leaderboard_note": "手动维护核实基线（2026-12 底）",
-  "updated_at": "2026-12-29 20:52 UTC+8"
+  "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
+  "updated_at": "2026-12-29 21:19 UTC+8"
 }
