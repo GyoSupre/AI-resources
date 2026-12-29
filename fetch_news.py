@@ -1001,7 +1001,7 @@ def fetch_free_llm_intel_feeds():
         api_headers["Authorization"] = f"Bearer {gh_token}"
 
     api_url = f"https://api.github.com/repos/{FREE_LLM_INTEL_REPO}/contents/{FREE_LLM_INTEL_DIR}"
-    try:
+    try:    
         resp = requests.get(api_url, headers=api_headers, timeout=12)
         if resp.status_code == 404:
             print(f"   [WARN] {FREE_LLM_INTEL_REPO}/{FREE_LLM_INTEL_DIR} 不存在，探测根目录结构...")
@@ -1018,11 +1018,11 @@ def fetch_free_llm_intel_feeds():
             print(f"   [WARN] 探测 {FREE_LLM_INTEL_REPO} 返回 HTTP {resp.status_code}，本轮跳过。")
             return items
 
-        listing = resp.json()
+        listing = resp.json()        
         if not isinstance(listing, list):
-            return items
+            return items            
 
-xml_files = [
+xml_files = [        
             x for x in listing
             if x.get("type") == "file"
             and str(x.get("name") or "").lower().endswith((".xml", ".rss", ".atom"))
@@ -1052,8 +1052,8 @@ xml_files = [
             print("   [INFO] docs/feeds/ 下未匹配到目标厂商 XML，本轮跳过。")
             return items
 
-        for fobj in feed_files[:10]:
-            fname = fobj["name"]
+        for fobj in feed_files[:10]:        
+            fname = fobj["name"]            
             durl = fobj["download_url"]
             try:
                 got = _parse_feed_entries(f"free-llm-intel ({fname})", durl, MAX_FREE_LLM_INTEL_PER_FILE)
