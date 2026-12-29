@@ -226,7 +226,7 @@
         "source": "WSJ",
         "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNVjduZVdTa0ViRjZETFBzZFVFQ0J0ZmlCNnpLWmE4YkN4azZzQl83TGFSSkJwLUx6amd6SFp3Mkthbk5GdGJHbTlmaXlMUkRuSDNGdmZjbjB1LWdMTzVnbTRNaFN1clhPSTN0eE4tbEhCR0tZY0FOTkVsSmtSbk5nMjJmVF9YTThGRVVaQkRTVXc3Zw?oc=5",
         "date": "2026-12-22",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -245,7 +245,7 @@
         "source": "The Next Web",
         "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWVCRTRUdVRvSTZSVFZKdGtnSlhjZ2l3QXg4Y3gzZTZIbVpGeTR6cG4wazZzQk5NeTcxRWR4YXJlVnZZWnFWSVpQellfTXNLd2RaT3hJYmdBV19PWWlITDlrMEFDYlFfRy1CeThnLVpGT0JOTDR4b0dseXZUa2pPMVlvTFo?oc=5",
         "date": "2026-12-28",
-        "is_new": true,
+        "is_new": false,
         "tag": "更新"
       },
       {
@@ -264,7 +264,7 @@
         "source": "Hacker News (Grok)",
         "url": "https://news.ycombinator.com/item?id=51094636",
         "date": "2026-12-28",
-        "is_new": true,
+        "is_new": false,
         "tag": "开源"
       },
       {
@@ -283,7 +283,7 @@
         "source": "Hacker News (Qwen)",
         "url": "https://news.ycombinator.com/item?id=51080492",
         "date": "2026-12-28",
-        "is_new": true,
+        "is_new": false,
         "tag": "实测"
       },
       {
@@ -523,6 +523,56 @@
     ],
     "company": [
       {
+        "id": "4ac39f63b9",
+        "provider": "anthropic",
+        "title": "Anthropic 承认 Claude 桌面端偷跑设备扫描模块并致歉下线",
+        "ai_summary": "Anthropic就桌面端防欺诈扫描模块引发公愤致歉并删除数据。",
+        "detail_article": "### 起因与背景\nAnthropic 近期因在 Claude 桌面端和移动端应用中隐藏了名为“Umber Finch”的防欺诈测试模块而引发公众强烈批评。由于近期虚假账号批量注册和转售等账号滥用行为急剧增加，Anthropic 开发了该设备扫描模块。然而，由于缺乏透明度，未充分告知用户其对系统特征进行指纹识别的行为，导致该事件被曝光并引发争议。Anthropic 随后公开致歉，关闭了测试，并着手删除所收集的数据。\n\n### 核心细节与数据\n该测试模块在 2026 年 12 月 15 日至 27 日期间运行于 Claude 桌面端，影响了少于 10% 的 Free、Pro、Max 和 Ultra 个人账号，未涉及 Team、Enterprise、API 账号以及 Claude Code 终端、第三方安装和政府版本。iOS 和 Android 移动端应用也包含了类似的代码检查。模块收集的数据包括机器 ID、硬件序列号、TPM 公钥、处理器、内存、显卡、硬盘型号、操作系统版本、磁盘加密与防病毒状态、VPN/代理等网络设置以及时区和语言等区域设置，并且会在本地进行哈希处理。Anthropic 确认该测试未读取聊天记录、文档或键盘鼠标活动。\n\n### 影响与看点\nAnthropic 员工 Addy Osmani 在 X 平台上公开承认公司做得过火，并表示透明度严重不足。Anthropic 目前已禁用“Umber Finch”，正在通过软件更新（桌面端稳定版 20.3155.2 等）移除不活动的代码，并承诺删除绝大部分已收集的数据（除非法律另有规定）。公司正收紧软件更新的内部审查流程，将提升未来测试的透明度作为重要工作目标。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51101985"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51099141"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51097445"
+          }
+        ],
+        "source": "THE DECODER",
+        "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "争议"
+      },
+      {
+        "id": "5fa257f7d2",
+        "provider": "openai",
+        "title": "OpenAI 拟于 2027 年上半年 IPO，内部要求优先推进营收与效率",
+        "ai_summary": "OpenAI冲刺2027年上半年IPO，要求员工优先提升营收和算力效率。",
+        "detail_article": "### 起因与背景\n随着计划在 2027 年上半年进行首次公开募股（IPO），OpenAI 正在调整其内部战略重心。知情人士透露，该公司此前已于 6 月秘密提交了 IPO 申请。为了迎接公开上市后市场的审视，OpenAI 总裁格雷格·布罗克曼（Greg Brockman）向员工发出通知，明确要求将业务重心从用户增长转向营收和算力效率。\n\n### 核心细节与数据\n根据内部信息，OpenAI 的核心业务指标已变更为顶线营收。公司要求员工更高效地利用计算能力，将更多算力资源投入到创收用途中。在 2027 年，OpenAI 计划依靠专业模型、广告以及自主研发的芯片来推动营收增长，同时通过包括微软、亚马逊和谷歌在内的云合作伙伴扩大销售渠道。在估值方面，OpenAI 提出了 1.25 万亿美元的目标，这引发了外界的一定争议与审视。\n\n### 影响与看点\n尽管 OpenAI 正在全力冲刺 IPO 并调整效率策略，但部分投资者对其高层近期变动后的领导力及专注度表示怀疑。与此同时，竞争对手 Anthropic 在 11 月下旬成功 IPO 后，其估值已从 1.5 万亿美元攀升至 2.1 万亿美元，两家公司在资本市场上面临着相似的增长压力与审视标准。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/openai-prioritizes-revenue-and-efficiency-over-user-growth-ahead-of-its-planned-ipo"
+          }
+        ],
+        "source": "THE DECODER",
+        "url": "https://the-decoder.com/openai-prioritizes-revenue-and-efficiency-over-user-growth-ahead-of-its-planned-ipo",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "高管"
+      },
+      {
         "id": "0338bda46e",
         "provider": "deepseek",
         "title": "DeepSeek 三大服务突发异常，系当月第 9 次服务故障",
@@ -538,7 +588,7 @@
         "source": "新浪财经",
         "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE0wMklTdC1xd21XU0YxV0lUWE5ERGZVQ0xiS1ExVnZpeHpsWUlRSXNLZWxMY1BGbWVaclM1UE5HOENZTkEwcFJfdzJmSVN4SE9kaDFOa0k2TVE2ZDdEczFUQ0VCcGgyUzJVWk5QTVFJakNjRFgzN0Q2Qg?oc=5",
         "date": "2026-12-29",
-        "is_new": true,
+        "is_new": false,
         "tag": "波动反馈"
       },
       {
@@ -561,7 +611,7 @@
         "source": "联合早报",
         "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1MWHhkaFFlR1FhS0VqaW9lb1A5dEd3eWpIUHRidFZYZEtUaUJRemE4UkhlQ01HU0VZYmE0dDcxY1J2S00yTDNRRHZpZ08wWFF5ZzdDbGFHYkxmTW5YbnBfWGRtRnE2OENWYnNj?oc=5",
         "date": "2026-12-29",
-        "is_new": true,
+        "is_new": false,
         "tag": "社区热议"
       },
       {
@@ -580,7 +630,7 @@
         "source": "AI Weekly",
         "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPc2JDMkd0ZExFc3ZfeUEtVWk1aEJ4cXpUUi03M3BzVFhQd1A4ck5wVkFtZ2RTVnR3MV9zT0FqX0tDNnlLblJQbXNuMTZjWWpwVGRVUjVuQ2RteXdYVnhoc2hoYUtLaS1YWG5wTjA3Z1dyNWNrZUpfMVJZOE50QkdoeTBTT1BiSEdqczRKaEZ3NjFCSzBPMWc?oc=5",
         "date": "2026-12-29",
-        "is_new": true,
+        "is_new": false,
         "tag": "政策"
       },
       {
@@ -695,69 +745,6 @@
           }
         ],
         "is_new": false
-      },
-      {
-        "provider": "anthropic",
-        "title": "Claude 桌面端偷跑设备扫描模块引公愤，官方紧急回退下线",
-        "ai_summary": "Claude Desktop 客户端被曝静默扫描用户硬件指纹，社区掀起抵制风潮。",
-        "key_points": [
-          "用户发现 Claude Desktop 存在名为 Umber Finch 的隐蔽检测模块，用于排查设备指纹以打击账号倒卖。",
-          "该举措被安全界抨击为具备间谍软件特征，社区迅速开发检测脚本并催生“DeClaude”去中心化退订倡议。",
-          "Anthropic 迫于舆论压力发布技术说明，宣布从 Claude 中彻底移除该防欺诈测试组件。"
-        ],
-        "source": "Hacker News (Claude)",
-        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
-        "date": "2026-12-29",
-        "tag": "争议",
-        "id": "02098b1a61",
-        "sources": [
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude"
-          },
-          {
-            "name": "The Register",
-            "url": "https://www.theregister.com/security/2026/12/28/anthropic-under-fire-for-hoovering-up-metadata-on-claude-users/5318502"
-          },
-          {
-            "name": "Hacker News 讨论",
-            "url": "https://news.ycombinator.com/item?id=51099141"
-          },
-          {
-            "name": "Hacker News 讨论",
-            "url": "https://news.ycombinator.com/item?id=51097445"
-          },
-          {
-            "name": "GitHub (Umber-Finch-check)",
-            "url": "https://github.com/LayoutXML/Umber-Finch-check"
-          },
-          {
-            "name": "Hacker News 讨论",
-            "url": "https://news.ycombinator.com/item?id=51093851"
-          },
-          {
-            "name": "Yahoo Tech",
-            "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNWFlUSlVWbm96OU5lZHZNcjJkbWx2d3oxTHB6VHZpX1Q5M3dWcGs4SEdYY3RMMGt6QUQ1MWNRU3huQ2M3azk0SUlvajgwd2t0dmlIWFhOYmpEWEtpYUo0M1A4VXJ5Y1haMW9DRDF2elRMUHpBOWk4QlhnZ0NRMDhsdWtQWS1pdElqcE1FajFIQi1Vd055YVFIMWl0dGprdw?oc=5"
-          },
-          {
-            "name": "Axios",
-            "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQTWh6MERXandLRWtJY0JUOC04X2hYS0lZT2xZbkE2NzFQeHVleHdSc0Q5R1lWd2dyQXhSTTBxLXphbFZsSXdsbW5NRnBDcTg0R0k2WWwwV1JzaGZyTVZmZklqaVcwblJJVnNHNXNueWRpVUE4b2NZXzBSUGRMTE5nelRqQndfUQ?oc=5"
-          },
-          {
-            "name": "The Verge AI",
-            "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
-          },
-          {
-            "name": "The Verge AI",
-            "url": "https://news.ycombinator.com/item?id=51101985"
-          },
-          {
-            "name": "Hacker News (OpenAI)",
-            "url": "https://news.ycombinator.com/item?id=51100230"
-          }
-        ],
-        "is_new": false,
-        "detail_article": "中文推特用户 @WildVariable01 联合 GitHub 开发者曝光，Anthropic 在 Claude Desktop 中暗藏名为 Umber Finch 的加密设备检测模块，且 Claude Code CLI 亦存在数据采集，合计涉及区域设置、硬件信息、代理网络及 Git 仓库等 128 项数据点。\n\nAnthropic 技术员工 Addy Osmani 回应称此为打击号贩子与账号倒卖的测试，未读取聊天记录，并坦言事前不知情且认为采集范围过度。目前官方已在 Claude Desktop 20.3155.2 及 19.39161.8 版本彻底删除该模块；开发者也上线了 `umber_finch_check.py` 本地自查脚本，但据 Axios 报道，大量愤怒用户仍在取消订阅。"
       },
       {
         "provider": "anthropic",
@@ -975,7 +962,7 @@
         "source": "Fello AI",
         "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9DY3lqUlVncVdhdjdITmFjb1k0M1BqdGpzcEVTQU9Zd0toSHozTGotSURVcHk4SUtYb19udE0yNWZmNTNULVZkOGhHcDVISHdSQXc4Ug?oc=5",
         "date": "2026-12-26",
-        "is_new": true,
+        "is_new": false,
         "tag": "学生免费"
       },
       {
@@ -1343,5 +1330,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2026-12-29 21:19 UTC+8"
+  "updated_at": "2026-12-29 22:21 UTC+8"
 }
