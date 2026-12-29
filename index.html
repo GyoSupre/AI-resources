@@ -1,1072 +1,632 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 御三家情报看板 | AI Big Three Radar</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans SC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            cosmos: {
-              950: '#050816',
-              900: '#0b1026',
-              800: '#111936',
-            },
-            starlight: {
-              cyan: '#38bdf8',
-              purple: '#a855f7',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
+  <title>AI 御三家情报看板 · Big Three Radar</title>
   <style>
-    /* 深邃宇宙底色 + 柔和星云光晕 + 微光星点 */
-    body {
-      background-color: #050816;
-      background-image:
-        radial-gradient(ellipse 65% 50% at 15% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(168, 85, 247, 0.15) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 40% at 50% 95%, rgba(56, 189, 248, 0.08) 0%, transparent 60%),
-        linear-gradient(180deg, #050816 0%, #0b1026 100%);
-      background-attachment: fixed;
-      color: #e2e8f0;
-      min-height: 100vh;
+    :root {
+      --bg-deep: #070b1a;
+      --bg-nebula-1: rgba(99, 102, 241, 0.16);
+      --bg-nebula-2: rgba(56, 189, 248, 0.14);
+      --bg-nebula-3: rgba(236, 72, 153, 0.08);
+      --card: rgba(15, 23, 42, 0.72);
+      --card-hover: rgba(24, 34, 62, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-active: rgba(56, 189, 248, 0.55);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #fb7185;
+      --openai: #10a37f;
+      --anthropic: #f59e0b;
+      --google: #60a5fa;
     }
 
-    /* 轻量级 CSS 星空微光点缀（不卡顿、不刺眼） */
-    .starfield {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, var(--bg-nebula-1), transparent 38%),
+        radial-gradient(circle at 85% 20%, var(--bg-nebula-2), transparent 36%),
+        radial-gradient(circle at 50% 90%, var(--bg-nebula-3), transparent 42%),
+        var(--bg-deep);
+      background-attachment: fixed;
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+
+    /* 细腻星空点缀 */
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 0;
       background-image:
-        radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, 0.55), transparent),
-        radial-gradient(1px 1px at 28% 42%, rgba(56, 189, 248, 0.5), transparent),
-        radial-gradient(1.5px 1.5px at 45% 12%, rgba(255, 255, 255, 0.45), transparent),
-        radial-gradient(1px 1px at 67% 28%, rgba(168, 85, 247, 0.55), transparent),
-        radial-gradient(1.2px 1.2px at 84% 22%, rgba(255, 255, 255, 0.5), transparent),
-        radial-gradient(1px 1px at 92% 65%, rgba(56, 189, 248, 0.45), transparent),
-        radial-gradient(1.3px 1.3px at 20% 78%, rgba(168, 85, 247, 0.45), transparent),
-        radial-gradient(1px 1px at 58% 82%, rgba(255, 255, 255, 0.4), transparent),
-        radial-gradient(1.2px 1.2px at 76% 52%, rgba(255, 255, 255, 0.35), transparent);
+        radial-gradient(1px 1px at 12% 24%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1px 1px at 34% 68%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 72% 18%, rgba(56,189,248,0.6), transparent),
+        radial-gradient(1px 1px at 88% 74%, rgba(167,139,250,0.55), transparent),
+        radial-gradient(1px 1px at 56% 42%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 22% 86%, rgba(255,255,255,0.4), transparent);
       background-size: 420px 420px;
       opacity: 0.7;
+      z-index: 0;
     }
 
-    /* 毛玻璃卡片 */
-    .glass-card {
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 8px 32px rgba(2, 6, 23, 0.45);
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px;
     }
 
-    .glass-card-hover {
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
     }
 
-    .glass-card-hover:hover {
-      transform: translateY(-2px);
-      border-color: rgba(56, 189, 248, 0.38);
-      box-shadow: 0 12px 36px rgba(2, 6, 23, 0.6), 0 0 22px rgba(56, 189, 248, 0.12);
+    .brand h1 {
+      font-size: 1.55rem;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #e0f2fe, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      color: transparent;
     }
 
-    /* 选中状态的星光边框 */
-    .provider-card-active {
-      border-color: rgba(56, 189, 248, 0.7) !important;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 10px 30px rgba(56, 189, 248, 0.16) !important;
-      background: rgba(17, 25, 54, 0.78) !important;
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
-    /* 状态呼吸灯 */
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.8; }
-      75% { transform: scale(1.8); opacity: 0; }
-      100% { transform: scale(1.8); opacity: 0; }
-    }
-    .status-pulse::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background: inherit;
-      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      backdrop-filter: blur(12px);
     }
 
-    /* 隐藏横向滚动条但保留滑动能力 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* 自定义页面滚动条 */
-    ::-webkit-scrollbar {
+    .dot {
       width: 8px;
       height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
     }
-    ::-webkit-scrollbar-track {
-      background: #050816;
+    .dot.warn { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+    .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    /* 错误提示横幅 */
+    .notice {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fecdd3;
+      font-size: 0.88rem;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
+    .notice.show { display: block; }
+
+    /* 顶部御三家状态卡片 */
+    .providers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+
+    .provider-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .provider-card:hover { transform: translateY(-2px); background: var(--card-hover); }
+    .provider-card.active {
+      border-color: var(--border-active);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.15);
+    }
+
+    .p-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .p-name { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .p-tag {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .p-model {
+      font-size: 0.92rem;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .p-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill.low, .pill.operational { color: var(--green); background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.28); }
+    .pill.medium, .pill.degraded { color: var(--yellow); background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.28); }
+    .pill.high { color: var(--red); background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.28); }
+    .pill.neutral { color: var(--cyan); background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.25); }
+
+    /* 控制栏：Tab + 搜索 */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: rgba(148,163,184,0.38); }
+    .tab-btn.active {
+      color: #0b1120;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 210px;
+      max-width: 300px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--cyan); }
+
+    .filter-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .filter-hint button {
+      background: none;
+      border: none;
+      color: var(--cyan);
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.8rem;
+      margin-left: 6px;
+    }
+
+    /* 内容卡片列表 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .news-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .news-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.38); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      text-decoration: none;
+      line-height: 1.42;
+    }
+    .card-title:hover { color: var(--cyan); }
+
+    .ai-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--violet);
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .ai-box strong { color: #e0e7ff; font-size: 0.78rem; margin-right: 4px; }
+
+    .card-meta {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* 评测榜 */
+    .bench-list {
+      display: grid;
+      gap: 14px;
+    }
+    .bench-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+    .bench-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+    .bar-val { text-align: right; color: #f1f5f9; font-weight: 600; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 46px 18px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      color: var(--muted);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100 relative">
-  <!-- 星空微光层 -->
-  <div class="starfield" aria-hidden="true"></div>
-
-  <!-- 顶部导航栏 -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-cosmos-950/75 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- 左侧标题 -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-500 p-[1.5px] shrink-0 shadow-lg shadow-sky-500/20">
-          <div class="w-full h-full rounded-[10px] bg-cosmos-950 flex items-center justify-center">
-            <svg class="w-5 h-5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10M12 6a6 6 0 1 0 6 6M12 10a2 2 0 1 0 2 2m0 0 6-6" />
-            </svg>
-          </div>
-        </div>
-        <div class="truncate">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-purple-200 bg-clip-text text-transparent truncate">
-            AI 御三家情报看板
-          </h1>
-          <p class="text-[11px] text-slate-400 truncate">OpenAI · Anthropic · Google 实时追踪</p>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>AI 御三家情报看板</h1>
+        <p>OpenAI · Anthropic · Google 实时追踪与降智雷达</p>
       </div>
-
-      <!-- 右侧更新时间与刷新 -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 bg-slate-900/70 px-3 py-1.5 rounded-full border border-slate-800/90">
-          <span id="data-mode-dot" class="w-2 h-2 rounded-full bg-sky-400"></span>
-          <span class="text-slate-500">更新于</span>
-          <span id="last-updated" class="text-slate-200 font-medium tabular-nums">--</span>
-        </div>
-
-        <button
-          id="refresh-btn"
-          onclick="loadData(true)"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-white bg-gradient-to-r from-sky-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 active:scale-95 transition-all shadow-lg shadow-purple-900/30 cursor-pointer"
-        >
-          <svg id="refresh-icon" class="w-3.5 h-3.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>刷新数据</span>
-        </button>
+      <div class="meta-badge" id="update-badge">
+        <span class="dot warn" id="status-dot"></span>
+        <span id="updated-at">正在读取 news.json...</span>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- 主内容容器 -->
-  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div class="notice" id="notice-box"></div>
 
-    <!-- 1. 三家厂商紧凑状态栏（点击可快速筛选） -->
-    <section aria-label="三家厂商核心状态">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-          <span class="w-1.5 h-3.5 rounded-full bg-gradient-to-b from-sky-400 to-purple-500"></span>
-          御三家实时状态（点击卡片快速筛选）
-        </h2>
-        <span id="data-source-badge" class="text-[11px] px-2.5 py-0.5 rounded-full border border-slate-700/80 bg-slate-900/70 text-slate-400">
-          加载中...
-        </span>
+    <section class="providers" id="providers-container"></section>
+
+    <section class="controls">
+      <div class="tabs" id="tabs-container">
+        <button class="tab-btn active" data-tab="models">🚀 新模型与更新</button>
+        <button class="tab-btn" data-tab="benchmarks">📊 权威评测榜</button>
+        <button class="tab-btn" data-tab="company">🏢 公司动态与吃瓜</button>
+        <button class="tab-btn" data-tab="degradation">📉 降智与波动雷达</button>
+        <button class="tab-btn" data-tab="deals">🎁 优惠与羊毛</button>
       </div>
-      <div id="provider-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- JS 动态渲染 -->
-      </div>
+      <input class="search-box" id="search-input" type="search" placeholder="搜索标题、来源或总结..." />
     </section>
 
-    <!-- 2. 搜索框 + 厂商快速筛选胶囊 -->
-    <section class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <!-- 厂商快速筛选胶囊 -->
-      <div id="provider-pills" class="flex flex-wrap items-center gap-2" role="group" aria-label="按厂商筛选">
-        <!-- JS 渲染 -->
-      </div>
+    <div class="filter-hint" id="filter-hint"></div>
 
-      <!-- 搜索框 -->
-      <div class="relative w-full md:w-72">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-        </svg>
-        <input
-          id="search-input"
-          type="text"
-          placeholder="搜索模型、争议、降智、优惠..."
-          class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400/70 focus:ring-2 focus:ring-sky-400/20 transition-all"
-        />
-        <button
-          id="clear-search-btn"
-          onclick="clearSearch()"
-          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
-          title="清空搜索"
-        >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-    </section>
-
-    <!-- 3. 五大核心区块顶部 Tab 切换栏 -->
-    <nav class="glass-card rounded-2xl p-1.5 overflow-x-auto no-scrollbar" aria-label="情报区块切换">
-      <div id="main-tabs" class="flex items-center gap-1.5 min-w-max">
-        <!-- JS 动态渲染 5 个 Tab -->
-      </div>
-    </nav>
-
-    <!-- 4. 当前激活 Tab 内容区（单区块展示，不纵向堆叠） -->
-    <section id="tab-content" class="min-h-[360px]" aria-live="polite">
-      <!-- JS 根据 activeTab 渲染对应内容 -->
-    </section>
-  </main>
-
-  <!-- 页脚 -->
-  <footer class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-    <span>AI 御三家情报看板 · AI Big Three Radar</span>
-    <span>自动读取同目录 <code class="text-slate-400 bg-slate-900/90 px-1.5 py-0.5 rounded border border-slate-800">news.json</code> · GitHub Pages Ready</span>
-  </footer>
-
-  <!-- Toast 通知容器 -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2.5rem)]"></div>
-
-  <!-- 情报详情模态框 Modal -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cosmos-950/80 backdrop-blur-md" onclick="handleModalBackdrop(event)">
-    <div class="glass-card w-full max-w-2xl rounded-2xl border border-slate-700/80 overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
-      <!-- Modal 头部 -->
-      <div class="px-6 py-4 border-b border-slate-800/80 bg-slate-900/60 flex items-center justify-between gap-4">
-        <div id="modal-badges" class="flex items-center gap-2 flex-wrap"></div>
-        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="关闭弹窗">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Modal 正文 -->
-      <div class="p-6 overflow-y-auto space-y-5">
-        <div>
-          <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
-          <div class="mt-2 flex items-center gap-3 text-xs text-slate-400 flex-wrap">
-            <span id="modal-source" class="text-sky-300 font-medium"></span>
-            <span>·</span>
-            <span id="modal-date" class="tabular-nums"></span>
-          </div>
-        </div>
-
-        <!-- AI 一句话总结 -->
-        <div class="rounded-xl p-4 bg-gradient-to-r from-sky-500/15 via-indigo-500/10 to-purple-500/15 border border-sky-400/30">
-          <div class="text-xs font-semibold text-sky-300 mb-1.5 flex items-center gap-1.5">
-            <span>✨ AI 一句话总结</span>
-          </div>
-          <p id="modal-summary" class="text-sm text-slate-100 leading-relaxed font-medium"></p>
-        </div>
-
-        <!-- 标签列表 -->
-        <div id="modal-tags" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <!-- Modal 底部 -->
-      <div class="px-6 py-4 border-t border-slate-800/80 bg-slate-900/60 flex items-center justify-between gap-3">
-        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition cursor-pointer">
-          关闭
-        </button>
-        <a
-          id="modal-url"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="px-4 py-2 rounded-xl text-xs font-medium text-white bg-gradient-to-r from-sky-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 transition inline-flex items-center gap-1.5 shadow-md shadow-purple-900/30"
-        >
-          <span>跳转原文</span>
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-        </a>
-      </div>
-    </div>
+    <main id="content-container"></main>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. 内置精美示例数据（严格遵循 news.json 规范，当本地 fetch 失败时自动降级使用）
-    // =========================================================================
-    const FALLBACK_DATA = {
-      updated_at: '2026-12-29 12:30:00',
-      providers: {
-        openai: {
-          name: 'OpenAI',
-          flagship_models: ['GPT-5.2', 'o3-pro'],
-          api_status: 'degraded', // operational | degraded | outage
-          api_status_text: '部分波动',
-          api_detail: 'Batch API 与高峰期推理偶发超时',
-          nerf_level: 'red', // green | yellow | red
-          nerf_text: '集体哀嚎',
-          nerf_note: '社区集中反馈高峰期写代码省略严重、疑似动态路由降级'
-        },
-        anthropic: {
-          name: 'Anthropic',
-          flagship_models: ['Claude 4.5 Opus', 'Claude 4.5 Sonnet'],
-          api_status: 'operational',
-          api_status_text: '运行正常',
-          api_detail: '全线 API 延迟平稳，99.98% 可用',
-          nerf_level: 'yellow',
-          nerf_text: '偶有吐槽',
-          nerf_note: '长上下文偶发限流提示，整体代码质量仍保持高水准'
-        },
-        google: {
-          name: 'Google',
-          flagship_models: ['Gemini 3 Pro', 'Gemini 3 Flash'],
-          api_status: 'operational',
-          api_status_text: '运行正常',
-          api_detail: 'AI Studio 与 Vertex AI 响应极速',
-          nerf_level: 'green',
-          nerf_text: '表现稳定',
-          nerf_note: '长文本检索与多模态稳定，近期社区口碑偏向正面'
-        }
-      },
-      benchmarks: [
-        {
-          id: 'lmarena',
-          name: 'LMArena (Chatbot Arena)',
-          subtitle: '全球人类盲测综合口碑榜（Elo 评分）',
-          unit: 'Elo',
-          max_score: 1450,
-          min_score: 1250,
-          updated_at: '2026-12-28',
-          entries: [
-            { provider: 'google', model: 'Gemini 3 Pro', score: 1418, display: '1418 Elo', highlight: '综合第一' },
-            { provider: 'openai', model: 'GPT-5.2', score: 1412, display: '1412 Elo', highlight: '推理强势' },
-            { provider: 'anthropic', model: 'Claude 4.5 Opus', score: 1405, display: '1405 Elo', highlight: '写作/代码口碑佳' }
-          ]
-        },
-        {
-          id: 'swebench',
-          name: 'SWE-bench Verified',
-          subtitle: '真实 GitHub 仓库自主修 Bug 解决率（硬核编程）',
-          unit: '%',
-          max_score: 100,
-          min_score: 0,
-          updated_at: '2026-12-27',
-          entries: [
-            { provider: 'anthropic', model: 'Claude 4.5 Sonnet', score: 74.6, display: '74.6%', highlight: '工程编程王者' },
-            { provider: 'openai', model: 'o3-pro', score: 71.8, display: '71.8%', highlight: '复杂算法强' },
-            { provider: 'google', model: 'Gemini 3 Pro', score: 69.2, display: '69.2%', highlight: '大仓库检索稳' }
-          ]
-        },
-        {
-          id: 'artificial_analysis',
-          name: 'Artificial Analysis',
-          subtitle: '主力轻量模型吐字速度 & 性价比综合指数',
-          unit: 'tok/s',
-          max_score: 300,
-          min_score: 0,
-          updated_at: '2026-12-29',
-          entries: [
-            { provider: 'google', model: 'Gemini 3 Flash', score: 268, display: '268 tok/s · $0.10/1M', highlight: '性价比天花板' },
-            { provider: 'openai', model: 'GPT-5 mini', score: 185, display: '185 tok/s · $0.15/1M', highlight: '均衡主力' },
-            { provider: 'anthropic', model: 'Claude 4.5 Haiku', score: 152, display: '152 tok/s · $0.80/1M', highlight: '指令遵循精准' }
-          ]
-        }
-      ],
-      items: [
-        // 🚀 新模型与更新 (models)
-        {
-          id: 'm1',
-          tab: 'models',
-          provider: 'anthropic',
-          title: 'Anthropic 推送 Claude 4.5 Sonnet 新快照，多步 Agent 工具调用稳定性再提升',
-          summary: '新版 Sonnet 重点修复了长链路 MCP 工具调用容易死循环的问题，SWE-bench 解决率小幅上涨且 API 定价保持不变。',
-          source: 'Anthropic Blog',
-          published_at: '2026-12-29 10:15',
-          url: 'https://www.anthropic.com/news',
-          tags: ['新模型', '编程优化', 'API更新'],
-          severity: 'info'
-        },
-        {
-          id: 'm2',
-          tab: 'models',
-          provider: 'google',
-          title: 'Gemini 3 Flash 正式向免费层开放 Context Caching，个人自动化脚本成本直降',
-          summary: 'Google AI Studio 免费额度现已支持超长上下文缓存，用来做每日新闻总结或本地文档问答几乎零成本。',
-          source: 'Google AI Blog',
-          published_at: '2026-12-29 08:40',
-          url: 'https://blog.google/technology/ai/',
-          tags: ['新特性', '免费层升级', 'Context Caching'],
-          severity: 'info'
-        },
-        {
-          id: 'm3',
-          tab: 'models',
-          provider: 'openai',
-          title: 'ChatGPT 前端源码现身新代号 “Orion-Realtime”，传闻主打极低延迟视频流交互',
-          summary: '逆向开发者在网页端打包文件中发现未公开模型配置，预计近期开启小范围灰度测试，主打毫秒级语音与视觉响应。',
-          source: 'X / TechRadar',
-          published_at: '2026-12-28 21:20',
-          url: 'https://openai.com/news/',
-          tags: ['内测泄露', '多模态', '新模型传闻'],
-          severity: 'info'
-        },
-
-        // 🏢 公司动态与吃瓜 (company)
-        {
-          id: 'c1',
-          tab: 'company',
-          provider: 'openai',
-          title: 'OpenAI 调整 Plus 会员高峰期推理配额，引发 Hacker News 开发者热议',
-          summary: '官方将原本固定的每周推理次数改为“按负载动态调整”，不少用户吐槽这是在变相倒逼大家升级高价 Pro 套餐。',
-          source: 'Hacker News',
-          published_at: '2026-12-29 09:05',
-          url: 'https://news.ycombinator.com/',
-          tags: ['定价争议', '会员权益', '吃瓜'],
-          severity: 'warning'
-        },
-        {
-          id: 'c2',
-          tab: 'company',
-          provider: 'anthropic',
-          title: '新一轮跨区风控误杀引发 X 平台吐槽，正常付费用户呼吁增加人工申诉通道',
-          summary: '部分开发者因出差或切换代理节点触发自动封号，模板化拒信引起社区不满，目前官方尚未就风控策略松口。',
-          source: 'X (Twitter)',
-          published_at: '2026-12-28 19:45',
-          url: 'https://www.reddit.com/r/ClaudeAI/',
-          tags: ['封号风控', '社区争议'],
-          severity: 'warning'
-        },
-        {
-          id: 'c3',
-          tab: 'company',
-          provider: 'google',
-          title: 'Google 宣布扩大自研新一代 TPU 集群部署，承诺 2027 年进一步下调 API 推理成本',
-          summary: '依托自研算力底座优势，Google 明确表示不会跟进涨价，反而计划在明年初继续压低长文本推理单价。',
-          source: 'The Verge',
-          published_at: '2026-12-28 15:10',
-          url: 'https://www.theverge.com/ai-artificial-intelligence',
-          tags: ['算力基建', '战略动向'],
-          severity: 'info'
-        },
-
-        // 📉 降智与波动雷达 (radar)
-        {
-          id: 'r1',
-          tab: 'radar',
-          provider: 'openai',
-          title: 'Reddit 热帖：多名开发者实测 GPT-5.2 在美西工作时段频繁输出省略注释代码',
-          summary: '相同 400 行重构 Prompt 在凌晨时段表现完美，但高峰期频繁偷懒，社区普遍怀疑后台启用了更激进的动态降级路由。',
-          source: 'Reddit r/OpenAI',
-          published_at: '2026-12-29 11:30',
-          url: 'https://www.reddit.com/r/OpenAI/',
-          tags: ['降智吐槽', '代码偷懒', '高峰期波动'],
-          severity: 'critical'
-        },
-        {
-          id: 'r2',
-          tab: 'radar',
-          provider: 'anthropic',
-          title: 'r/ClaudeAI 实测：单轮对话突破 6 万 Token 后指令遵循度下降，附防降智方案',
-          summary: '实测并非模型本体缩水，而是超长历史稀释了注意力；建议每 15-20 轮让 Claude 总结进度并开启新对话即可满血复活。',
-          source: 'Reddit r/ClaudeAI',
-          published_at: '2026-12-28 22:10',
-          url: 'https://www.reddit.com/r/ClaudeAI/',
-          tags: ['上下文衰减', '使用技巧'],
-          severity: 'warning'
-        },
-        {
-          id: 'r3',
-          tab: 'radar',
-          provider: 'google',
-          title: '第三方漂移监控周报：Gemini 3 Pro 连续 7 天基准波动小于 1.2%，表现最稳',
-          summary: '本周御三家发挥最稳定的主力模型，未检测到明显量化降级或截断现象，适合直接挂在自动化脚本里长期运行。',
-          source: 'GitHub LLM-Drift-Watch',
-          published_at: '2026-12-28 16:00',
-          url: 'https://github.com/',
-          tags: ['稳定性监测', '口碑正向'],
-          severity: 'info'
-        },
-
-        // 🎁 优惠与羊毛 (deals)
-        {
-          id: 'd1',
-          tab: 'deals',
-          provider: 'google',
-          title: 'Google AI Studio 每日免费额度维持高位：Gemini 3 Flash 个人项目完全够用',
-          summary: '无需绑卡即可申请免费 API Key，每天提供充足的 Flash 免费请求额度，非常适合拿来做本看板的自动总结后端。',
-          source: 'Google AI Studio',
-          published_at: '2026-12-29 09:00',
-          url: 'https://aistudio.google.com/',
-          tags: ['免费额度', 'API白嫖', '强烈推荐'],
-          severity: 'info'
-        },
-        {
-          id: 'd2',
-          tab: 'deals',
-          provider: 'openai',
-          title: 'OpenAI 批量任务接口（Batch API）全线维持 50% 折扣，非实时总结任务可省一半',
-          summary: '如果你的任务不要求秒回（24 小时内返回即可），走 Batch API 直接享半价，适合离线清洗大批量文本。',
-          source: 'OpenAI Pricing',
-          published_at: '2026-12-28 14:20',
-          url: 'https://openai.com/api/pricing/',
-          tags: ['API降价', 'Batch半价'],
-          severity: 'info'
-        },
-        {
-          id: 'd3',
-          tab: 'deals',
-          provider: 'anthropic',
-          title: 'Claude API Prompt Caching 命中后输入费用直降 90%，长文档重复提问极省钱',
-          summary: '开启提示词缓存后，重复发送相同系统提示词或代码库上下文仅按原价 10% 计费，重度开发用户必开。',
-          source: 'Anthropic Docs',
-          published_at: '2026-12-27 18:30',
-          url: 'https://docs.anthropic.com/',
-          tags: ['缓存折扣', '省钱技巧'],
-          severity: 'info'
-        }
-      ]
+    const PROVIDER_META = {
+      openai: { label: "OpenAI", color: "var(--openai)" },
+      anthropic: { label: "Anthropic", color: "var(--anthropic)" },
+      google: { label: "Google", color: "var(--google)" }
     };
 
-    // =========================================================================
-    // 2. 应用状态与常量配置
-    // =========================================================================
-    const state = {
-      data: FALLBACK_DATA,
-      isLiveData: false,
-      activeTab: 'models', // models | benchmarks | company | radar | deals
-      selectedProvider: 'all', // all | openai | anthropic | google
-      searchQuery: ''
+    const LEVEL_TEXT = {
+      low: "稳定",
+      medium: "偶有吐槽",
+      high: "吐槽偏多"
     };
 
-    const TABS = [
-      { id: 'models', label: '🚀 新模型与更新' },
-      { id: 'benchmarks', label: '📊 权威评测榜' },
-      { id: 'company', label: '🏢 公司动态与吃瓜' },
-      { id: 'radar', label: '📉 降智与波动雷达' },
-      { id: 'deals', label: '🎁 优惠与羊毛' }
-    ];
+    const API_TEXT = {
+      operational: "API 正常",
+      degraded: "API 波动"
+    };
 
-    const PROVIDER_LIST = [
-      { id: 'all', label: '全部厂商' },
-      { id: 'openai', label: 'OpenAI' },
-      { id: 'anthropic', label: 'Anthropic' },
-      { id: 'google', label: 'Google' }
-    ];
+    let radarData = null;
+    let activeTab = "models";
+    let activeProvider = "all";
+    let searchQuery = "";
 
-    // =========================================================================
-    // 3. 数据加载机制（优先读取同目录 ./news.json，失败无缝降级示例数据）
-    // =========================================================================
-    async function loadData(isManual = false) {
-      const icon = document.getElementById('refresh-icon');
-      icon.classList.add('animate-spin');
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDate(raw) {
+      if (!raw) return "近期";
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return String(raw).slice(0, 16);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function showNotice(msg) {
+      const box = document.getElementById("notice-box");
+      box.textContent = msg;
+      box.classList.add("show");
+    }
+
+    function renderProviders() {
+      const wrap = document.getElementById("providers-container");
+      const providers = radarData?.providers || {};
+      wrap.innerHTML = ["openai", "anthropic", "google"].map(key => {
+        const meta = PROVIDER_META[key];
+        const info = providers[key] || {};
+        const apiStatus = info.api_status === "degraded" ? "degraded" : "operational";
+        const deg = ["low", "medium", "high"].includes(info.degradation_level) ? info.degradation_level : "low";
+        const isActive = activeProvider === key ? "active" : "";
+        return `
+          <article class="provider-card ${isActive}" data-provider="${key}">
+            <div class="p-head">
+              <span class="p-name">
+                <span class="p-tag" style="background:${meta.color}; box-shadow:0 0 8px ${meta.color};"></span>
+                ${meta.label}
+              </span>
+              <span class="pill ${apiStatus}">${API_TEXT[apiStatus]}</span>
+            </div>
+            <div class="p-model">${escapeHtml(info.latest_model || "暂无数据")}</div>
+            <div class="p-foot">
+              <span>点击筛选该厂情报</span>
+              <span class="pill ${deg}">降智雷达：${LEVEL_TEXT[deg]}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".provider-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const p = card.dataset.provider;
+          activeProvider = activeProvider === p ? "all" : p;
+          renderProviders();
+          renderContent();
+        });
+      });
+    }
+
+    function renderFilterHint() {
+      const el = document.getElementById("filter-hint");
+      if (activeProvider === "all" && !searchQuery) {
+        el.innerHTML = "";
+        return;
+      }
+      const parts = [];
+      if (activeProvider !== "all") parts.push(`厂商：${PROVIDER_META[activeProvider]?.label || activeProvider}`);
+      if (searchQuery) parts.push(`关键词：“${escapeHtml(searchQuery)}”`);
+      el.innerHTML = `当前筛选 — ${parts.join(" · ")} <button id="reset-filter">清除筛选</button>`;
+      document.getElementById("reset-filter").addEventListener("click", () => {
+        activeProvider = "all";
+        searchQuery = "";
+        document.getElementById("search-input").value = "";
+        renderProviders();
+        renderContent();
+      });
+    }
+
+    function renderBenchmarks(container) {
+      const list = Array.isArray(radarData?.benchmarks) ? radarData.benchmarks : [];
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">暂无评测榜数据</div>`;
+        return;
+      }
+      container.className = "bench-list";
+      container.innerHTML = list.map(b => {
+        const vals = [Number(b.openai) || 0, Number(b.anthropic) || 0, Number(b.google) || 0];
+        const maxVal = Math.max(...vals, 1);
+        const rows = ["openai", "anthropic", "google"].map(p => {
+          const v = Number(b[p]) || 0;
+          const pct = Math.max(4, (v / maxVal) * 100);
+          return `
+            <div class="bar-row">
+              <span style="color:${PROVIDER_META[p].color}; font-weight:600;">${PROVIDER_META[p].label}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%; background:${PROVIDER_META[p].color};"></div>
+              </div>
+              <span class="bar-val">${escapeHtml(v)} ${escapeHtml(b.unit || "")}</span>
+            </div>
+          `;
+        }).join("");
+        return `
+          <article class="bench-card">
+            <div class="bench-title">
+              <span>${escapeHtml(b.name)}</span>
+              <span class="pill neutral">${escapeHtml(b.unit || "分数")}</span>
+            </div>
+            ${rows}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderContent() {
+      renderFilterHint();
+      const container = document.getElementById("content-container");
+      if (!radarData) return;
+
+      if (activeTab === "benchmarks") {
+        renderBenchmarks(container);
+        return;
+      }
+
+      const rawList = Array.isArray(radarData?.tabs?.[activeTab]) ? radarData.tabs[activeTab] : [];
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = rawList.filter(item => {
+        if (activeProvider !== "all" && item.provider !== activeProvider) return false;
+        if (!q) return true;
+        const hay = `${item.title || ""} ${item.ai_summary || ""} ${item.source || ""} ${item.tag || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      container.className = "grid";
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">这个筛选条件下暂时没有情报，试试切换厂商或清空搜索～</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const meta = PROVIDER_META[item.provider] || { label: item.provider || "AI", color: "var(--cyan)" };
+        const badgeText = item.tag || (activeTab === "degradation" ? `波动：${LEVEL_TEXT[item.severity] || "提示"}` : "情报");
+        const badgeClass = activeTab === "degradation" && ["low", "medium", "high"].includes(item.severity)
+          ? item.severity
+          : "neutral";
+        const url = escapeHtml(item.url || "#");
+        return `
+          <article class="news-card">
+            <div class="card-top">
+              <span style="color:${meta.color}; font-weight:700;">● ${escapeHtml(meta.label)}</span>
+              <span class="pill ${badgeClass}">${escapeHtml(badgeText)}</span>
+            </div>
+            <a class="card-title" href="${url}" target="_blank" rel="noopener noreferrer">
+              ${escapeHtml(item.title || "无标题")}
+            </a>
+            <div class="ai-box">
+              <strong>AI 总结：</strong>${escapeHtml(item.ai_summary || "暂无总结")}
+            </div>
+            <div class="card-meta">
+              <span>${escapeHtml(item.source || "未知来源")}</span>
+              <span>${escapeHtml(formatDate(item.date))}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function init() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTab = btn.dataset.tab;
+          renderContent();
+        });
+      });
+
+      document.getElementById("search-input").addEventListener("input", e => {
+        searchQuery = e.target.value;
+        renderContent();
+      });
 
       try {
-        const res = await fetch('./news.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-
-        // 基本结构校验
-        if (!json || !json.providers || !Array.isArray(json.items)) {
-          throw new Error('Invalid news.json format');
+        // 加时间戳避免浏览器死抱旧缓存
+        const resp = await fetch(`./news.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}（找不到 news.json 或尚未完成 Pages 部署）`);
+        const data = await resp.json();
+        if (!data || typeof data !== "object" || !data.tabs) {
+          throw new Error("news.json 结构异常，缺少 tabs 字段");
         }
-
-        state.data = json;
-        state.isLiveData = true;
-        if (isManual) showToast('已成功同步最新实时数据 (news.json)');
+        radarData = data;
+        document.getElementById("status-dot").className = "dot";
+        document.getElementById("updated-at").textContent = `最近更新：${data.updated_at || "未知时间"}`;
+        renderProviders();
+        renderContent();
       } catch (err) {
-        state.data = FALLBACK_DATA;
-        state.isLiveData = false;
-        if (isManual) showToast('未检测到同目录 news.json，当前展示内置示例数据');
-      } finally {
-        setTimeout(() => icon.classList.remove('animate-spin'), 350);
-        renderAll();
+        console.error("[Radar] 读取 news.json 失败:", err);
+        document.getElementById("status-dot").className = "dot err";
+        document.getElementById("updated-at").textContent = "数据加载失败";
+        showNotice(`无法加载 news.json：${err.message}。如果你是直接双击本地文件打开，请改用 GitHub Pages 的 https:// 网址访问。`);
       }
     }
 
-    // =========================================================================
-    // 4. 样式辅助函数
-    // =========================================================================
-    function getProviderBadgeClass(provider) {
-      if (provider === 'openai') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-      if (provider === 'anthropic') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-      return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-    }
-
-    function getProviderBarGradient(provider) {
-      if (provider === 'openai') return 'from-emerald-400 to-teal-500';
-      if (provider === 'anthropic') return 'from-amber-400 to-orange-500';
-      return 'from-sky-400 to-purple-500';
-    }
-
-    function getProviderName(provider) {
-      if (provider === 'openai') return 'OpenAI';
-      if (provider === 'anthropic') return 'Anthropic';
-      if (provider === 'google') return 'Google';
-      return provider;
-    }
-
-    function getApiStatusMeta(status) {
-      if (status === 'operational') return { dot: 'bg-emerald-400', text: 'text-emerald-300' };
-      if (status === 'degraded') return { dot: 'bg-amber-400', text: 'text-amber-300' };
-      return { dot: 'bg-rose-500', text: 'text-rose-300' };
-    }
-
-    function getNerfMeta(level) {
-      if (level === 'green') return { dot: 'bg-emerald-400', text: 'text-emerald-300', bg: 'bg-emerald-500/10 border-emerald-500/25' };
-      if (level === 'yellow') return { dot: 'bg-amber-400', text: 'text-amber-300', bg: 'bg-amber-500/10 border-amber-500/25' };
-      return { dot: 'bg-rose-500', text: 'text-rose-300', bg: 'bg-rose-500/10 border-rose-500/25' };
-    }
-
-    // =========================================================================
-    // 5. 核心渲染函数
-    // =========================================================================
-    function renderAll() {
-      renderHeaderMeta();
-      renderProviderCards();
-      renderProviderPills();
-      renderMainTabs();
-      renderTabContent();
-    }
-
-    function renderHeaderMeta() {
-      document.getElementById('last-updated').textContent = state.data.updated_at || '--';
-      const badge = document.getElementById('data-source-badge');
-      const dot = document.getElementById('data-mode-dot');
-
-      if (state.isLiveData) {
-        badge.textContent = '实时数据';
-        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-      } else {
-        badge.textContent = '示例数据';
-        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-300';
-        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-      }
-    }
-
-    function renderProviderCards() {
-      const container = document.getElementById('provider-cards');
-      const keys = ['openai', 'anthropic', 'google'];
-
-      container.innerHTML = keys.map(key => {
-        const p = state.data.providers[key];
-        if (!p) return '';
-
-        const isSelected = state.selectedProvider === key;
-        const apiMeta = getApiStatusMeta(p.api_status);
-        const nerfMeta = getNerfMeta(p.nerf_level);
-
-        return `
-          <div
-            onclick="toggleProviderFilter('${key}')"
-            role="button"
-            tabindex="0"
-            class="glass-card glass-card-hover rounded-2xl p-4 cursor-pointer select-none ${isSelected ? 'provider-card-active' : ''}"
-          >
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-sm sm:text-base font-bold text-white">${p.name}</h3>
-                  ${isSelected ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">已筛选</span>' : ''}
-                </div>
-                <div class="flex flex-wrap gap-1.5 mt-1.5">
-                  ${(p.flagship_models || []).map(m => `
-                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${getProviderBadgeClass(key)}">${m}</span>
-                  `).join('')}
-                </div>
-              </div>
-
-              <!-- 官方 API 状态灯 -->
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-800 text-[11px] shrink-0">
-                <span class="relative flex h-2 w-2">
-                  <span class="status-pulse absolute inline-flex h-full w-full rounded-full ${apiMeta.dot}"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 ${apiMeta.dot}"></span>
-                </span>
-                <span class="${apiMeta.text} font-medium">${p.api_status_text}</span>
-              </div>
-            </div>
-
-            <!-- 社区降智指数指示灯 + 简短说明 -->
-            <div class="pt-2.5 border-t border-slate-800/80 flex items-start justify-between gap-3">
-              <p class="text-[11px] text-slate-400 leading-relaxed line-clamp-2">${p.nerf_note}</p>
-              <span class="shrink-0 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-[11px] font-medium ${nerfMeta.bg} ${nerfMeta.text}">
-                <span class="w-1.5 h-1.5 rounded-full ${nerfMeta.dot}"></span>
-                ${p.nerf_text}
-              </span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderProviderPills() {
-      const container = document.getElementById('provider-pills');
-      container.innerHTML = PROVIDER_LIST.map(p => {
-        const active = state.selectedProvider === p.id;
-        return `
-          <button
-            onclick="setProvider('${p.id}')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-              active
-                ? 'bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow-md shadow-purple-900/30'
-                : 'bg-slate-900/70 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 border border-slate-800'
-            }"
-          >
-            ${p.label}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderMainTabs() {
-      const container = document.getElementById('main-tabs');
-      container.innerHTML = TABS.map(tab => {
-        const active = state.activeTab === tab.id;
-        return `
-          <button
-            onclick="setTab('${tab.id}')"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
-              active
-                ? 'bg-gradient-to-r from-sky-500/25 via-indigo-500/25 to-purple-500/25 text-white border border-sky-400/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent'
-            }"
-          >
-            ${tab.label}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderTabContent() {
-      const container = document.getElementById('tab-content');
-
-      // 区块 2：权威评测榜
-      if (state.activeTab === 'benchmarks') {
-        container.innerHTML = renderBenchmarksView();
-        return;
-      }
-
-      // 区块 4：降智与波动雷达（官方状态细节 + 社区降智/波动情报列表，绝无柱状图）
-      let topAddon = '';
-      if (state.activeTab === 'radar') {
-        topAddon = renderRadarStatusDetails();
-      }
-
-      const items = getFilteredItems(state.activeTab);
-      if (items.length === 0) {
-        container.innerHTML = topAddon + renderEmptyState();
-        return;
-      }
-
-      container.innerHTML = topAddon + `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          ${items.map(renderNewsCard).join('')}
-        </div>
-      `;
-    }
-
-    // 渲染权威评测榜（LMArena / SWE-bench Verified / Artificial Analysis）
-    function renderBenchmarksView() {
-      const benchmarks = state.data.benchmarks || [];
-      if (benchmarks.length === 0) return renderEmptyState();
-
-      return `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          ${benchmarks.map(b => {
-            const entries = (b.entries || []).filter(e =>
-              state.selectedProvider === 'all' || e.provider === state.selectedProvider
-            );
-            return `
-              <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                <div>
-                  <div class="flex items-start justify-between gap-2 mb-1">
-                    <h3 class="text-base font-bold text-white">${b.name}</h3>
-                    <span class="text-[11px] text-slate-500 tabular-nums shrink-0">${b.updated_at || ''}</span>
-                  </div>
-                  <p class="text-xs text-slate-400 mb-5">${b.subtitle}</p>
-
-                  <div class="space-y-4">
-                    ${entries.length ? entries.map((e, idx) => {
-                      const range = (b.max_score - (b.min_score || 0)) || 100;
-                      const pct = Math.max(12, Math.min(100, ((e.score - (b.min_score || 0)) / range) * 100));
-                      return `
-                        <div class="space-y-1.5">
-                          <div class="flex items-center justify-between gap-2 text-xs">
-                            <div class="flex items-center gap-2 min-w-0">
-                              <span class="w-4 text-slate-500 font-semibold">#${idx + 1}</span>
-                              <span class="font-semibold text-slate-100 truncate">${e.model}</span>
-                              <span class="px-1.5 py-0.5 rounded text-[10px] border ${getProviderBadgeClass(e.provider)} shrink-0">
-                                ${getProviderName(e.provider)}
-                              </span>
-                            </div>
-                            <span class="font-bold text-sky-300 tabular-nums shrink-0">${e.display}</span>
-                          </div>
-                          <div class="w-full h-2.5 rounded-full bg-slate-900/90 border border-slate-800 overflow-hidden">
-                            <div
-                              class="h-full rounded-full bg-gradient-to-r ${getProviderBarGradient(e.provider)} transition-all duration-700"
-                              style="width: ${pct.toFixed(1)}%"
-                            ></div>
-                          </div>
-                          ${e.highlight ? `<div class="text-[11px] text-slate-400 text-right">${e.highlight}</div>` : ''}
-                        </div>
-                      `;
-                    }).join('') : '<p class="text-xs text-slate-500 py-4 text-center">当前筛选厂商暂无该榜单数据</p>'}
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    // 渲染降智雷达顶部的官方状态细节（无柱状图）
-    function renderRadarStatusDetails() {
-      const keys = ['openai', 'anthropic', 'google'].filter(k =>
-        state.selectedProvider === 'all' || state.selectedProvider === k
-      );
-      return `
-        <div class="glass-card rounded-2xl p-4 sm:p-5 mb-5">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-300 mb-3 flex items-center gap-2">
-            <span>📡 官方服务节点与社区状态速览</span>
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-${keys.length} gap-3">
-            ${keys.map(k => {
-              const p = state.data.providers[k];
-              if (!p) return '';
-              const apiMeta = getApiStatusMeta(p.api_status);
-              const nerfMeta = getNerfMeta(p.nerf_level);
-              return `
-                <div class="rounded-xl bg-slate-900/65 border border-slate-800/90 p-3.5 space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold text-white">${p.name}</span>
-                    <span class="text-xs font-medium ${apiMeta.text} flex items-center gap-1.5">
-                      <span class="w-2 h-2 rounded-full ${apiMeta.dot}"></span>
-                      ${p.api_status_text}
-                    </span>
-                  </div>
-                  <p class="text-xs text-slate-300">API 详情：${p.api_detail}</p>
-                  <p class="text-xs text-slate-400">
-                    社区体感：<span class="${nerfMeta.text} font-medium">${p.nerf_text}</span> · ${p.nerf_note}
-                  </p>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // 渲染单条情报卡片
-    function renderNewsCard(item) {
-      return `
-        <article
-          onclick="openModal('${item.id}')"
-          class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer"
-        >
-          <div class="space-y-3">
-            <!-- 顶部：厂商标签 + 来源 + 日期 -->
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${getProviderBadgeClass(item.provider)}">
-                  ${getProviderName(item.provider)}
-                </span>
-                <span class="text-xs text-slate-400">${item.source}</span>
-              </div>
-              <span class="text-[11px] text-slate-500 tabular-nums">${item.published_at}</span>
-            </div>
-
-            <!-- 标题 -->
-            <h3 class="text-sm sm:text-base font-bold text-slate-100 leading-snug hover:text-sky-300 transition-colors">
-              ${item.title}
-            </h3>
-
-            <!-- ✨ AI 一句话总结高亮区块 -->
-            <div class="rounded-xl p-3.5 bg-gradient-to-r from-sky-500/12 via-indigo-500/10 to-purple-500/12 border border-sky-400/25">
-              <div class="text-[11px] font-semibold text-sky-300 mb-1">✨ AI 一句话总结</div>
-              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${item.summary}</p>
-            </div>
-          </div>
-
-          <!-- 底部：标签 + 查看详情 -->
-          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex flex-wrap gap-1.5">
-              ${(item.tags || []).map(tag => `
-                <span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-900/80 text-slate-300 border border-slate-800">
-                  #${tag}
-                </span>
-              `).join('')}
-            </div>
-            <span class="text-xs font-medium text-sky-300 inline-flex items-center gap-1 shrink-0">
-              详情
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </span>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderEmptyState() {
-      return `
-        <div class="glass-card rounded-2xl p-12 text-center space-y-3">
-          <p class="text-base font-semibold text-slate-200">当前筛选条件下暂无情报</p>
-          <p class="text-xs sm:text-sm text-slate-400">可以尝试切换其他厂商或清空搜索关键词</p>
-          <button onclick="resetFilters()" class="mt-2 px-4 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer">
-            重置筛选
-          </button>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 6. 筛选与交互逻辑
-    // =========================================================================
-    function getFilteredItems(tabId) {
-      const q = state.searchQuery.trim().toLowerCase();
-      return (state.data.items || []).filter(item => {
-        if (item.tab !== tabId) return false;
-        if (state.selectedProvider !== 'all' && item.provider !== state.selectedProvider) return false;
-        if (!q) return true;
-        const haystack = [
-          item.title,
-          item.summary,
-          item.source,
-          getProviderName(item.provider),
-          ...(item.tags || [])
-        ].join(' ').toLowerCase();
-        return haystack.includes(q);
-      });
-    }
-
-    function setTab(tabId) {
-      state.activeTab = tabId;
-      renderMainTabs();
-      renderTabContent();
-    }
-
-    function setProvider(providerId) {
-      state.selectedProvider = providerId;
-      renderProviderCards();
-      renderProviderPills();
-      renderTabContent();
-    }
-
-    function toggleProviderFilter(providerId) {
-      state.selectedProvider = state.selectedProvider === providerId ? 'all' : providerId;
-      renderProviderCards();
-      renderProviderPills();
-      renderTabContent();
-    }
-
-    function clearSearch() {
-      state.searchQuery = '';
-      document.getElementById('search-input').value = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
-      renderTabContent();
-    }
-
-    function resetFilters() {
-      state.selectedProvider = 'all';
-      clearSearch();
-      renderProviderCards();
-      renderProviderPills();
-      renderTabContent();
-    }
-
-    // 详情弹窗
-    function openModal(itemId) {
-      const item = (state.data.items || []).find(i => String(i.id) === String(itemId));
-      if (!item) return;
-
-      document.getElementById('modal-badges').innerHTML = `
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${getProviderBadgeClass(item.provider)}">
-          ${getProviderName(item.provider)}
-        </span>
-      `;
-      document.getElementById('modal-title').textContent = item.title;
-      document.getElementById('modal-source').textContent = `来源：${item.source}`;
-      document.getElementById('modal-date').textContent = item.published_at;
-      document.getElementById('modal-summary').textContent = item.summary;
-      document.getElementById('modal-url').href = item.url || '#';
-      document.getElementById('modal-tags').innerHTML = (item.tags || []).map(tag => `
-        <span class="px-2.5 py-1 rounded-full text-xs bg-slate-900/90 text-slate-300 border border-slate-700/80">#${tag}</span>
-      `).join('');
-
-      const modal = document.getElementById('detail-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('detail-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.body.style.overflow = '';
-    }
-
-    function handleModalBackdrop(e) {
-      if (e.target.id === 'detail-modal') closeModal();
-    }
-
-    // Toast 提示（不使用 alert）
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = 'pointer-events-auto glass-card border border-sky-400/40 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-100 shadow-xl flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0';
-      toast.innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
-        <span>${message}</span>
-      `;
-      container.appendChild(toast);
-      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-      setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    // =========================================================================
-    // 7. 初始化
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      const searchInput = document.getElementById('search-input');
-      const clearBtn = document.getElementById('clear-search-btn');
-
-      searchInput.addEventListener('input', e => {
-        state.searchQuery = e.target.value;
-        clearBtn.classList.toggle('hidden', !state.searchQuery);
-        renderTabContent();
-      });
-
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') closeModal();
-      });
-
-      loadData(false);
+    init();
+  </script>
+</body>
+</html>
     });
   </script>
 </body>
