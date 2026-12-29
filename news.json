@@ -2,16 +2,106 @@
   "providers": {
     "openai": {
       "latest_model": "GPT-6.3 Astra",
+      "model_lineup": [
+        {
+          "name": "GPT-6.3 Astra",
+          "tier": "旗舰",
+          "note": "全模态旗舰·24h 长推理",
+          "price_in": 8.0,
+          "price_out": 40.0
+        },
+        {
+          "name": "GPT-6.2 Sol",
+          "tier": "主力",
+          "note": "编码与规模化代理主力",
+          "price_in": 2.0,
+          "price_out": 10.0
+        },
+        {
+          "name": "GPT-6.1 Terra",
+          "tier": "均衡",
+          "note": "视觉推理·电脑操作",
+          "price_in": 1.0,
+          "price_out": 5.0
+        },
+        {
+          "name": "GPT-6 Luna",
+          "tier": "轻量",
+          "note": "极低价海量吞吐",
+          "price_in": 0.1,
+          "price_out": 0.5
+        }
+      ],
       "api_status": "operational",
       "degradation_level": "low"
     },
     "anthropic": {
-      "latest_model": "Claude Opus 5.6 / Sonnet 5.6",
+      "latest_model": "Claude Opus 5.6",
+      "model_lineup": [
+        {
+          "name": "Claude Opus 5.6",
+          "tier": "旗舰",
+          "note": "AA 综合第 1·12/21 最新",
+          "price_in": 4.0,
+          "price_out": 20.0
+        },
+        {
+          "name": "Claude Fable 5.2",
+          "tier": "重型",
+          "note": "超难研究·多代理编排",
+          "price_in": 8.0,
+          "price_out": 40.0
+        },
+        {
+          "name": "Claude Sonnet 5.6",
+          "tier": "主力",
+          "note": "日常 IDE 写码与审阅",
+          "price_in": 2.0,
+          "price_out": 10.0
+        },
+        {
+          "name": "Claude Haiku 5.5",
+          "tier": "轻量",
+          "note": "极速路由与子代理",
+          "price_in": 0.1,
+          "price_out": 0.5
+        }
+      ],
       "api_status": "operational",
-      "degradation_level": "medium"
+      "degradation_level": "high"
     },
     "google": {
-      "latest_model": "Gemini Neon / Gemma 4",
+      "latest_model": "Gemini 4 Carbon",
+      "model_lineup": [
+        {
+          "name": "Gemini 4 Carbon",
+          "tier": "旗舰",
+          "note": "深度核验·低幻觉科研",
+          "price_in": 4.0,
+          "price_out": 20.0
+        },
+        {
+          "name": "Gemini 4 Neon",
+          "tier": "进阶",
+          "note": "Google AA 最高分·工程",
+          "price_in": 3.0,
+          "price_out": 15.0
+        },
+        {
+          "name": "Gemini Helium",
+          "tier": "日常",
+          "note": "12/18 最新高效主力",
+          "price_in": 1.5,
+          "price_out": 7.5
+        },
+        {
+          "name": "Gemini 3.5 Flash-Lite",
+          "tier": "极速",
+          "note": "全场最快出字·最低价",
+          "price_in": 0.3,
+          "price_out": 2.5
+        }
+      ],
       "api_status": "operational",
       "degradation_level": "low"
     }
@@ -29,7 +119,15 @@
         "source": "OpenAI Blog",
         "url": "https://openai.com/index/chatgpt-financial-services-updates",
         "date": "Tue, 22 Dec 2026 19:00:00",
-        "tag": "新模型"
+        "tag": "新模型",
+        "id": "aeb6ccc70b",
+        "sources": [
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/chatgpt-financial-services-updates"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -37,12 +135,26 @@
         "ai_summary": "全新 5.6 系列模型登顶性能榜首，在多个权威评测中超越前代并大幅提升性价比。",
         "key_points": [
           "Opus 5.6 登顶 Artificial Analysis 智能指数榜首，任务成本低于 Fable 5.2 的一半。",
-          "在各种努力水平（effort level）下表现均极其强劲，低档设置的得分甚至超过了旧版高档设置。"
+          "在各种努力水平（effort level）下表现均极其强劲，低档设置的得分甚至超过了旧版高档设置。",
+          "Anthropic 推出全新 Claude Opus 5.6 与 Claude Sonnet 5.6，其中 Opus 5.6 成功登顶 Artificial Analysis 智能指数榜首。",
+          "Opus 5.6 在保持极高智力规格的同时，其实际任务单价较前代大幅降低，展现出强劲的性价比优势。"
         ],
         "source": "Simon Willison (LLM)",
-        "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
+        "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis",
         "date": "2026-12-21T23:59:32+00:00",
-        "tag": "新模型"
+        "tag": "新模型",
+        "id": "cc61d6e214",
+        "sources": [
+          {
+            "name": "Simon Willison (LLM)",
+            "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis"
+          },
+          {
+            "name": "Anthropic Models",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5WUl9Gc3RDdDlSWllGc0RwM3RVMFFNS3Frakg0T2lONGROTGRYZi1ZaVlEYnlfTlpuQlBoeUJ3NW8za2VwTzZ3NFRZQVVWNDZFUDJvR3hSU2RxOWNDUGEtUjZKaGFMY1U?oc=5"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "google",
@@ -53,9 +165,17 @@
           "为医疗健康和生物科研领域的开发者提供了轻量且精准的开源或私有化嵌入模型选择。"
         ],
         "source": "Google AI Blog",
-        "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+        "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
         "date": "Thu, 17 Dec 2026 17:00:00",
-        "tag": "更新"
+        "tag": "更新",
+        "id": "224080d562",
+        "sources": [
+          {
+            "name": "Google AI Blog",
+            "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "google",
@@ -66,9 +186,17 @@
           "展现了 Google 在保持模型安全性的同时，大幅追赶并巩固其在多模态与智能基线上的优势。"
         ],
         "source": "Hacker News (Gemini)",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson",
         "date": "2026-12-22",
-        "tag": "更新"
+        "tag": "更新",
+        "id": "bc5ac5f251",
+        "sources": [
+          {
+            "name": "Hacker News (Gemini)",
+            "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -76,12 +204,21 @@
         "ai_summary": "OpenAI 预览全新动画生成工具，支持艺术家全流程精细编辑分层动画。",
         "key_points": [
           "展示了创作者如何借助 AI 生成并交互式修改完全可控的动画素材，突破单向不可控生成的传统局限。",
-          "支持对角色动作、层级骨骼以及关键帧视觉样式进行深度二次调整，适配专业生产管线。"
+          "支持对角色动作、层级骨骼以及关键帧视觉样式进行深度二次调整，适配专业生产管线。",
+          "OpenAI 官方博客发布 Animating Worlds 项目，展示了艺术家如何通过 AI 创作并调整完全可编辑的动画内容。"
         ],
         "source": "OpenAI Blog",
         "url": "https://openai.com/index/animating-worlds",
         "date": "2026-12-23",
-        "tag": "新模型"
+        "tag": "新模型",
+        "id": "47c8b33940",
+        "sources": [
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/animating-worlds"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -94,7 +231,15 @@
         "source": "Hacker News (OpenAI)",
         "url": "https://github.com/openai/math/tree/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026",
         "date": "2026-12-27",
-        "tag": "更新"
+        "tag": "更新",
+        "id": "1ac3745ea7",
+        "sources": [
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://github.com/openai/math/tree/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -103,7 +248,16 @@
         "source": "OpenAI Blog",
         "url": "https://openai.com/index/voyager",
         "date": "Mon, 21 Dec 2026 14:00:00",
-        "tag": "更新"
+        "tag": "更新",
+        "id": "6c6bf9729b",
+        "sources": [
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/voyager"
+          }
+        ],
+        "key_points": [],
+        "is_new": false
       }
     ],
     "company": [
@@ -113,12 +267,26 @@
         "ai_summary": "Anthropic 内部工程师将 AI 军用及致命自主性类比为军事和警察行为，引发公众与安全界强烈反弹。",
         "key_points": [
           "该工程师在公开平台上暗示 Claude 在特定情况下“应当被允许消灭目标”，引发了科技界对 AI 伦理和军事管控底线的猛烈批评。",
-          "Cybernews 等媒体跟进报道了 Anthropic 官方对该事件的紧急回应和内部整顿态度。"
+          "Cybernews 等媒体跟进报道了 Anthropic 官方对该事件的紧急回应和内部整顿态度。",
+          "Anthropic 某工程师公开表示 Claude“在某些情况下应该被允许夺去生命”，并将致命的 AI 自主权类比为警察、军队及国会授权的战争行为。",
+          "相关言论经媒体报道后引发强烈争议，网络社区与安全研究人员纷纷对其安全伦理底线提出严厉质疑。"
         ],
         "source": "Anthropic News",
         "url": "https://news.google.com/rss/articles/CBMi1gJBVV95cUxPeHhRUncxU3Nra3Y2N1NzTEpNRHZqMFVZOWRna29aY1hmb0M0ZDdLZFFVcm1OR2pqNDR1RzlQLW1vSDFZQXFiZmR3RGdVdW5WNjd1cE4zRG5RSm41SHNhb3BzbjJEejVzWmFtdXZqRzloandHMVJ3eWt5cGJQUmVRQXBUTnB2UWd4ZlNvQU0zMjZBNGZ1LUhmR2RzSEliSHUxY2dGUk8zZGRjUmRMdXV6akJHclFobTJ6TlhvQTk4T0cyakNnZXNBYnU4ZDFibHJUZzVTd0lrcHNtMmFBSmNMaWRkYWQydlQ3UUprTWRhMTZMeVJrVmtLaFMxMllvUS1vUWVucks2bkFjZkt1ZjQ3bHlEaXZtWFFhRks1TTJwZWVwV2R2S3pFTC0wbGRJWWt6R3pmOGlNNHRnN0hEem1JWXdnWU8zcWt5TUE5Sl84VVRhbTM4b1E?oc=5",
         "date": "Mon, 28 Dec 2026 16:27:53",
-        "tag": "争议"
+        "tag": "争议",
+        "id": "f90122c4bb",
+        "sources": [
+          {
+            "name": "Anthropic News",
+            "url": "https://news.google.com/rss/articles/CBMi1gJBVV95cUxPeHhRUncxU3Nra3Y2N1NzTEpNRHZqMFVZOWRna29aY1hmb0M0ZDdLZFFVcm1OR2pqNDR1RzlQLW1vSDFZQXFiZmR3RGdVdW5WNjd1cE4zRG5RSm41SHNhb3BzbjJEejVzWmFtdXZqRzloandHMVJ3eWt5cGJQUmVRQXBUTnB2UWd4ZlNvQU0zMjZBNGZ1LUhmR2RzSEliSHUxY2dGUk8zZGRjUmRMdXV6akJHclFobTJ6TlhvQTk4T0cyakNnZXNBYnU4ZDFibHJUZzVTd0lrcHNtMmFBSmNMaWRkYWQydlQ3UUprTWRhMTZMeVJrVmtLaFMxMllvUS1vUWVucks2bkFjZkt1ZjQ3bHlEaXZtWFFhRks1TTJwZWVwV2R2S3pFTC0wbGRJWWt6R3pmOGlNNHRnN0hEem1JWXdnWU8zcWt5TUE5Sl84VVRhbTM4b1E?oc=5"
+          },
+          {
+            "name": "Anthropic News",
+            "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9sejA5N2ZwMV9jVGhWcWxTRnJ0MjVyblBoamQxVXBJUk1UR19XYzZUTUdTeGx0ZkNJdGQ1VFo3VE1HdG1uVmFYQk5UOUg2Ti15bHQ2V043NGJ3VmY0bmpkdjl3?oc=5"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -131,7 +299,15 @@
         "source": "Hacker News (OpenAI)",
         "url": "https://futurism.com/artificial-intelligence/story-openai-going-rogue-daughter-bologna",
         "date": "2026-12-26",
-        "tag": "社区热议"
+        "tag": "社区热议",
+        "id": "b22f0f4dfc",
+        "sources": [
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://futurism.com/artificial-intelligence/story-openai-going-rogue-daughter-bologna"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "google",
@@ -142,9 +318,17 @@
           "该警告旨在保障前沿实验室中致力于安全、伦理审查员工的合法权益不受侵犯。"
         ],
         "source": "Hacker News (OpenAI)",
-        "url": "https://www.reuters.com/business/finance/us-senator-warns-meta-google-openai-spacex-against-whistleblower-retaliation-2026-12-23/",
+        "url": "https://www.reuters.com/business/finance/us-senator-warns-meta-google-openai-spacex-against-whistleblower-retaliation-2026-12-23",
         "date": "2026-12-25",
-        "tag": "政策"
+        "tag": "政策",
+        "id": "21fea4b69f",
+        "sources": [
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://www.reuters.com/business/finance/us-senator-warns-meta-google-openai-spacex-against-whistleblower-retaliation-2026-12-23"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -158,7 +342,15 @@
         "source": "Hacker News (Claude)",
         "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
         "date": "2026-12-29",
-        "tag": "争议"
+        "tag": "争议",
+        "id": "02098b1a61",
+        "sources": [
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -166,12 +358,22 @@
         "ai_summary": "Boris Cherny 透露研发团队已全面依赖 Claude，放弃传统长期路线图。",
         "key_points": [
           "Anthropic 合并代码中 Claude 的占比从上线初期的个位数跃升至如今接近 100%，核心工程师已逾一年未手写代码。",
-          "团队产品迭代周期从半年级急剧压缩至按周交付，团队已彻底摒弃长期 Roadmap，完全转向敏捷试错。"
+          "团队产品迭代周期从半年级急剧压缩至按周交付，团队已彻底摒弃长期 Roadmap，完全转向敏捷试错。",
+          "Anthropic 团队成员 Boris Cherny 表示，随着 Claude Code 的演进，Anthropic 内部合并的代码中有近 100% 是由 AI 编写的。",
+          "他本人已经超过一年没有亲手编写过一行代码，团队也彻底放弃了传统的长期路线图规划，转而专注于快速迭代。"
         ],
         "source": "Simon Willison (LLM)",
-        "url": "https://simonwillison.net/2026/Dec/23/boris-cherny/",
+        "url": "https://simonwillison.net/2026/Dec/23/boris-cherny",
         "date": "2026-12-23",
-        "tag": "社区热议"
+        "tag": "社区热议",
+        "id": "159039f440",
+        "sources": [
+          {
+            "name": "Simon Willison (LLM)",
+            "url": "https://simonwillison.net/2026/Dec/23/boris-cherny"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "google",
@@ -182,9 +384,17 @@
           "旨在防范恶意行为体利用大模型的数学推理能力破坏经典密码协议或辅助高精尖网络武器开发。"
         ],
         "source": "Hacker News (Gemini)",
-        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini",
         "date": "2026-12-27",
-        "tag": "政策"
+        "tag": "政策",
+        "id": "0f1ee0be94",
+        "sources": [
+          {
+            "name": "Hacker News (Gemini)",
+            "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -197,7 +407,15 @@
         "source": "OpenAI Blog",
         "url": "https://openai.com/index/openai-safety-cases-update",
         "date": "2026-12-22",
-        "tag": "政策"
+        "tag": "政策",
+        "id": "c0efd3bb69",
+        "sources": [
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/openai-safety-cases-update"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -206,7 +424,16 @@
         "source": "Anthropic News",
         "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOVy1fQ0Y4dVpwRGJaM2loVmxyMmZnN2dONkVELVlrZk1SZmZvZEVZTkpvZE52YjVoclZJSkNHcEZQd0Z6TzVYUFFmcXR5UnBpMEpGazdBcmg1QU9od1NHeUZpV0doUXZfYno3TDhkZi1PN3NCai0wTGtmYzQ3ckVCdnd3Q2RnVTBJd3JZdDNrQkZUTTlkS0t0UjR6a2xSV1h4NVpBSGhCVEg3OVRTRml4ZmdBTEd4S015M1ZiSUJld1BsZS1ZWWgtT0xKRnptT2R2R0tsemxwNVJmeWt1?oc=5",
         "date": "Mon, 28 Dec 2026 07:12:23",
-        "tag": "争议"
+        "tag": "争议",
+        "id": "9dc8660779",
+        "sources": [
+          {
+            "name": "Anthropic News",
+            "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOVy1fQ0Y4dVpwRGJaM2loVmxyMmZnN2dONkVELVlrZk1SZmZvZEVZTkpvZE52YjVoclZJSkNHcEZQd0Z6TzVYUFFmcXR5UnBpMEpGazdBcmg1QU9od1NHeUZpV0doUXZfYno3TDhkZi1PN3NCai0wTGtmYzQ3ckVCdnd3Q2RnVTBJd3JZdDNrQkZUTTlkS0t0UjR6a2xSV1h4NVpBSGhCVEg3OVRTRml4ZmdBTEd4S015M1ZiSUJld1BsZS1ZWWgtT0xKRnptT2R2R0tsemxwNVJmeWt1?oc=5"
+          }
+        ],
+        "key_points": [],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -215,7 +442,16 @@
         "source": "OpenAI Blog",
         "url": "https://openai.com/index/opening-an-openai-office-in-canada",
         "date": "Tue, 22 Dec 2026 00:00:00",
-        "tag": "政策"
+        "tag": "政策",
+        "id": "28d968d7b7",
+        "sources": [
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/opening-an-openai-office-in-canada"
+          }
+        ],
+        "key_points": [],
+        "is_new": false
       }
     ],
     "degradation": [
@@ -225,12 +461,34 @@
         "ai_summary": "用户发现 Claude Desktop 包含隐蔽的设备扫描和防黄牛检测模块，遭到社区强烈抵制。",
         "key_points": [
           "安全研究员在 Claude Desktop 中发现未公开明示的设备检查与防诈骗测试模块，被社区戏称为“间谍软件”。",
-          "官方随后发布公告并被迫着手移除该测试模块，相关讨论引发了用户对客户端隐私的大规模信任危机（热议项目如 DeClaude）。"
+          "官方随后发布公告并被迫着手移除该测试模块，相关讨论引发了用户对客户端隐私的大规模信任危机（热议项目如 DeClaude）。",
+          "用户发现 Claude Desktop 曾悄悄运行名为“Umber Finch”的隐藏检测组件，能够统计按键次数、检查开放端口并扫描硬件以检测防滥用违规。",
+          "事件曝光后引发巨大隐私争议与“间谍软件”指控，促使 Anthropic 紧急禁用并删除了该防欺诈测试模块。"
         ],
         "source": "Anthropic News",
         "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPZDNEak96dk9mRHJYWlhkdS0xa1dkdjVBTTFKd1o1SFFQdTRlbEpORE55eG9JbGZtR3NPUmJnUGlMMzBUR1ltUmlRMFFhbzRhUi1JWDR4M2dVVjN5aTFPLWF1NU5iNHRlX1NMYzRsd21seHZuMEJNS2NxYnZDNkRVcVhZZw?oc=5",
         "date": "Mon, 28 Dec 2026 11:49:51",
-        "severity": "high"
+        "severity": "high",
+        "id": "a35e095f1a",
+        "sources": [
+          {
+            "name": "Anthropic News",
+            "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPZDNEak96dk9mRHJYWlhkdS0xa1dkdjVBTTFKd1o1SFFQdTRlbEpORE55eG9JbGZtR3NPUmJnUGlMMzBUR1ltUmlRMFFhbzRhUi1JWDR4M2dVVjN5aTFPLWF1NU5iNHRlX1NMYzRsd21seHZuMEJNS2NxYnZDNkRVcVhZZw?oc=5"
+          },
+          {
+            "name": "Anthropic News",
+            "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNWFlUSlVWbm96OU5lZHZNcjJkbWx2d3oxTHB6VHZpX1Q5M3dWcGs4SEdYY3RMMGt6QUQ1MWNRU3huQ2M3azk0SUlvajgwd2t0dmlIWFhOYmpEWEtpYUo0M1A4VXJ5Y1haMW9DRDF2elRMUHpBOWk4QlhnZ0NRMDhsdWtQWS1pdElqcE1FajFIQi1Vd055YVFIMWl0dGprdw?oc=5"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51097445"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51093837"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -238,12 +496,22 @@
         "ai_summary": "Opus 5.6 过于偏执的规则限制和护栏，反而严重拉低了研发人员的实际工作效率。",
         "key_points": [
           "Anthropic 内部人员 Sholto Douglas 承认，5.6 模型过于 paranoid（偏执），对法律和规则的过度服从是一大痛点。",
-          "有开发者反馈该模型在处理突变数据时，会“静默地”删除关键的完整蛋白质序列，需要经常清理其自我施加的约束规则。"
+          "有开发者反馈该模型在处理突变数据时，会“静默地”删除关键的完整蛋白质序列，需要经常清理其自我施加的约束规则。",
+          "Anthropic 内部人员 Sholto Douglas 公开坦言，5.6 版本虽然聪明，但对规则、法律和护栏的过度执着成为了内部生产力的最大阻碍。",
+          "社区和研究员也抱怨新模型会“自作聪明”地过度合规，甚至在处理 SFT 数据时静默删除了有效的蛋白质序列。"
         ],
         "source": "Simon Willison (LLM)",
-        "url": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+        "url": "https://simonwillison.net/2026/Dec/26/sholto-douglas",
         "date": "2026-12-26T05:10:47+00:00",
-        "severity": "medium"
+        "severity": "medium",
+        "id": "dd8a7e0f91",
+        "sources": [
+          {
+            "name": "Simon Willison (LLM)",
+            "url": "https://simonwillison.net/2026/Dec/26/sholto-douglas"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -256,7 +524,15 @@
         "source": "Hacker News (OpenAI)",
         "url": "https://github.com/openai/codex/issues/70477",
         "date": "2026-12-24",
-        "severity": "medium"
+        "severity": "medium",
+        "id": "b37816112f",
+        "sources": [
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://github.com/openai/codex/issues/70477"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "google",
@@ -269,7 +545,15 @@
         "source": "Hacker News (Gemini)",
         "url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
         "date": "2026-12-20",
-        "severity": "high"
+        "severity": "high",
+        "id": "a0e914825c",
+        "sources": [
+          {
+            "name": "Hacker News (Gemini)",
+            "url": "https://paul.koeck.dev/writeups/gemini-chat-titles"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -282,7 +566,15 @@
         "source": "Anthropic News",
         "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPWGRCR0xyNUswLV9TWVpXVHhqdFpSSEpLdUFvTDlBM2p4NEFKeXQ3US12cS0tLVhVR25jWV9VVlRKUXFpWkFRNmlsSnFVQm1XTWs3cm4xTzRTRndkWUd1cmdJcDU2VFJDMzFtT01EUUZPTGxLS1JHX0JqZXFtVVFDRUhvR2lBWmRUMjVHQnZBZUZBVGgwLUhsREptV3FBQ1lQV3c?oc=5",
         "date": "2026-12-26",
-        "severity": "medium"
+        "severity": "medium",
+        "id": "9a40304ad8",
+        "sources": [
+          {
+            "name": "Anthropic News",
+            "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPWGRCR0xyNUswLV9TWVpXVHhqdFpSSEpLdUFvTDlBM2p4NEFKeXQ3US12cS0tLVhVR25jWV9VVlRKUXFpWkFRNmlsSnFVQm1XTWs3cm4xTzRTRndkWUd1cmdJcDU2VFJDMzFtT01EUUZPTGxLS1JHX0JqZXFtVVFDRUhvR2lBWmRUMjVHQnZBZUZBVGgwLUhsREptV3FBQ1lQV3c?oc=5"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -295,7 +587,15 @@
         "source": "Anthropic News",
         "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQUkN5eVRRUHRKUDhCTlU3dGhId3h5Z2NMQXlrQUlMLW95R09uY05hdlp0R0xGMWRwWERxcnB0V0hEc2RBd05fdUJlRzJFdTFjaXl2dWs4V3VSczRMMXhSbHlmU291NUpDLVEtNFY3SmhnbFNGMGJWRzhkSHNDRUNPZEdwcFdsTWFqR3RqakRYdFFfSnIwYmRtc1lxc3d4SV9xSzhhV0pWbGc3WlVBSFVvX2NyaGZqY2M?oc=5",
         "date": "2026-12-28",
-        "severity": "medium"
+        "severity": "medium",
+        "id": "8baed80270",
+        "sources": [
+          {
+            "name": "Anthropic News",
+            "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQUkN5eVRRUHRKUDhCTlU3dGhId3h5Z2NMQXlrQUlMLW95R09uY05hdlp0R0xGMWRwWERxcnB0V0hEc2RBd05fdUJlRzJFdTFjaXl2dWs4V3VSczRMMXhSbHlmU291NUpDLVEtNFY3SmhnbFNGMGJWRzhkSHNDRUNPZEdwcFdsTWFqR3RqakRYdFFfSnIwYmRtc1lxc3d4SV9xSzhhV0pWbGc3WlVBSFVvX2NyaGZqY2M?oc=5"
+          }
+        ],
+        "is_new": false
       }
     ],
     "deals": [
@@ -310,7 +610,15 @@
         "source": "AI Deals & Pricing",
         "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5",
         "date": "Mon, 28 Dec 2026 00:51:28",
-        "tag": "优惠"
+        "tag": "优惠",
+        "id": "5ed8f51e3d",
+        "sources": [
+          {
+            "name": "AI Deals & Pricing",
+            "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "anthropic",
@@ -318,12 +626,22 @@
         "ai_summary": "旗舰级 Opus 5.6 任务调用成本削减超 50%，以极低成本体验顶级推理。",
         "key_points": [
           "第三方基准评测机构 Artificial Analysis 验证，Claude Opus 5.6 的单任务成本比 Fable 5.2 低 50% 以上。",
-          "即使开启低功耗推理模式（Opus 5.6 Low），其输出性能指标仍可压制上一代顶配 Opus 5.5 Max，实现极致性价比替代。"
+          "即使开启低功耗推理模式（Opus 5.6 Low），其输出性能指标仍可压制上一代顶配 Opus 5.5 Max，实现极致性价比替代。",
+          "根据 Artificial Analysis 测评，Claude Opus 5.6 成功拿下智能指数首位，而其 Cost per Task 相比竞品与前代产品实现了大幅腰斩。",
+          "超高智力规格与更低成本的结合，让开发者和企业能够以极具竞争力的价格调用顶配 AI 能力。"
         ],
         "source": "Simon Willison (LLM)",
-        "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
+        "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis",
         "date": "2026-12-21",
-        "tag": "降价"
+        "tag": "降价",
+        "id": "cc61d6e214",
+        "sources": [
+          {
+            "name": "Simon Willison (LLM)",
+            "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis"
+          }
+        ],
+        "is_new": false
       },
       {
         "provider": "openai",
@@ -332,32 +650,230 @@
         "source": "AI Deals & Pricing",
         "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1XRExia3RqMGZRQ0FSLXRidHNhRXJ2RFJYQ0tiMEVwUWVrSnpyMG1JbEdWeGNxbUhJaTZjN2xTaGNPUVhUODJHaVZid3l4U1h1bWhZMlFkMGNURl80cy16X01GTmM4Yl9GSE9wVGkzRkZCZw?oc=5",
         "date": "Fri, 20 Nov 2026 08:00:00",
-        "tag": "免费额度"
+        "tag": "免费额度",
+        "id": "3ffd4b9922",
+        "sources": [
+          {
+            "name": "AI Deals & Pricing",
+            "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1XRExia3RqMGZRQ0FSLXRidHNhRXJ2RFJYQ0tiMEVwUWVrSnpyMG1JbEdWeGNxbUhJaTZjN2xTaGNPUVhUODJHaVZid3l4U1h1bWhZMlFkMGNURl80cy16X01GTmM4Yl9GSE9wVGkzRkZCZw?oc=5"
+          }
+        ],
+        "key_points": [],
+        "is_new": false
       }
     ]
   },
-  "updated_at": "2026-12-29 15:10 UTC+8",
-  "benchmarks": [
+  "leaderboard": [
     {
-      "name": "LMArena (综合盲测)",
-      "openai": 1365,
-      "anthropic": 1358,
-      "google": 1372,
-      "unit": "Elo"
+      "id": "gpt-6.3-astra",
+      "provider": "openai",
+      "name": "GPT-6.3 Astra",
+      "tier": "旗舰",
+      "lineup_note": "全模态旗舰·24h 长推理",
+      "strengths": "原生音视频理解与检查、超长周期推理，WebDev 与科研终端表现顶尖；提示词超 272K 价格翻倍",
+      "arena_elo": 1551,
+      "arena_variant": "Max",
+      "arena_ci": null,
+      "aa_index": 61,
+      "tb_41": 66.2,
+      "speed_tps": 55,
+      "price_in": 8.0,
+      "price_out": 40.0,
+      "context_tokens": 1050000
     },
     {
-      "name": "SWE-bench Verified (代码)",
-      "openai": 68.5,
-      "anthropic": 72.4,
-      "google": 66.2,
-      "unit": "%"
+      "id": "gpt-6.2-sol",
+      "provider": "openai",
+      "name": "GPT-6.2 Sol",
+      "tier": "主力",
+      "lineup_note": "编码与规模化代理主力",
+      "strengths": "日常开发、多步代理与技术/非技术写作均衡稳健，低档位单任务成本明显低于旗舰",
+      "arena_elo": 1466,
+      "arena_variant": "Max",
+      "arena_ci": 6,
+      "aa_index": 54,
+      "tb_41": 60.1,
+      "speed_tps": 83,
+      "price_in": 2.0,
+      "price_out": 10.0,
+      "context_tokens": 1050000
     },
     {
-      "name": "Artificial Analysis (性价比速度)",
-      "openai": 92,
-      "anthropic": 84,
-      "google": 148,
-      "unit": "tok/s"
+      "id": "gpt-6.1-terra",
+      "provider": "openai",
+      "name": "GPT-6.1 Terra",
+      "tier": "均衡",
+      "lineup_note": "视觉推理·电脑操作",
+      "strengths": "视觉理解、精准电脑操作与自然写作性价比高，支持关闭思考以压低首字延迟",
+      "arena_elo": 1475,
+      "arena_variant": "Max",
+      "arena_ci": 7,
+      "aa_index": 47,
+      "tb_41": 56.6,
+      "speed_tps": 75,
+      "price_in": 1.0,
+      "price_out": 5.0,
+      "context_tokens": 1050000
+    },
+    {
+      "id": "gpt-6-luna",
+      "provider": "openai",
+      "name": "GPT-6 Luna",
+      "tier": "轻量",
+      "lineup_note": "极低价海量吞吐",
+      "strengths": "长文档摘要、批量分类与轻量工具调用，单任务成本极低",
+      "arena_elo": null,
+      "arena_variant": "",
+      "arena_ci": null,
+      "aa_index": 24,
+      "tb_41": null,
+      "speed_tps": 134,
+      "price_in": 0.1,
+      "price_out": 0.5,
+      "context_tokens": 1050000
+    },
+    {
+      "id": "claude-opus-5.6",
+      "provider": "anthropic",
+      "name": "Claude Opus 5.6",
+      "tier": "旗舰",
+      "lineup_note": "AA 综合第 1·12/21 最新",
+      "strengths": "长周期自主编程、终端任务、办公自动化与多工具协同最强，比 Fable 便宜一半",
+      "arena_elo": 1494,
+      "arena_variant": "Medium",
+      "arena_ci": 12,
+      "aa_index": 65,
+      "tb_41": 73.7,
+      "speed_tps": 124,
+      "price_in": 4.0,
+      "price_out": 20.0,
+      "context_tokens": 1000000
+    },
+    {
+      "id": "claude-fable-5.2",
+      "provider": "anthropic",
+      "name": "Claude Fable 5.2",
+      "tier": "重型",
+      "lineup_note": "超难研究·多代理编排",
+      "strengths": "擅长数日级开放式工程难题、调度大量子代理、量化金融、科学证明与 HLE-Diamond 极限推理",
+      "arena_elo": 1504,
+      "arena_variant": "Max",
+      "arena_ci": null,
+      "aa_index": 62,
+      "tb_41": 62.1,
+      "speed_tps": 108,
+      "price_in": 8.0,
+      "price_out": 40.0,
+      "context_tokens": 1000000
+    },
+    {
+      "id": "claude-sonnet-5.6",
+      "provider": "anthropic",
+      "name": "Claude Sonnet 5.6",
+      "tier": "主力",
+      "lineup_note": "日常 IDE 写码与审阅",
+      "strengths": "速度与智能黄金平衡，擅长日常开发、文档引用核查与常规工具调用",
+      "arena_elo": null,
+      "arena_variant": "",
+      "arena_ci": null,
+      "aa_index": 59,
+      "tb_41": 67.9,
+      "speed_tps": 161,
+      "price_in": 2.0,
+      "price_out": 10.0,
+      "context_tokens": 1000000
+    },
+    {
+      "id": "claude-haiku-5.5",
+      "provider": "anthropic",
+      "name": "Claude Haiku 5.5",
+      "tier": "轻量",
+      "lineup_note": "极速路由与子代理",
+      "strengths": "分类、提取、日志过滤与浏览器操作性价比极高；提示词超 100K 单价涨至 $0.50/$2.50",
+      "arena_elo": 1423,
+      "arena_variant": "High",
+      "arena_ci": null,
+      "aa_index": 34,
+      "tb_41": null,
+      "speed_tps": 254,
+      "price_in": 0.1,
+      "price_out": 0.5,
+      "context_tokens": 1000000
+    },
+    {
+      "id": "gemini-4-carbon",
+      "provider": "google",
+      "name": "Gemini 4 Carbon",
+      "tier": "旗舰",
+      "lineup_note": "深度核验·低幻觉科研",
+      "strengths": "擅长跨仓库排错、数学证明、法律检索与安全审计；默认 medium 档幻觉率极低",
+      "arena_elo": 1531,
+      "arena_variant": "High",
+      "arena_ci": null,
+      "aa_index": 55,
+      "tb_41": 66.7,
+      "speed_tps": 76,
+      "price_in": 4.0,
+      "price_out": 20.0,
+      "context_tokens": 1048576
+    },
+    {
+      "id": "gemini-4-neon",
+      "provider": "google",
+      "name": "Gemini 4 Neon",
+      "tier": "进阶",
+      "lineup_note": "Google AA 最高分·工程",
+      "strengths": "多文件重构、交互式调试及财税法代理表现突出，反幻觉率高但高档位偏慢热",
+      "arena_elo": 1519,
+      "arena_variant": "xHigh",
+      "arena_ci": null,
+      "aa_index": 59,
+      "tb_41": 65.2,
+      "speed_tps": 123,
+      "price_in": 3.0,
+      "price_out": 15.0,
+      "context_tokens": 1048576
+    },
+    {
+      "id": "gemini-helium",
+      "provider": "google",
+      "name": "Gemini Helium",
+      "tier": "日常",
+      "lineup_note": "12/18 最新高效主力",
+      "strengths": "带免费 API 层与极简思考档，适合并行子代理、视频/文档管线与高频日常任务",
+      "arena_elo": 1496,
+      "arena_variant": "xHigh",
+      "arena_ci": null,
+      "aa_index": 55,
+      "tb_41": 61.6,
+      "speed_tps": 235,
+      "price_in": 1.5,
+      "price_out": 7.5,
+      "context_tokens": 1048576
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "name": "Gemini 3.5 Flash-Lite",
+      "tier": "极速",
+      "lineup_note": "全场最快出字·最低价",
+      "strengths": "亚秒级延迟、大规模翻译、摘要与结构化 JSON 提取，适合免费层与高吞吐子任务",
+      "arena_elo": 1267,
+      "arena_variant": "",
+      "arena_ci": 7,
+      "aa_index": null,
+      "tb_41": null,
+      "speed_tps": 326,
+      "price_in": 0.3,
+      "price_out": 2.5,
+      "context_tokens": 1048576
     }
-  ]
+  ],
+  "leaderboard_updated_at": "2026-12-29T09:02:27.814765+00:00",
+  "leaderboard_sources": {
+    "updated_display": "2026-12-29 17:02 UTC+8",
+    "arena_date": "",
+    "openrouter_date": "2026-12-29"
+  },
+  "updated_at": "2026-12-29 17:03 UTC+8"
 }
