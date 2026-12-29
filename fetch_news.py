@@ -14,16 +14,24 @@ import requests
 from google import genai
 from google.genai import errors, types
 
-# ===== 基础配置区 =====
-MAX_ITEMS_PER_TAB = 25          # 每个情报板块最多滚动保留条数
-NEWS_FILE = "news.json"
-ARTICLE_TIMEOUT = 7             # 单篇正文抓取超时（秒）
-MAX_ARTICLE_BYTES = 400_000     # 单页最多读取 400KB，防止异常大文件拖慢任务
-MAX_ARTICLE_CHARS = 3200        # 传给 Gemini 的单篇正文上限（字符）
-MAX_FETCH_WORKERS = 6           # 并发抓取线程数
-MAX_NEW_PAGES_TO_FETCH = 28     # 单轮最多并发抓多少篇新文章正文
+try:
+    from googlenewsdecoder import gnewsdecoder
+except ImportError:
+    gnewsdecoder = None
 
-# 按优先级排队：主模型堵车 (503) / 限流 / 异常 JSON 就自动切下一个
+# ===== 基础配置区 =====
+MAX_ITEMS_PER_TAB = 50           # 每个情报板块滚动保留上限
+NEWS_FILE = "news.json"
+ARTICLE_TIMEOUT = 8              # 单篇正文抓取超时（秒）
+MAX_ARTICLE_BYTES = 700_000      # 单页最多读取 700KB，防止异常大文件拖慢任务
+MAX_ARTICLE_CHARS = 7000         # 传给第 2 步的单篇正文上限（字符）
+LONG_ARTICLE_THRESHOLD = 1200    # 抓到正文 >= 1200 字符才解锁 500-600 字长文档
+MAX_FETCH_WORKERS = 5            # 并发抓取线程数
+MAX_GNEWS_DECODE = 18            # 单轮最多尝试解码多少条新 Google News 链接
+DETAIL_BATCH_SIZE = 4            # 第 2 步每批生成几条详情
+DETAIL_BATCH_DELAY = 13          # 第 2 步批次间停顿（秒），缓冲免费层 RPM 限流
+
+# 按优先级排队：主模型堵车 (5xx/429) 或输出异常 JSON 时自动切换
 MODEL_CANDIDATES = [
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
@@ -32,14 +40,13 @@ MODEL_CANDIDATES = [
 
 HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (compatible; AI-Big-Three-Radar/3.0; "
+        "Mozilla/5.0 (compatible; Known-AI-Radar/4.0; "
         "Personal Dashboard)"
     ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9,zh-CN;q=0.8",
 }
 
-# 跳过跳转页、登录墙或非正文域名
 SKIP_FETCH_DOMAINS = (
     "news.google.com",
     "x.com",
@@ -57,39 +64,57 @@ SKIP_EXTENSIONS = (
     ".webp", ".svg", ".mp4", ".mov", ".mp3", ".wav", ".csv", ".json",
 )
 
+# 9 家关注厂商有序列表
+PROVIDER_KEYS = (
+    "openai",
+    "anthropic",
+    "google",
+    "meta",
+    "kimi",
+    "deepseek",
+    "qwen",
+    "glm",
+    "xai",
+)
+
 # RSS / Atom 情报源：(来源名, 订阅地址, 每次最多抓取条数)
 RSS_FEEDS = [
     ("OpenAI Blog", "https://openai.com/news/rss.xml", 5),
     ("Google AI Blog", "https://blog.google/technology/ai/rss/", 5),
     ("Anthropic News", "https://news.google.com/rss/search?q=Anthropic+OR+Claude+AI&hl=en-US&gl=US&ceid=US:en", 5),
     ("Anthropic Models", "https://news.google.com/rss/search?q=Anthropic+(Claude+5+OR+Opus+OR+Sonnet+release)&hl=en-US&gl=US&ceid=US:en", 4),
+    ("Other AI News (EN)", "https://news.google.com/rss/search?q=(DeepSeek+OR+Kimi+OR+Moonshot+OR+Qwen+OR+Zhipu+OR+%22GLM-5%22+OR+xAI+OR+Grok+OR+%22Meta+Muse%22)+AI&hl=en-US&gl=US&ceid=US:en", 6),
+    ("Other AI News (ZH)", "https://news.google.com/rss/search?q=(DeepSeek+OR+Kimi+OR+%E6%9C%88%E4%B9%8B%E6%9A%97%E9%9D%A2+OR+%E9%80%9A%E4%B9%89%E5%8D%83%E9%97%AE+OR+Qwen+OR+%E6%99%BA%E8%B0%B1+OR+GLM+OR+Grok+OR+%22Meta+Muse%22)&hl=zh-CN&gl=CN&ceid=CN:zh-Hans", 5),
     ("Simon Willison (LLM)", "https://simonwillison.net/tags/llms.atom", 4),
     ("Lobsters AI", "https://lobste.rs/t/ai.rss", 4),
     ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", 4),
     ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", 4),
     ("Ars Technica AI", "https://arstechnica.com/ai/feed/", 4),
-    ("AI Deals & Pricing", "https://news.google.com/rss/search?q=(OpenAI+OR+Anthropic+OR+Gemini)+(discount+OR+free+OR+price+drop+OR+credit)&hl=en-US&gl=US&ceid=US:en", 4),
+    ("AI Subscription Deals", "https://news.google.com/rss/search?q=(ChatGPT+OR+Claude+OR+%22Google+AI%22+OR+Grok+OR+SuperGrok+OR+Kimi)+(Plus+OR+Pro+OR+Ultra+OR+subscription+OR+student+OR+%22free+trial%22+OR+membership)+(discount+OR+free+OR+deal+OR+promo+OR+offer)&hl=en-US&gl=US&ceid=US:en", 5),
 ]
 
-# Hacker News 热门讨论关键词（Algolia 官方开放 API，不封 GitHub Actions IP）
+# Hacker News 热门讨论关键词（Algolia 官方开放 API）
 HN_QUERIES = [
-    ("Hacker News (OpenAI)", "OpenAI"),
-    ("Hacker News (Claude)", "Claude"),
-    ("Hacker News (Gemini)", "Gemini"),
+    ("Hacker News (OpenAI)", "OpenAI", 4),
+    ("Hacker News (Claude)", "Claude", 4),
+    ("Hacker News (Gemini)", "Gemini", 4),
+    ("Hacker News (DeepSeek)", "DeepSeek", 3),
+    ("Hacker News (Grok)", "Grok", 3),
+    ("Hacker News (Qwen)", "Qwen", 3),
+    ("Hacker News (Kimi)", "Kimi", 3),
 ]
 
-# 官方 API 状态页接口
+# 仅保留真实免鉴权官方状态接口（其他厂不造假绿灯）
 STATUS_ENDPOINTS = {
     "openai": "https://status.openai.com/api/v2/status.json",
     "anthropic": "https://status.anthropic.com/api/v2/status.json",
 }
 
-# 手动维护：12 个核心模型档案卡（按每家「旗舰 -> 轻量」顺序排列，核实基线 2026-12 底）
-# 以后有新模型或数据变化，直接改这里即可
+# 手动维护：9 家知名 AI 共 20 个主力模型档案卡（核实基线 2026-12 底）
 LEADERBOARD_BASELINE_DATE = "2026-12 底"
 
 MODEL_CATALOG = [
-    # --- OpenAI ---
+    # --- OpenAI (4) ---
     {
         "id": "gpt-6.3-astra",
         "provider": "openai",
@@ -158,7 +183,7 @@ MODEL_CATALOG = [
         "price_out": 0.50,
         "context_tokens": 1050000,
     },
-    # --- Anthropic ---
+    # --- Anthropic (4) ---
     {
         "id": "claude-opus-5.6",
         "provider": "anthropic",
@@ -227,7 +252,7 @@ MODEL_CATALOG = [
         "price_out": 0.50,
         "context_tokens": 1000000,
     },
-    # --- Google ---
+    # --- Google (4) ---
     {
         "id": "gemini-4-carbon",
         "provider": "google",
@@ -296,10 +321,154 @@ MODEL_CATALOG = [
         "price_out": 2.50,
         "context_tokens": 1000000,
     },
+    # --- Meta / Muse (2) ---
+    {
+        "id": "muse-wonder-full",
+        "provider": "meta",
+        "name": "Muse Wonder Full",
+        "tier": "旗舰",
+        "lineup_note": "订阅专属·全模态长代理",
+        "strengths": "接替 Llama 的 Meta 最强旗舰；支持文/图/音/视频输入，主打长周期代理、科研与多代理编排（Muse Code 订阅制专属）",
+        "aa_index": 46,
+        "tb_41": None,
+        "arena_elo": None,
+        "arena_variant": "",
+        "arena_ci": None,
+        "speed_tps": None,
+        "price_in": None,
+        "price_out": None,
+        "price_note": "订阅专属",
+        "context_tokens": 1000000,
+    },
+    {
+        "id": "muse-wonder",
+        "provider": "meta",
+        "name": "Muse Wonder",
+        "tier": "API 主力",
+        "lineup_note": "开放 API·全模态长任务",
+        "strengths": "开放 API 版全模态长任务模型，支持子代理调度且百万上下文无长文本加价",
+        "aa_index": 40,
+        "tb_41": None,
+        "arena_elo": 1504,
+        "arena_variant": "Max",
+        "arena_ci": 6,
+        "speed_tps": None,
+        "price_in": 4.0,
+        "price_out": 20.0,
+        "context_tokens": 1050000,
+    },
+    # --- Kimi (2) ---
+    {
+        "id": "kimi-k3.2-flash",
+        "provider": "kimi",
+        "name": "Kimi K3.2 Flash",
+        "tier": "极速主力",
+        "lineup_note": "12/25 最新·办公高性价比",
+        "strengths": "AA v5.1 反超 K3.1 Pro；办公自动化与视觉理解性价比极高，缓存读取仅 $0.006/M",
+        "aa_index": 44,
+        "tb_41": 58.6,
+        "arena_elo": None,
+        "arena_variant": "",
+        "arena_ci": None,
+        "speed_tps": 108,
+        "price_in": 0.30,
+        "price_out": 1.20,
+        "context_tokens": 1000000,
+    },
+    {
+        "id": "kimi-k3.1-pro",
+        "provider": "kimi",
+        "name": "Kimi K3.1 Pro",
+        "tier": "旗舰",
+        "lineup_note": "2.8T 大参数·终端研究强",
+        "strengths": "终端编程与长链路网页研究极强，开源权重系领跑者，但出字偏慢（TB 4.1 另见 68.2%/59.7% 口径）",
+        "aa_index": 43,
+        "tb_41": 69.2,
+        "arena_elo": 1461,
+        "arena_variant": "Max",
+        "arena_ci": None,
+        "speed_tps": 35,
+        "price_in": 2.0,
+        "price_out": 10.0,
+        "context_tokens": 1000000,
+    },
+    # --- DeepSeek (1) ---
+    {
+        "id": "deepseek-v4.1-flash-1214",
+        "provider": "deepseek",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "tier": "主力",
+        "lineup_note": "12/14 更新·错峰极低价",
+        "strengths": "支持视觉与编码代理，极速出字；错峰价 $0.15/$0.60 全场最能打（TB 4.1 为 Vals 口径，自报 61.1%）",
+        "aa_index": 40,
+        "tb_41": 44.9,
+        "arena_elo": None,
+        "arena_variant": "",
+        "arena_ci": None,
+        "speed_tps": 216,
+        "price_in": 0.30,
+        "price_out": 1.20,
+        "price_note": "错峰 $0.15/$0.60",
+        "context_tokens": 1000000,
+    },
+    # --- Qwen (1) ---
+    {
+        "id": "qwen4-max",
+        "provider": "qwen",
+        "name": "Qwen4 Max",
+        "tier": "旗舰",
+        "lineup_note": "阿里闭源旗舰·低价均衡",
+        "strengths": "推理与通用代理均衡，价格比海外旗舰低一大截（TB 4.1 约 ±3.5% 误差区间）",
+        "aa_index": 39,
+        "tb_41": 45.2,
+        "arena_elo": None,
+        "arena_variant": "",
+        "arena_ci": None,
+        "speed_tps": 85,
+        "price_in": 1.50,
+        "price_out": 4.50,
+        "context_tokens": 984000,
+    },
+    # --- GLM (1) ---
+    {
+        "id": "glm-5.4",
+        "provider": "glm",
+        "name": "GLM-5.4",
+        "tier": "旗舰",
+        "lineup_note": "Loop 架构·原生视觉前端",
+        "strengths": "Loop Transformer 架构 + 原生视觉；物理推理、3D/WebDev（1,691 Elo）与低幻觉提升明显",
+        "aa_index": 37,
+        "tb_41": 46.5,
+        "arena_elo": None,
+        "arena_variant": "",
+        "arena_ci": None,
+        "speed_tps": 109,
+        "price_in": 1.40,
+        "price_out": 4.40,
+        "context_tokens": 1000000,
+    },
+    # --- xAI / Grok (1) ---
+    {
+        "id": "grok-4.7",
+        "provider": "xai",
+        "name": "Grok 4.7",
+        "tier": "旗舰",
+        "lineup_note": "长时编码与自校验",
+        "strengths": "主打长时编码与知识工作自校验，但输出偏啰嗦且超 256K 按长上下文计费",
+        "aa_index": 34,
+        "tb_41": 25.8,
+        "arena_elo": 1398,
+        "arena_variant": "xHigh",
+        "arena_ci": 5,
+        "speed_tps": 67,
+        "price_in": 2.0,
+        "price_out": 6.0,
+        "context_tokens": 500000,
+    },
 ]
 
 
-# ===== 正文抽取（纯标准库，零额外依赖） =====
+# ===== 正文抽取（纯标准库） =====
 
 class ArticleExtractor(HTMLParser):
     """提取网页主体段落：优先 <article>/<main>，过滤导航/脚本/页脚"""
@@ -327,7 +496,6 @@ class ArticleExtractor(HTMLParser):
             return
         text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
         self._buf = []
-        # 过滤过短的按钮/菜单残片
         has_cjk = bool(re.search(r"[\u4e00-\u9fff]", text))
         min_len = 12 if has_cjk else 28
         if len(text) < min_len:
@@ -387,8 +555,14 @@ def normalize_url(url):
     return u.rstrip("/") if len(u) > 8 else u
 
 
+def is_google_news_url(url):
+    if not url:
+        return False
+    host = (urlparse(url).netloc or "").lower()
+    return host == "news.google.com" or host.endswith(".news.google.com")
+
+
 def clean_html(raw_text, max_len=1000):
-    """剥离 HTML 标签并压缩空白，用于清洗 RSS/HN 摘要"""
     if not raw_text:
         return ""
     text = html.unescape(str(raw_text))
@@ -412,8 +586,79 @@ def is_fetchable_article_url(url):
     return True
 
 
+def _extract_decoded_url(entry):
+    if isinstance(entry, str):
+        u = normalize_url(entry)
+        return u if u and not is_google_news_url(u) else ""
+    if isinstance(entry, dict) and entry.get("status"):
+        u = normalize_url(entry.get("decoded_url"))
+        return u if u and not is_google_news_url(u) else ""
+    return ""
+
+
+def decode_google_news_urls(gnews_urls):
+    """使用 googlenewsdecoder 批量还原真实原链接；失败静默回退为空映射"""
+    targets = []
+    seen = set()
+    for u in gnews_urls:
+        nu = normalize_url(u)
+        if nu and is_google_news_url(nu) and nu not in seen:
+            seen.add(nu)
+            targets.append(nu)
+        if len(targets) >= MAX_GNEWS_DECODE:
+            break
+
+    if not targets:
+        return {}
+    if gnewsdecoder is None:
+        print("[WARN] 未安装 googlenewsdecoder，跳过 Google News 跳转解码。")
+        return {}
+
+    decoded_map = {}
+    batch_ok = False
+
+    # 优先尝试批量调用（googlenewsdecoder 0.2.x 支持一次 POST 批量解码）
+    if len(targets) > 1:
+        try:
+            res = gnewsdecoder(targets, interval=1)
+            if isinstance(res, list) and len(res) == len(targets):
+                for orig, entry in zip(targets, res):
+                    du = _extract_decoded_url(entry)
+                    if du:
+                        decoded_map[orig] = du
+                batch_ok = True
+            elif isinstance(res, dict):
+                # 兼容返回 {orig_url: result} 的结构
+                matched_any = False
+                for orig in targets:
+                    if orig in res:
+                        matched_any = True
+                        du = _extract_decoded_url(res[orig])
+                        if du:
+                            decoded_map[orig] = du
+                batch_ok = matched_any
+        except Exception as e:
+            print(f"[WARN] Google News 批量解码未命中，回退逐条尝试: {e}")
+
+    # 若未走通批量路径，稳妥逐条解码并加间隔
+    if not batch_ok:
+        for i, orig in enumerate(targets):
+            try:
+                if i > 0:
+                    time.sleep(1.2)
+                entry = gnewsdecoder(orig, interval=1)
+                du = _extract_decoded_url(entry)
+                if du:
+                    decoded_map[orig] = du
+            except Exception as e:
+                print(f"[WARN] Google News 单条解码跳过: {e}")
+
+    print(f"   ✓ Google News 跳转解码成功 {len(decoded_map)}/{len(targets)} 条")
+    return decoded_map
+
+
 def fetch_article_text(url):
-    """尝试抓取单个网页正文，失败静默返回空串（由调用方回退 RSS 摘要）"""
+    """尝试抓取单个网页正文，失败静默返回空串"""
     if not is_fetchable_article_url(url):
         return ""
     try:
@@ -435,7 +680,6 @@ def fetch_article_text(url):
                     break
             raw_bytes = b"".join(raw_chunks)
 
-            # 尽量正确解码 UTF-8 / 站点编码，避免中文乱码
             enc = resp.encoding or "utf-8"
             if enc.lower() in ("iso-8859-1", "latin-1"):
                 enc = "utf-8"
@@ -448,46 +692,6 @@ def fetch_article_text(url):
         return text if len(text) >= 180 else ""
     except Exception:
         return ""
-
-
-def enrich_new_items_with_articles(raw_items, existing_urls):
-    """仅对尚未入库的新直链网页并发抓取正文，省时又省请求"""
-    candidates = []
-    seen = set()
-    for idx, item in enumerate(raw_items):
-        url = normalize_url(item.get("link", ""))
-        if not url or url in existing_urls or url in seen:
-            continue
-        if not is_fetchable_article_url(url):
-            continue
-        seen.add(url)
-        candidates.append((idx, url))
-        if len(candidates) >= MAX_NEW_PAGES_TO_FETCH:
-            break
-
-    fetched_count = 0
-    if candidates:
-        print(f"📰 正在并发抓取 {len(candidates)} 篇新文章正文...")
-        with ThreadPoolExecutor(max_workers=MAX_FETCH_WORKERS) as pool:
-            future_map = {pool.submit(fetch_article_text, url): idx for idx, url in candidates}
-            for fut in as_completed(future_map):
-                idx = future_map[fut]
-                try:
-                    body = fut.result()
-                except Exception:
-                    body = ""
-                if body:
-                    raw_items[idx]["article_text"] = body
-                    raw_items[idx]["content_source"] = "正文"
-                    fetched_count += 1
-
-    # 未抓到正文的条目保留原有摘要，明确标注来源层级以防模型瞎编
-    for item in raw_items:
-        if "article_text" not in item:
-            item["article_text"] = item.get("snippet", "")
-            item["content_source"] = "摘要"
-
-    print(f"   ✓ 成功提取 {fetched_count}/{len(candidates)} 篇网页正文（其余回退摘要）")
 
 
 # ===== 读取历史与迁移旧 degradation =====
@@ -505,7 +709,7 @@ def load_existing_data():
 
 
 def normalize_legacy_item(raw, default_tag=None):
-    """兼容旧版条目：统一生成 id、sources[]，保留 detail_article 或 key_points"""
+    """兼容旧版条目：统一生成 id、sources[]（含可选 orig_url 去重键）"""
     if not isinstance(raw, dict):
         return None
     sources = []
@@ -516,10 +720,15 @@ def normalize_legacy_item(raw, default_tag=None):
             if not isinstance(s, dict):
                 continue
             u = normalize_url(s.get("url"))
+            orig_u = normalize_url(s.get("orig_url"))
             n = str(s.get("name") or s.get("source") or "来源").strip()
-            if u and u not in seen_u:
-                seen_u.add(u)
-                sources.append({"name": n, "url": u})
+            key = u or orig_u
+            if key and key not in seen_u:
+                seen_u.add(key)
+                rec = {"name": n, "url": u or orig_u}
+                if orig_u and orig_u != rec["url"]:
+                    rec["orig_url"] = orig_u
+                sources.append(rec)
 
     if not sources:
         u = normalize_url(raw.get("url"))
@@ -532,7 +741,8 @@ def normalize_legacy_item(raw, default_tag=None):
 
     item = dict(raw)
     item.pop("severity", None)
-    item["id"] = str(raw.get("id") or make_id(sources[0]["url"] if sources else str(raw.get("title", ""))))
+    seed = sources[0].get("orig_url") or sources[0]["url"] if sources else str(raw.get("title", ""))
+    item["id"] = str(raw.get("id") or make_id(seed))
     item["sources"] = sources
     if sources:
         item["url"] = sources[0]["url"]
@@ -548,7 +758,6 @@ def normalize_legacy_item(raw, default_tag=None):
 
 
 def build_clean_old_tabs(old_data):
-    """将旧的 degradation 历史消息无缝迁入 company，保留原有记录"""
     old_tabs = old_data.get("tabs", {}) if isinstance(old_data.get("tabs"), dict) else {}
     company_raw = list(old_tabs.get("company") or [])
     deg_raw = list(old_tabs.get("degradation") or [])
@@ -572,11 +781,22 @@ def build_clean_old_tabs(old_data):
     }
 
 
+def get_source_url_keys(source_obj):
+    keys = []
+    u = normalize_url(source_obj.get("url"))
+    orig_u = normalize_url(source_obj.get("orig_url"))
+    if u:
+        keys.append(u)
+    if orig_u and orig_u != u:
+        keys.append(orig_u)
+    return keys
+
+
 # ===== 数据源抓取 =====
 
 def fetch_api_status():
-    """读取官方 API 实时状态"""
-    statuses = {"openai": "operational", "anthropic": "operational", "google": "operational"}
+    """仅请求有免登录官方状态页接口的厂商"""
+    statuses = {}
     for provider, url in STATUS_ENDPOINTS.items():
         try:
             resp = requests.get(url, headers=HEADERS, timeout=10)
@@ -589,7 +809,6 @@ def fetch_api_status():
 
 
 def fetch_raw_rss():
-    """抓取 RSS/Atom 源并提取基础摘要"""
     items = []
     for source_name, url, limit in RSS_FEEDS:
         try:
@@ -621,9 +840,8 @@ def fetch_raw_rss():
 
 
 def fetch_hacker_news():
-    """通过 Algolia 官方 API 抓取 Hacker News 高热度讨论"""
     items = []
-    for source_name, keyword in HN_QUERIES:
+    for source_name, keyword, limit in HN_QUERIES:
         try:
             resp = requests.get(
                 "https://hn.algolia.com/api/v1/search_by_date",
@@ -631,7 +849,7 @@ def fetch_hacker_news():
                     "query": keyword,
                     "tags": "story",
                     "numericFilters": "points>30",
-                    "hitsPerPage": 4,
+                    "hitsPerPage": limit,
                 },
                 headers=HEADERS,
                 timeout=10,
@@ -666,8 +884,7 @@ def fetch_hacker_news():
 
 
 def build_providers(api_statuses):
-    """由手动维护的模型档案生成三厂状态与「旗舰 -> 轻量」有序梯队"""
-    by_provider = {"openai": [], "anthropic": [], "google": []}
+    by_provider = {p: [] for p in PROVIDER_KEYS}
     for row in MODEL_CATALOG:
         by_provider[row["provider"]].append({
             "name": row["name"],
@@ -675,145 +892,46 @@ def build_providers(api_statuses):
             "note": row["lineup_note"],
             "price_in": row["price_in"],
             "price_out": row["price_out"],
+            "price_note": row.get("price_note", ""),
         })
 
-    return {
-        p: {
+    result = {}
+    for p in PROVIDER_KEYS:
+        info = {
             "latest_model": by_provider[p][0]["name"] if by_provider[p] else "",
             "model_lineup": by_provider[p],
-            "api_status": api_statuses.get(p, "operational"),
         }
-        for p in ("openai", "anthropic", "google")
-    }
+        if p in api_statuses:
+            info["api_status"] = api_statuses[p]
+        result[p] = info
+    return result
 
 
-# ===== 新闻分析、同事件聚簇与 URL 硬校验 =====
+# ===== Gemini 通用调用（含重试与多模型切换） =====
 
-def build_valid_url_map(raw_items):
-    url_map = {}
-    for it in raw_items:
-        src = it.get("source", "来源")
-        link = normalize_url(it.get("link", ""))
-        if link:
-            url_map[link] = src
-        hn_url = normalize_url(it.get("hn_url", ""))
-        if hn_url:
-            url_map[hn_url] = src
-    return url_map
+def _strip_code_fence(text):
+    t = str(text or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z]*\s*", "", t)
+        t = re.sub(r"\s*```$", "", t)
+    return t.strip()
 
 
-def filter_valid_sources(raw_sources, valid_url_map):
-    cleaned = []
-    seen = set()
-    if not isinstance(raw_sources, list):
-        return cleaned
-    for s in raw_sources:
-        if not isinstance(s, dict):
-            continue
-        u = normalize_url(s.get("url"))
-        if not u or u not in valid_url_map or u in seen:
-            continue
-        seen.add(u)
-        name = str(s.get("name") or valid_url_map[u]).strip()
-        cleaned.append({"name": name, "url": u})
-    return cleaned
-
-
-def analyze_with_gemini(raw_items, existing_brief):
-    """单次调用 Gemini：聚簇同事件、写一句速览并输出 150-250 字中文精简短文"""
-    client = genai.Client()
-
-    # 裁剪传入字段，把上下文留给正文内容
-    payload_items = [
-        {
-            "source": it.get("source", ""),
-            "title": it.get("title", ""),
-            "link": it.get("link", ""),
-            "hn_url": it.get("hn_url", ""),
-            "published": it.get("published", ""),
-            "content_source": it.get("content_source", "摘要"),
-            "text": it.get("article_text") or it.get("snippet", ""),
-        }
-        for it in raw_items
-    ]
-
-    prompt = f"""
-你是一个专门追踪 AI 御三家（OpenAI、Anthropic/Claude、Google/Gemini）的情报编辑。
-请阅读「近期已收录事件简表」与「本轮原始资讯」（含网页正文或 RSS 摘要），完成筛选、**同事件聚簇（多来源报同一件事合并成一条）**，并为每条事件写出「答案先行一句话速览」与「150～250 字中文精简短文」。
-
-输出严格符合以下 JSON 结构（所有标题、速览和短文使用自然流畅的中文，不要输出评分、热度、推荐理由或降智板块）：
-{{
-  "tabs": {{
-    "models": [
-      {{
-        "merge_into_id": "若与已有事件简表中的某条是同一事件，填它的 id；否则留空字符串",
-        "provider": "openai|anthropic|google",
-        "title": "中文标题",
-        "ai_summary": "答案先行的一句话速览（40字内，直接给结论）",
-        "detail_article": "150～250 字的中文精简短文（可分 1～2 段，段间用 \\n\\n 分隔）。交代清楚前因后果、关键参数/价格/功能细节、以及实际影响或社区主要反应。",
-        "sources": [
-          {{"name": "来源名", "url": "必须逐字复制本轮原始资讯里的 link 或 hn_url"}}
-        ],
-        "date": "日期",
-        "tag": "新模型|更新|实测|传闻"
-      }}
-    ],
-    "company": [
-      {{
-        "merge_into_id": "",
-        "provider": "openai|anthropic|google",
-        "title": "中文标题",
-        "ai_summary": "答案先行的一句话速览（40字内）",
-        "detail_article": "150～250 字中文精简短文（事件背景、人物发言或争议经过、相关方回应与后续影响；包含模型波动/限流/争议反馈也统一归入本板块）",
-        "sources": [{{"name": "来源名", "url": "真实链接"}}],
-        "date": "日期",
-        "tag": "高管|政策|争议|波动反馈|社区热议"
-      }}
-    ],
-    "deals": [
-      {{
-        "merge_into_id": "",
-        "provider": "openai|anthropic|google",
-        "title": "中文标题",
-        "ai_summary": "一句话说明怎么薅羊毛或降价幅度",
-        "detail_article": "150～250 字中文精简短文（交代活动/调价原因、适用对象、具体额度/价格变化、使用条件或截止时间）",
-        "sources": [{{"name": "来源名", "url": "真实链接"}}],
-        "date": "日期",
-        "tag": "降价|免费额度|优惠"
-      }}
-    ]
-  }}
-}}
-
-严格要求：
-1. **分类简化**：只分 `models`、`company`、`deals` 三个板块；原本涉及模型退化/限流/报错争议的消息统一归入 `company` 并标注 `波动反馈`。每个板块最多输出最值得看的 6 条事件，宁缺毋滥。
-2. **同事件聚簇**：本轮多个来源（如官方博客 + TechCrunch + Hacker News）报道同一件事时，务必合并为 **1 条**，并在 `sources` 中列出全部真实链接；若属于「近期已收录事件简表」里的同题/后续报道，填上对应 `merge_into_id`。
-3. **精简短文写作约束**：
-   - 当 `content_source` 为 `正文` 时，将原文浓缩翻译成 150～250 字读起来连贯顺畅的中文短文，保留具体数字、人名、版本与因果关系。
-   - 当 `content_source` 为 `摘要` 且信息较少时，务必如实根据现有内容撰写较短的客观说明（约 80～150 字即可），**严禁为了凑字数脑补原文未提及的数据、引号原话或时间节点**。
-4. **禁止编造链接**：`sources[].url` 必须逐字来自下方「本轮原始资讯」的 `link` 或 `hn_url`。
-
-近期已收录事件简表（用于跨轮去重与聚簇）：
-{json.dumps(existing_brief, ensure_ascii=False)}
-
-本轮原始资讯：
-{json.dumps(payload_items, ensure_ascii=False)}
-"""
-
+def call_gemini_json(client, prompt, step_label="Gemini", temperature=0.2):
     last_err = None
     for model_name in MODEL_CANDIDATES:
         for attempt in range(2):
             try:
-                print(f"🤖 尝试调用 {model_name} (第 {attempt + 1} 次)...")
+                print(f"🤖 [{step_label}] 调用 {model_name} (第 {attempt + 1} 次)...")
                 response = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        temperature=0.2,
+                        temperature=temperature,
                     ),
                 )
-                return json.loads(response.text)
+                return json.loads(_strip_code_fence(response.text))
             except errors.ServerError as e:
                 last_err = e
                 print(f"[WARN] {model_name} 暂时拥堵 (5xx)，5 秒后重试...")
@@ -822,116 +940,404 @@ def analyze_with_gemini(raw_items, existing_brief):
                 code = getattr(e, "code", None)
                 if code in (429, 500, 502, 503, 504):
                     last_err = e
-                    print(f"[WARN] {model_name} 返回 {code}，5 秒后重试/切换...")
-                    time.sleep(5)
+                    print(f"[WARN] {model_name} 返回 {code}，8 秒后重试/切换...")
+                    time.sleep(8)
                 else:
                     raise
             except json.JSONDecodeError as e:
                 last_err = e
                 print(f"[WARN] {model_name} 返回非标准 JSON，切换重试...")
                 time.sleep(2)
-
     raise last_err
 
 
-def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITEMS_PER_TAB):
-    """合并聚簇事件：硬校验 URL、去重旧列表、跨轮归并、仅全新事件标 is_new=True"""
+# ===== 第 1 步：轻量筛选、同事件聚簇与 URL 白名单校验 =====
+
+def build_raw_url_lookup(raw_items):
+    """建立真实 URL -> (来源名, raw_item) 映射，既校验幻觉链接又方便回查摘要"""
+    url_map = {}
+    for it in raw_items:
+        src = it.get("source", "来源")
+        link = normalize_url(it.get("link", ""))
+        if link and link not in url_map:
+            url_map[link] = (src, it)
+        hn_url = normalize_url(it.get("hn_url", ""))
+        if hn_url and hn_url not in url_map:
+            url_map[hn_url] = (src, it)
+    return url_map
+
+
+def filter_valid_sources(raw_sources, url_lookup):
+    cleaned = []
+    seen = set()
+    if not isinstance(raw_sources, list):
+        return cleaned
+    for s in raw_sources:
+        if not isinstance(s, dict):
+            continue
+        u = normalize_url(s.get("url"))
+        if not u or u not in url_lookup or u in seen:
+            continue
+        seen.add(u)
+        default_src = url_lookup[u][0]
+        name = str(s.get("name") or default_src).strip()
+        cleaned.append({"name": name, "url": u})
+    return cleaned
+
+
+def analyze_step1_cluster(client, raw_items, existing_brief):
+    light_items = [
+        {
+            "source": it.get("source", ""),
+            "title": it.get("title", ""),
+            "link": it.get("link", ""),
+            "hn_url": it.get("hn_url", ""),
+            "published": it.get("published", ""),
+            "snippet": (it.get("snippet") or "")[:450],
+        }
+        for it in raw_items
+    ]
+
+    prompt = f"""
+你是一个追踪全球主流知名 AI 厂商与模型的情报编辑。
+关注的 9 家厂商白名单及其 `provider` 标识（**不控制厂商比例，只要有真实分量的消息均可入选**）：
+- `openai`：OpenAI / ChatGPT / GPT 系列
+- `anthropic`：Anthropic / Claude
+- `google`：Google / Gemini / Gemma
+- `meta`：Meta / Muse / Llama
+- `kimi`：月之暗面 / Moonshot / Kimi
+- `deepseek`：DeepSeek / 深度求索
+- `qwen`：阿里 / 通义千问 / Qwen
+- `glm`：智谱 / Z.ai / GLM
+- `xai`：xAI / SpaceXAI / Grok / SuperGrok
+
+请阅读「近期已收录事件简表」与「本轮原始资讯」，完成筛选、**同事件聚簇（多来源报同一件事合并成一条）**，并只输出中文标题、40 字内答案先行速览与来源列表（本步**不要**写长文详情，也不要输出评分或推荐理由）：
+
+{{
+  "tabs": {{
+    "models": [
+      {{
+        "merge_into_id": "若与已有事件简表中的某条是同一事件，填它的 id；否则留空字符串",
+        "provider": "openai|anthropic|google|meta|kimi|deepseek|qwen|glm|xai",
+        "title": "中文标题",
+        "ai_summary": "答案先行的一句话速览（40字内，直接给核心结论）",
+        "sources": [
+          {{"name": "来源名", "url": "必须逐字复制本轮原始资讯里的 link 或 hn_url"}}
+        ],
+        "date": "日期",
+        "tag": "新模型|更新|实测|开源|传闻"
+      }}
+    ],
+    "company": [
+      {{
+        "merge_into_id": "",
+        "provider": "openai|anthropic|google|meta|kimi|deepseek|qwen|glm|xai",
+        "title": "中文标题",
+        "ai_summary": "答案先行的一句话速览（40字内）",
+        "sources": [{{"name": "来源名", "url": "真实链接"}}],
+        "date": "日期",
+        "tag": "高管|政策|争议|波动反馈|社区热议"
+      }}
+    ],
+    "deals": [
+      {{
+        "merge_into_id": "",
+        "provider": "openai|anthropic|google|meta|kimi|deepseek|qwen|glm|xai",
+        "title": "中文标题",
+        "ai_summary": "一句话说明订阅优惠力度与对象（40字内）",
+        "sources": [{{"name": "来源名", "url": "真实链接"}}],
+        "date": "日期",
+        "tag": "订阅优惠|学生免费|限时试用|联名赠送"
+      }}
+    ]
+  }}
+}}
+
+严格规则：
+1. **明确归属**：每条事件必须准确标注具体是哪一家厂商（不得把 xAI/DeepSeek/Kimi 等误标成 `openai`）；不在上述 9 家白名单内的杂讯一律丢弃。
+2. **「deals（优惠与羊毛）」只收订阅相关优惠**：如 ChatGPT Plus/Pro、Claude Pro/Max、Google AI Plus/Pro/Ultra、Grok Plus/Premium（含旧称 SuperGrok）、Kimi/DeepSeek/GLM/Qwen 会员订阅折扣、年付优惠、学生免费/打折、高校/运营商联名赠送与限时试用。
+3. **直接不收录的内容**：**纯 API 每百万 Token 降价/调价、企业云券、以及来路不明的第三方兑换码推广**，在三个板块里全部直接丢弃，不要收录！
+4. **同事件聚簇**：本轮多个来源报道同一件事时务必合并为 **1 条**，并在 `sources` 列出全部真实链接；若属于「近期已收录事件简表」的同题或后续报道，填上对应 `merge_into_id`。
+5. **数量克制**：`models` 和 `company` 每板块最多挑 8 条最有价值的事件，`deals` 符合条件才收（没有就返回 `[]`），宁缺毋滥。
+6. **禁止编造链接**：`sources[].url` 必须逐字来自下方「本轮原始资讯」的 `link` 或 `hn_url`。
+
+近期已收录事件简表（用于跨轮去重与聚簇）：
+{json.dumps(existing_brief, ensure_ascii=False)}
+
+本轮原始资讯：
+{json.dumps(light_items, ensure_ascii=False)}
+"""
+    return call_gemini_json(client, prompt, step_label="Step1-筛选聚簇", temperature=0.15)
+
+
+def merge_clustered_tabs(new_tabs, old_tabs, url_lookup, max_items=MAX_ITEMS_PER_TAB):
+    """跨轮归并 + 全局防重复，分离出本轮真正全新的条目供第 2 步补写详情"""
     old_by_id = {}
     old_by_url = {}
-    normalized_old = []
+    normalized_old = {k: [] for k in ("models", "company", "deals")}
 
-    for raw in old_events or []:
-        item = normalize_legacy_item(raw)
-        if not item:
+    for tab_key in ("models", "company", "deals"):
+        for raw in old_tabs.get(tab_key, []):
+            item = normalize_legacy_item(raw)
+            if not item:
+                continue
+            item_keys = []
+            for s in item["sources"]:
+                item_keys.extend(get_source_url_keys(s))
+            if item["id"] in old_by_id or any(k in old_by_url for k in item_keys):
+                continue
+            item["is_new"] = False
+            normalized_old[tab_key].append(item)
+            old_by_id[item["id"]] = item
+            for k in item_keys:
+                old_by_url[k] = item
+
+    fresh_by_tab = {k: [] for k in ("models", "company", "deals")}
+    all_fresh = []
+    global_seen_new_urls = set()
+
+    for tab_key in ("models", "company", "deals"):
+        cap = 8 if tab_key in ("models", "company") else 6
+        candidates = (new_tabs.get(tab_key) or [])[:cap] if isinstance(new_tabs, dict) else []
+        for raw in candidates:
+            if not isinstance(raw, dict):
+                continue
+            provider = str(raw.get("provider") or "").strip().lower()
+            if provider not in PROVIDER_KEYS:
+                continue
+
+            cand_sources = raw.get("sources")
+            if not isinstance(cand_sources, list) or not cand_sources:
+                cand_sources = [{"name": raw.get("source", ""), "url": raw.get("url", "")}]
+
+            valid_sources = filter_valid_sources(cand_sources, url_lookup)
+            if not valid_sources:
+                continue
+
+            target = None
+            merge_id = str(raw.get("merge_into_id") or "").strip()
+            if merge_id and merge_id in old_by_id:
+                target = old_by_id[merge_id]
+            else:
+                for s in valid_sources:
+                    if s["url"] in old_by_url:
+                        target = old_by_url[s["url"]]
+                        break
+
+            if target is not None:
+                existing_keys = set()
+                for es in target["sources"]:
+                    existing_keys.update(get_source_url_keys(es))
+                for s in valid_sources:
+                    if s["url"] not in existing_keys:
+                        target["sources"].append(s)
+                        existing_keys.add(s["url"])
+                        old_by_url[s["url"]] = target
+                continue
+
+            if any(s["url"] in global_seen_new_urls for s in valid_sources):
+                continue
+            for s in valid_sources:
+                global_seen_new_urls.add(s["url"])
+
+            item = {
+                "id": make_id(valid_sources[0]["url"]),
+                "provider": provider,
+                "title": str(raw.get("title") or "无标题").strip(),
+                "ai_summary": str(raw.get("ai_summary") or "").strip(),
+                "detail_article": "",
+                "detail_mode": "short",
+                "sources": valid_sources,
+                "source": valid_sources[0]["name"],
+                "url": valid_sources[0]["url"],
+                "date": str(raw.get("date") or "").strip(),
+                "is_new": True,
+            }
+            if raw.get("tag"):
+                item["tag"] = str(raw["tag"]).strip()
+
+            fresh_by_tab[tab_key].append(item)
+            all_fresh.append(item)
+
+    return fresh_by_tab, normalized_old, all_fresh
+
+
+# ===== 中间层：解码新 Google News 链接 + 并发抓正文 =====
+
+def enrich_fresh_events(all_fresh, url_lookup):
+    if not all_fresh:
+        return
+
+    # 1) 仅对尚未拥有直链的新事件尝试解码 Google News 链接
+    gnews_to_decode = []
+    for item in all_fresh:
+        has_direct = any(is_fetchable_article_url(s["url"]) for s in item["sources"])
+        if has_direct:
             continue
-        if item["id"] in old_by_id or any(s["url"] in old_by_url for s in item["sources"]):
-            continue
-        item["is_new"] = False
-        normalized_old.append(item)
-        old_by_id[item["id"]] = item
         for s in item["sources"]:
-            old_by_url[s["url"]] = item
+            if is_google_news_url(s["url"]):
+                gnews_to_decode.append(s["url"])
+                break
 
-    fresh_items = []
-    seen_new_urls = set()
+    decoded_map = decode_google_news_urls(gnews_to_decode) if gnews_to_decode else {}
+    if decoded_map:
+        for item in all_fresh:
+            for s in item["sources"]:
+                if s["url"] in decoded_map:
+                    s["orig_url"] = s["url"]
+                    s["url"] = decoded_map[s["url"]]
+            item["url"] = item["sources"][0]["url"]
 
-    for raw in new_events or []:
-        if not isinstance(raw, dict):
-            continue
-        cand_sources = raw.get("sources")
-        if not isinstance(cand_sources, list) or not cand_sources:
-            cand_sources = [{"name": raw.get("source", ""), "url": raw.get("url", "")}]
+    # 2) 为每条新事件挑选最多 2 个直链并发抓正文
+    fetch_jobs = []
+    seen_fetch = set()
+    for item in all_fresh:
+        picked = 0
+        for s in item["sources"]:
+            u = s["url"]
+            if not is_fetchable_article_url(u) or u in seen_fetch:
+                continue
+            seen_fetch.add(u)
+            fetch_jobs.append(u)
+            picked += 1
+            if picked >= 2:
+                break
 
-        valid_sources = filter_valid_sources(cand_sources, valid_url_map)
-        if not valid_sources:
-            continue
+    fetched_bodies = {}
+    if fetch_jobs:
+        print(f"📰 正在并发抓取 {len(fetch_jobs)} 篇新入选文章正文...")
+        with ThreadPoolExecutor(max_workers=MAX_FETCH_WORKERS) as pool:
+            fmap = {pool.submit(fetch_article_text, url): url for url in fetch_jobs}
+            for fut in as_completed(fmap):
+                u = fmap[fut]
+                try:
+                    body = fut.result()
+                except Exception:
+                    body = ""
+                if body:
+                    fetched_bodies[u] = body
+        print(f"   ✓ 成功提取 {len(fetched_bodies)}/{len(fetch_jobs)} 篇网页正文（其余回退摘要）")
 
-        target = None
-        merge_id = str(raw.get("merge_into_id") or "").strip()
-        if merge_id and merge_id in old_by_id:
-            target = old_by_id[merge_id]
+    # 3) 硬卡分档：正文 >= 1200 字符 -> long (500-600字带小标题)；否则 -> short (100-220字不注水)
+    long_cnt = 0
+    for item in all_fresh:
+        bodies = [fetched_bodies[s["url"]] for s in item["sources"] if s["url"] in fetched_bodies]
+        bodies.sort(key=len, reverse=True)
+        if bodies:
+            best_body = bodies[0][:MAX_ARTICLE_CHARS]
+            item["_input_text"] = best_body
+            item["_content_source"] = "正文"
+            if len(best_body) >= LONG_ARTICLE_THRESHOLD:
+                item["detail_mode"] = "long"
+                long_cnt += 1
+            else:
+                item["detail_mode"] = "short"
         else:
-            for s in valid_sources:
-                if s["url"] in old_by_url:
-                    target = old_by_url[s["url"]]
-                    break
+            snippets = []
+            seen_snips = set()
+            for s in item["sources"]:
+                lookup_key = s.get("orig_url") or s["url"]
+                pair = url_lookup.get(lookup_key)
+                if not pair:
+                    continue
+                snip = (pair[1].get("snippet") or "").strip()
+                if snip and snip not in seen_snips:
+                    seen_snips.add(snip)
+                    snippets.append(f"[{s['name']}] {snip}")
+            item["_input_text"] = "\n".join(snippets)[:2500]
+            item["_content_source"] = "摘要"
+            item["detail_mode"] = "short"
 
-        detail_article = str(raw.get("detail_article") or "").strip()
+    print(f"   ✓ 详情档位划分：长文 {long_cnt} 条 / 短讯 {len(all_fresh) - long_cnt} 条")
 
-        if target is not None:
-            existing_urls = {s["url"] for s in target["sources"]}
-            for s in valid_sources:
-                if s["url"] not in existing_urls:
-                    target["sources"].append(s)
-                    existing_urls.add(s["url"])
-                    old_by_url[s["url"]] = target
-            # 如果旧记录还没有新版短文，而本轮有新短文，顺手升级补充
-            if detail_article and not target.get("detail_article"):
-                target["detail_article"] = detail_article
-            continue
 
-        if any(s["url"] in seen_new_urls for s in valid_sources):
-            continue
-        for s in valid_sources:
-            seen_new_urls.add(s["url"])
+# ===== 第 2 步：小批量生成防注水详情 =====
 
-        provider = str(raw.get("provider") or "openai").lower()
-        if provider not in ("openai", "anthropic", "google"):
-            provider = "openai"
+def generate_details_step2(client, all_fresh):
+    if not all_fresh:
+        return
 
-        item = {
-            "id": make_id(valid_sources[0]["url"]),
-            "provider": provider,
-            "title": str(raw.get("title") or "无标题").strip(),
-            "ai_summary": str(raw.get("ai_summary") or "").strip(),
-            "detail_article": detail_article,
-            "sources": valid_sources,
-            "source": valid_sources[0]["name"],
-            "url": valid_sources[0]["url"],
-            "date": str(raw.get("date") or "").strip(),
-            "is_new": True,
-        }
-        if raw.get("tag"):
-            item["tag"] = str(raw["tag"]).strip()
+    batches = [
+        all_fresh[i:i + DETAIL_BATCH_SIZE]
+        for i in range(0, len(all_fresh), DETAIL_BATCH_SIZE)
+    ]
+    print(f"✍️ 第 2 步开始生成详情：共 {len(all_fresh)} 条新事件，分 {len(batches)} 批处理...")
 
-        fresh_items.append(item)
+    for b_idx, batch in enumerate(batches):
+        if b_idx > 0:
+            print(f"   ⏳ 等待 {DETAIL_BATCH_DELAY} 秒防限流...")
+            time.sleep(DETAIL_BATCH_DELAY)
 
-    return (fresh_items + normalized_old)[:max_items]
+        batch_payload = [
+            {
+                "id": it["id"],
+                "provider": it["provider"],
+                "title": it["title"],
+                "ai_summary": it["ai_summary"],
+                "detail_mode": it["detail_mode"],
+                "content_source": it.get("_content_source", "摘要"),
+                "text": it.get("_input_text", ""),
+            }
+            for it in batch
+        ]
+
+        prompt = f"""
+请为下面这批 AI 资讯分别撰写中文「展开详情」短文（严格依据输入材料翻译和整理，严禁脑补未出现的数据、报价、人名或原话）。
+
+按每条数据的 `detail_mode` 严格区分篇幅与结构：
+1. **`detail_mode == "long"`（长文档）**：
+   - 篇幅控制在 **500～600 中文字**，信息充实但不拖沓。
+   - **必须**使用下面三个小标题分块（换行用 \\n\\n）：
+     ### 起因与背景
+     交代这件事为什么发生、之前的上下文或版本定位。
+
+     ### 核心细节与数据
+     准确翻译并整理原文里的关键参数、功能亮点、价格/条件、测试表现或主要发言。
+
+     ### 影响与看点
+     说明对开发者/普通用户的实际意义、限制条件、以及原文提到的反应或后续动向。
+2. **`detail_mode == "short"`（短讯 / 摘要档）**：
+   - 篇幅锁死在 **100～220 中文字**（素材很少时写 80～120 字即可，**严禁注水凑字数**）。
+   - **不要**强行加三个小标题，写成 1～2 段顺畅紧凑的中文说明即可。
+
+输出严格符合以下 JSON 结构：
+{{
+  "details": [
+    {{"id": "原样抄写输入 id", "detail_article": "生成的中文详情文本"}}
+  ]
+}}
+
+输入条目：
+{json.dumps(batch_payload, ensure_ascii=False)}
+"""
+        try:
+            res = call_gemini_json(
+                client,
+                prompt,
+                step_label=f"Step2-详情 {b_idx + 1}/{len(batches)}",
+                temperature=0.2,
+            )
+            detail_map = {}
+            for row in (res.get("details") if isinstance(res, dict) else []) or []:
+                if isinstance(row, dict) and row.get("id") and row.get("detail_article"):
+                    detail_map[str(row["id"]).strip()] = str(row["detail_article"]).strip()
+
+            for it in batch:
+                if it["id"] in detail_map:
+                    it["detail_article"] = detail_map[it["id"]]
+        except Exception as e:
+            print(f"[WARN] 第 {b_idx + 1} 批详情生成失败，该批条目将仅保留速览摘要: {e}")
+
+    # 清理内部临时字段，不写入 news.json
+    for it in all_fresh:
+        it.pop("_input_text", None)
+        it.pop("_content_source", None)
 
 
 def main():
-    print("🚀 开始抓取御三家情报（v3.0 精简稳定版）...")
+    print("🚀 开始抓取知名 AI 情报（v4.0 · 9 家全覆盖 + 两步走防注水详情）...")
     old_data = load_existing_data()
     old_tabs = build_clean_old_tabs(old_data)
-
-    # 汇总已入库 URL，避免重复抓取旧文章正文
-    existing_urls = set()
-    for tab_key in ("models", "company", "deals"):
-        for it in old_tabs[tab_key]:
-            for s in it.get("sources", []):
-                u = normalize_url(s.get("url"))
-                if u:
-                    existing_urls.add(u)
 
     api_statuses = fetch_api_status()
     rss_items = fetch_raw_rss()
@@ -943,8 +1349,7 @@ def main():
         print("[WARN] 本轮未抓到任何原始资讯，保留历史新闻仅更新状态与模型档案。")
         merged_tabs = {key: old_tabs[key][:MAX_ITEMS_PER_TAB] for key in ("models", "company", "deals")}
     else:
-        enrich_new_items_with_articles(raw_items, existing_urls)
-        valid_url_map = build_valid_url_map(raw_items)
+        url_lookup = build_raw_url_lookup(raw_items)
         existing_brief = []
         for tab_key in ("models", "company", "deals"):
             for it in old_tabs[tab_key][:10]:
@@ -955,12 +1360,21 @@ def main():
                     "title": it.get("title", ""),
                 })
 
-        print("🧠 正在呼叫 Gemini 聚簇事件并译写中文精简短文...")
-        new_result = analyze_with_gemini(raw_items, existing_brief)
-        new_tabs = new_result.get("tabs", {}) if isinstance(new_result, dict) else {}
+        client = genai.Client()
+        step1_res = analyze_step1_cluster(client, raw_items, existing_brief)
+        step1_tabs = step1_res.get("tabs", {}) if isinstance(step1_res, dict) else {}
+
+        fresh_by_tab, normalized_old, all_fresh = merge_clustered_tabs(
+            step1_tabs, old_tabs, url_lookup, MAX_ITEMS_PER_TAB
+        )
+        print(f"🧩 第 1 步聚簇完成：本轮全新事件 {len(all_fresh)} 条")
+
+        if all_fresh:
+            enrich_fresh_events(all_fresh, url_lookup)
+            generate_details_step2(client, all_fresh)
 
         merged_tabs = {
-            key: merge_clustered_tab(new_tabs.get(key, []), old_tabs[key], valid_url_map, MAX_ITEMS_PER_TAB)
+            key: (fresh_by_tab[key] + normalized_old[key])[:MAX_ITEMS_PER_TAB]
             for key in ("models", "company", "deals")
         }
 
@@ -969,7 +1383,7 @@ def main():
         "providers": build_providers(api_statuses),
         "tabs": merged_tabs,
         "leaderboard": MODEL_CATALOG,
-        "leaderboard_note": f"手动维护核实基线（{LEADERBOARD_BASELINE_DATE}）",
+        "leaderboard_note": f"手动维护核实基线（{LEADERBOARD_BASELINE_DATE} · 9 家 20 模型）",
         "updated_at": datetime.now(tz_utc8).strftime("%Y-%m-%d %H:%M UTC+8"),
     }
 
