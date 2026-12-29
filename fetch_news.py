@@ -36,11 +36,17 @@ DETAIL_BATCH_DELAY = 13          # 第 2 步批次间停顿（秒），缓冲免
 
 # rockbenben/free-llm-intel 自动探测配置
 # 跑完首轮后如果想固定某几个 XML，直接填进下面列表即可跳过 GitHub API 探测
-FREE_LLM_INTEL_MANUAL_URLS = []
-FREE_LLM_INTEL_REPO = "rockbenben/free-llm-intel"
-FREE_LLM_INTEL_DIR = "docs/feeds"
-MAX_FREE_LLM_INTEL_FILES = 10
-MAX_FREE_LLM_INTEL_PER_FILE = 3
+FREE_LLM_INTEL_MANUAL_URLS = [
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-openai.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-anthropic.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-google_gemini.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-meta_llama.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-moonshot_kimi.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-deepseek.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-aliyun_qwen.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-zhipu_glm.xml",
+    "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-xai_grok.xml",
+]
 
 # 按优先级排队：主模型堵车 (5xx/429) 或输出异常 JSON 时自动切换
 MODEL_CANDIDATES = [
@@ -116,28 +122,7 @@ RSS_FEEDS = [
     ("Ars Technica AI", "https://arstechnica.com/ai/feed/", 3),
     ("量子位 (QbitAI)", "https://www.qbitai.com/feed", 5),
 
-    # --- 关键词补漏：Bing News RSS（瘦身查询 + url= 参数明文拆链，免解码请求） ---
-    (
-        "Other AI News (EN) [Bing]",
-        "https://www.bing.com/news/search?q="
-        + quote_plus("DeepSeek OR Kimi OR Qwen OR Grok OR GLM AI")
-        + "&format=rss",
-        5,
-    ),
-    (
-        "Other AI News (ZH) [Bing]",
-        "https://www.bing.com/news/search?q="
-        + quote_plus("DeepSeek OR Kimi OR 通义千问 OR 智谱")
-        + "&format=rss",
-        5,
-    ),
-    (
-        "AI Subscription Deals [Bing]",
-        "https://www.bing.com/news/search?q="
-        + quote_plus("(ChatGPT OR Claude OR Gemini) subscription discount OR free trial")
-        + "&format=rss",
-        5,
-    ),
+    
 
     # --- 备选直链源（按需取消注释即可启用） ---
     # ("WIRED AI", "https://www.wired.com/feed/tag/ai/latest/rss", 3),
@@ -1069,21 +1054,32 @@ def fetch_free_llm_intel_feeds():
 
 def fetch_hacker_news():
     items = []
-    for source_name, keyword, limit in HN_QUERIES:
+    for idx, (source_name, keyword, limit) in enumerate(HN_QUERIES):
+        if idx > 0:
+            time.sleep(1.2)
+        resp = None
+        for attempt in range(2):
+            try:
+                resp = requests.get(
+                    "https://hn.algolia.com/api/v1/search_by_date",
+                    params={
+                        "query": keyword,
+                        "tags": "story",
+                        "numericFilters": "points>30",
+                        "hitsPerPage": limit,
+                    },
+                    headers=HEADERS,
+                    timeout=20,
+                )
+                break
+            except requests.RequestException as e:
+                if attempt == 0:
+                    time.sleep(2.5)
+                else:
+                    print(f"[WARN] Hacker News 抓取失败 ({keyword}): {e}")
+        if resp is None or resp.status_code != 200:
+            continue
         try:
-            resp = requests.get(
-                "https://hn.algolia.com/api/v1/search_by_date",
-                params={
-                    "query": keyword,
-                    "tags": "story",
-                    "numericFilters": "points>30",
-                    "hitsPerPage": limit,
-                },
-                headers=HEADERS,
-                timeout=10,
-            )
-            if resp.status_code != 200:
-                continue
             hits = resp.json().get("hits", [])
             for h in hits:
                 title = (h.get("title") or "").strip()
@@ -1107,7 +1103,7 @@ def fetch_hacker_news():
                     "snippet": snippet,
                 })
         except Exception as e:
-            print(f"[WARN] Hacker News 抓取失败 ({keyword}): {e}")
+            print(f"[WARN] Hacker News 解析失败 ({keyword}): {e}")
     return items
 
 
