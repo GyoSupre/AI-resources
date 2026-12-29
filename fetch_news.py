@@ -117,24 +117,24 @@ RSS_FEEDS = [
     ("量子位 (QbitAI)", "https://www.qbitai.com/feed", 5),
 
 # --- 关键词补漏：Bing News RSS（url= 参数直接拆出明文直链，免解码请求） ---
-    (
+(
         "Other AI News (EN) [Bing]",
         "https://www.bing.com/news/search?q="
-        + quote_plus('(DeepSeek OR Kimi OR Moonshot OR Qwen OR Zhipu OR "GLM-5" OR xAI OR Grok OR "Meta Muse") AI')
+        + quote_plus("DeepSeek OR Kimi OR Qwen OR Grok OR GLM AI")
         + "&format=rss",
         5,
     ),
     (
         "Other AI News (ZH) [Bing]",
         "https://www.bing.com/news/search?q="
-        + quote_plus('(DeepSeek OR Kimi OR 月之暗面 OR 通义千问 OR Qwen OR 智谱 OR GLM OR Grok OR "Meta Muse")')
-        + "&format=rss&setlang=zh-Hans&cc=CN",
+        + quote_plus("DeepSeek OR Kimi OR 通义千问 OR 智谱")
+        + "&format=rss",
         5,
     ),
     (
         "AI Subscription Deals [Bing]",
         "https://www.bing.com/news/search?q="
-        + quote_plus('(ChatGPT OR Claude OR "Google AI" OR Grok OR SuperGrok OR Kimi) (Plus OR Pro OR Ultra OR subscription OR student OR "free trial" OR membership) (discount OR free OR deal OR promo OR offer)')
+        + quote_plus("(ChatGPT OR Claude OR Gemini) subscription discount OR free trial")
         + "&format=rss",
         5,
     ),
@@ -1022,28 +1022,37 @@ def fetch_free_llm_intel_feeds():
         if not isinstance(listing, list):
             return items
 
-        all_names = [f"{x.get('name')}({x.get('type')})" for x in listing]
-        print(f"   [DEBUG] free-llm-intel/{FREE_LLM_INTEL_DIR} 发现: {', '.join(all_names[:30])}")
-
-        feed_files = [
+xml_files = [
             x for x in listing
             if x.get("type") == "file"
             and str(x.get("name") or "").lower().endswith((".xml", ".rss", ".atom"))
             and x.get("download_url")
         ]
-        # 若有汇总类文件优先靠前，避免只拉到单一冷门厂
-        def _rank_feed(entry):
-            n = str(entry.get("name") or "").lower()
-            if any(k in n for k in ("all", "combined", "index", "summary", "main", "zh")):
-                return (0, n)
-            return (1, n)
+        # 去掉 [:30] 截断，下轮就能看全 h-z 有没有 openai/meta/kimi/xai/glm
+        print(f"   [DEBUG] free-llm-intel 全部订阅文件 ({len(xml_files)} 个): {', '.join(x['name'] for x in xml_files)}")
 
-        feed_files.sort(key=_rank_feed)
+        # 只挑 9 家目标厂商的单厂 XML，避开 ai21/aws_bedrock/cerebras/all 杂讯
+        target_tokens = (
+            "openai", "anthropic", "claude", "gemini", "google",
+            "meta", "muse", "llama", "kimi", "moonshot",
+            "deepseek", "qwen", "zhipu", "glm", "xai", "grok", "spacex",
+        )
+        base_names = {str(x["name"]).lower() for x in xml_files}
+        feed_files = []
+        for x in xml_files:
+            n = str(x["name"]).lower()
+            # 已有同厂主 .xml 时跳过 .en.xml，避免同一篇新闻重复抓两遍
+            if n.endswith(".en.xml") and n.replace(".en.xml", ".xml") in base_names:
+                continue
+            if any(tok in n for tok in target_tokens):
+                feed_files.append(x)
+
+        feed_files.sort(key=lambda x: str(x["name"]).lower())
         if not feed_files:
-            print("   [INFO] docs/feeds/ 下暂未发现 XML/RSS/Atom 文件，本轮跳过。")
+            print("   [INFO] docs/feeds/ 下未匹配到目标厂商 XML，本轮跳过。")
             return items
 
-        for fobj in feed_files[:MAX_FREE_LLM_INTEL_FILES]:
+        for fobj in feed_files[:10]:
             fname = fobj["name"]
             durl = fobj["download_url"]
             try:
