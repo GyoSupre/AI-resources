@@ -42,7 +42,6 @@
       padding-bottom: 48px;
     }
 
-    /* 细腻星空点缀 */
     body::before {
       content: "";
       position: fixed;
@@ -114,7 +113,6 @@
     .dot.warn { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
     .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
-    /* 错误提示横幅 */
     .notice {
       display: none;
       margin-bottom: 16px;
@@ -157,9 +155,7 @@
       margin-bottom: 10px;
     }
     .p-name { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
-    .p-tag {
-      width: 10px; height: 10px; border-radius: 50%;
-    }
+    .p-tag { width: 10px; height: 10px; border-radius: 50%; }
     .p-model {
       font-size: 0.92rem;
       color: #f1f5f9;
@@ -188,7 +184,7 @@
     .pill.high { color: var(--red); background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.28); }
     .pill.neutral { color: var(--cyan); background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.25); }
 
-    /* 控制栏：Tab + 搜索 */
+    /* 控制栏 */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -256,8 +252,9 @@
     /* 内容卡片列表 */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
       gap: 14px;
+      align-items: start;
     }
 
     .news-card {
@@ -300,6 +297,50 @@
     }
     .ai-box strong { color: #e0e7ff; font-size: 0.78rem; margin-right: 4px; }
 
+    /* 点击展开详情折叠区 */
+    details.detail-box {
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    details.detail-box summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    details.detail-box summary::-webkit-details-marker { display: none; }
+    details.detail-box summary:hover { background: rgba(56, 189, 248, 0.08); }
+
+    details.detail-box summary::after {
+      content: "▾";
+      font-size: 0.9rem;
+      transition: transform 0.2s ease;
+    }
+    details.detail-box[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .detail-list {
+      padding: 4px 14px 12px 24px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .detail-list li::marker { color: var(--violet); }
+
     .card-meta {
       margin-top: auto;
       display: flex;
@@ -312,10 +353,7 @@
     }
 
     /* 评测榜 */
-    .bench-list {
-      display: grid;
-      gap: 14px;
-    }
+    .bench-list { display: grid; gap: 14px; }
     .bench-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -387,7 +425,7 @@
         <button class="tab-btn" data-tab="degradation">📉 降智与波动雷达</button>
         <button class="tab-btn" data-tab="deals">🎁 优惠与羊毛</button>
       </div>
-      <input class="search-box" id="search-input" type="search" placeholder="搜索标题、来源或总结..." />
+      <input class="search-box" id="search-input" type="search" placeholder="搜索标题、详情、来源..." />
     </section>
 
     <div class="filter-hint" id="filter-hint"></div>
@@ -549,7 +587,8 @@
       const filtered = rawList.filter(item => {
         if (activeProvider !== "all" && item.provider !== activeProvider) return false;
         if (!q) return true;
-        const hay = `${item.title || ""} ${item.ai_summary || ""} ${item.source || ""} ${item.tag || ""}`.toLowerCase();
+        const kpText = Array.isArray(item.key_points) ? item.key_points.join(" ") : "";
+        const hay = `${item.title || ""} ${item.ai_summary || ""} ${kpText} ${item.source || ""} ${item.tag || ""}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -566,6 +605,18 @@
           ? item.severity
           : "neutral";
         const url = escapeHtml(item.url || "#");
+        const points = Array.isArray(item.key_points) ? item.key_points.filter(Boolean) : [];
+        const detailsHtml = points.length
+          ? `
+            <details class="detail-box">
+              <summary>展开详情（${points.length} 条重点译文）</summary>
+              <ul class="detail-list">
+                ${points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+              </ul>
+            </details>
+          `
+          : "";
+
         return `
           <article class="news-card">
             <div class="card-top">
@@ -578,6 +629,7 @@
             <div class="ai-box">
               <strong>AI 总结：</strong>${escapeHtml(item.ai_summary || "暂无总结")}
             </div>
+            ${detailsHtml}
             <div class="card-meta">
               <span>${escapeHtml(item.source || "未知来源")}</span>
               <span>${escapeHtml(formatDate(item.date))}</span>
@@ -603,7 +655,6 @@
       });
 
       try {
-        // 加时间戳避免浏览器死抱旧缓存
         const resp = await fetch(`./news.json?t=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}（找不到 news.json 或尚未完成 Pages 部署）`);
         const data = await resp.json();
@@ -624,10 +675,6 @@
     }
 
     init();
-  </script>
-</body>
-</html>
-    });
   </script>
 </body>
 </html>
