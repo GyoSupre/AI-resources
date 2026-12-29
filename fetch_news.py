@@ -116,20 +116,26 @@ RSS_FEEDS = [
     ("Ars Technica AI", "https://arstechnica.com/ai/feed/", 3),
     ("量子位 (QbitAI)", "https://www.qbitai.com/feed", 5),
 
-    # --- 关键词补漏：Bing News RSS（url= 参数直接拆出明文直链，免解码请求） ---
+# --- 关键词补漏：Bing News RSS（url= 参数直接拆出明文直链，免解码请求） ---
     (
         "Other AI News (EN) [Bing]",
-        f"https://www.bing.com/news/search?q={quote_plus('(DeepSeek OR Kimi OR Moonshot OR Qwen OR Zhipu OR \"GLM-5\" OR xAI OR Grok OR \"Meta Muse\") AI')}&format=rss",
+        "https://www.bing.com/news/search?q="
+        + quote_plus('(DeepSeek OR Kimi OR Moonshot OR Qwen OR Zhipu OR "GLM-5" OR xAI OR Grok OR "Meta Muse") AI')
+        + "&format=rss",
         5,
     ),
     (
         "Other AI News (ZH) [Bing]",
-        f"https://www.bing.com/news/search?q={quote_plus('(DeepSeek OR Kimi OR 月之暗面 OR 通义千问 OR Qwen OR 智谱 OR GLM OR Grok OR \"Meta Muse\")')}&format=rss&setlang=zh-Hans&cc=CN",
+        "https://www.bing.com/news/search?q="
+        + quote_plus('(DeepSeek OR Kimi OR 月之暗面 OR 通义千问 OR Qwen OR 智谱 OR GLM OR Grok OR "Meta Muse")')
+        + "&format=rss&setlang=zh-Hans&cc=CN",
         5,
     ),
     (
         "AI Subscription Deals [Bing]",
-        f"https://www.bing.com/news/search?q={quote_plus('(ChatGPT OR Claude OR \"Google AI\" OR Grok OR SuperGrok OR Kimi) (Plus OR Pro OR Ultra OR subscription OR student OR \"free trial\" OR membership) (discount OR free OR deal OR promo OR offer)')}&format=rss",
+        "https://www.bing.com/news/search?q="
+        + quote_plus('(ChatGPT OR Claude OR "Google AI" OR Grok OR SuperGrok OR Kimi) (Plus OR Pro OR Ultra OR subscription OR student OR "free trial" OR membership) (discount OR free OR deal OR promo OR offer)')
+        + "&format=rss",
         5,
     ),
 
