@@ -7,7 +7,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 from html.parser import HTMLParser
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, quote_plus, urlparse
 
 import feedparser
 import requests
@@ -22,14 +22,25 @@ except ImportError:
 # ===== 基础配置区 =====
 MAX_ITEMS_PER_TAB = 50           # 每个情报板块滚动保留上限
 NEWS_FILE = "news.json"
-ARTICLE_TIMEOUT = 8              # 单篇正文抓取超时（秒）
-MAX_ARTICLE_BYTES = 700_000      # 单页最多读取 700KB，防止异常大文件拖慢任务
-MAX_ARTICLE_CHARS = 7000         # 传给第 2 步的单篇正文上限（字符）
-LONG_ARTICLE_THRESHOLD = 1200    # 抓到正文 >= 1200 字符才解锁 500-600 字长文档
+ARTICLE_TIMEOUT = 10             # 单篇正文抓取超时（秒）
+MAX_RSS_CHARS = 6000             # 保留 RSS/Atom 正文上限（防全文源被提前截断）
+STEP1_SNIPPET_CHARS = 320        # 喂给第 1 步筛选的单条摘要上限（控制 TPM）
+MAX_ARTICLE_BYTES = 1_500_000    # 单页最多读取 1.5MB
+MAX_ARTICLE_CHARS = 7500         # 传给第 2 步的单篇正文上限（字符）
+LONG_THRESHOLD_EN = 1200         # 英文正文 >= 1200 字符解锁 500-600 字长文档
+LONG_THRESHOLD_ZH = 600          # 中文正文 >= 600 字符解锁 500-600 字长文档
 MAX_FETCH_WORKERS = 5            # 并发抓取线程数
-MAX_GNEWS_DECODE = 18            # 单轮最多尝试解码多少条新 Google News 链接
+MAX_GNEWS_DECODE = 10            # 兜底 Google News 解码上限
 DETAIL_BATCH_SIZE = 4            # 第 2 步每批生成几条详情
 DETAIL_BATCH_DELAY = 13          # 第 2 步批次间停顿（秒），缓冲免费层 RPM 限流
+
+# rockbenben/free-llm-intel 自动探测配置
+# 跑完首轮后如果想固定某几个 XML，直接填进下面列表即可跳过 GitHub API 探测
+FREE_LLM_INTEL_MANUAL_URLS = []
+FREE_LLM_INTEL_REPO = "rockbenben/free-llm-intel"
+FREE_LLM_INTEL_DIR = "docs/feeds"
+MAX_FREE_LLM_INTEL_FILES = 5
+MAX_FREE_LLM_INTEL_PER_FILE = 3
 
 # 按优先级排队：主模型堵车 (5xx/429) 或输出异常 JSON 时自动切换
 MODEL_CANDIDATES = [
@@ -40,15 +51,17 @@ MODEL_CANDIDATES = [
 
 HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (compatible; Known-AI-Radar/4.0; "
-        "Personal Dashboard)"
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
     ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9,zh-CN;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml;q=0.8,*/*;q=0.7",
+    "Accept-Language": "zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
 SKIP_FETCH_DOMAINS = (
     "news.google.com",
+    "bing.com",
     "x.com",
     "twitter.com",
     "youtube.com",
@@ -78,19 +91,55 @@ PROVIDER_KEYS = (
 )
 
 # RSS / Atom 情报源：(来源名, 订阅地址, 每次最多抓取条数)
+# 已改为直链官方/镜像/垂直媒体为主 + Bing News RSS 明文拆链补漏
 RSS_FEEDS = [
-    ("OpenAI Blog", "https://openai.com/news/rss.xml", 5),
-    ("Google AI Blog", "https://blog.google/technology/ai/rss/", 5),
-    ("Anthropic News", "https://news.google.com/rss/search?q=Anthropic+OR+Claude+AI&hl=en-US&gl=US&ceid=US:en", 5),
-    ("Anthropic Models", "https://news.google.com/rss/search?q=Anthropic+(Claude+5+OR+Opus+OR+Sonnet+release)&hl=en-US&gl=US&ceid=US:en", 4),
-    ("Other AI News (EN)", "https://news.google.com/rss/search?q=(DeepSeek+OR+Kimi+OR+Moonshot+OR+Qwen+OR+Zhipu+OR+%22GLM-5%22+OR+xAI+OR+Grok+OR+%22Meta+Muse%22)+AI&hl=en-US&gl=US&ceid=US:en", 6),
-    ("Other AI News (ZH)", "https://news.google.com/rss/search?q=(DeepSeek+OR+Kimi+OR+%E6%9C%88%E4%B9%8B%E6%9A%97%E9%9D%A2+OR+%E9%80%9A%E4%B9%89%E5%8D%83%E9%97%AE+OR+Qwen+OR+%E6%99%BA%E8%B0%B1+OR+GLM+OR+Grok+OR+%22Meta+Muse%22)&hl=zh-CN&gl=CN&ceid=CN:zh-Hans", 5),
-    ("Simon Willison (LLM)", "https://simonwillison.net/tags/llms.atom", 4),
-    ("Lobsters AI", "https://lobste.rs/t/ai.rss", 4),
-    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", 4),
-    ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", 4),
-    ("Ars Technica AI", "https://arstechnica.com/ai/feed/", 4),
-    ("AI Subscription Deals", "https://news.google.com/rss/search?q=(ChatGPT+OR+Claude+OR+%22Google+AI%22+OR+Grok+OR+SuperGrok+OR+Kimi)+(Plus+OR+Pro+OR+Ultra+OR+subscription+OR+student+OR+%22free+trial%22+OR+membership)+(discount+OR+free+OR+deal+OR+promo+OR+offer)&hl=en-US&gl=US&ceid=US:en", 5),
+    # --- 官方与社区代建“一手”镜像（直链、免解码） ---
+    ("OpenAI Blog", "https://openai.com/news/rss.xml", 4),
+    ("Google AI Blog", "https://blog.google/innovation-and-ai/technology/ai/rss/", 4),
+    ("Google DeepMind Blog", "https://deepmind.google/blog/feed/basic/", 3),
+    ("Anthropic News (Mirror)", "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/anthropic-news.xml", 4),
+    ("Anthropic Research (Mirror)", "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/anthropic-research.xml", 3),
+    ("Claude News (Mirror)", "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/claude-news.xml", 3),
+    ("SpaceX SI / xAI (Mirror)", "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/spacex-ai-news.xml", 3),
+    ("TLDR AI (Mirror)", "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/tldr-ai.xml", 3),
+    ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml", 3),
+
+    # --- 直链 AI 垂直媒体与深度简报（全文/长摘要友好） ---
+    ("THE DECODER", "https://the-decoder.com/feed/", 4),
+    ("Latent Space (AINews)", "https://latent.space/feeds/news.xml", 3),
+    ("VentureBeat AI", "https://feeds.feedburner.com/venturebeat/SZYF", 4),
+    ("Interconnects AI", "https://www.interconnects.ai/feed", 2),
+    ("Simon Willison (LLM)", "https://simonwillison.net/tags/llms.atom", 3),
+    ("Lobsters AI", "https://lobste.rs/t/ai.rss", 3),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", 3),
+    ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", 3),
+    ("Ars Technica AI", "https://arstechnica.com/ai/feed/", 3),
+    ("量子位 (QbitAI)", "https://www.qbitai.com/feed", 5),
+
+    # --- 关键词补漏：Bing News RSS（url= 参数直接拆出明文直链，免解码请求） ---
+    (
+        "Other AI News (EN) [Bing]",
+        f"https://www.bing.com/news/search?q={quote_plus('(DeepSeek OR Kimi OR Moonshot OR Qwen OR Zhipu OR \"GLM-5\" OR xAI OR Grok OR \"Meta Muse\") AI')}&format=rss",
+        5,
+    ),
+    (
+        "Other AI News (ZH) [Bing]",
+        f"https://www.bing.com/news/search?q={quote_plus('(DeepSeek OR Kimi OR 月之暗面 OR 通义千问 OR Qwen OR 智谱 OR GLM OR Grok OR \"Meta Muse\")')}&format=rss&setlang=zh-Hans&cc=CN",
+        5,
+    ),
+    (
+        "AI Subscription Deals [Bing]",
+        f"https://www.bing.com/news/search?q={quote_plus('(ChatGPT OR Claude OR \"Google AI\" OR Grok OR SuperGrok OR Kimi) (Plus OR Pro OR Ultra OR subscription OR student OR \"free trial\" OR membership) (discount OR free OR deal OR promo OR offer)')}&format=rss",
+        5,
+    ),
+
+    # --- 备选直链源（按需取消注释即可启用） ---
+    # ("WIRED AI", "https://www.wired.com/feed/tag/ai/latest/rss", 3),
+    # ("MarkTechPost", "https://www.marktechpost.com/feed/", 3),
+    # ("MIT Tech Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed/", 3),
+    # ("36氪", "https://www.36kr.com/feed", 3),
+    # ("爱范儿", "https://www.ifanr.com/feed", 3),
+    # ("AI Subscription Deals [GNews]", "https://news.google.com/rss/search?q=(ChatGPT+OR+Claude+OR+%22Google+AI%22+OR+Grok+OR+SuperGrok+OR+Kimi)+(Plus+OR+Pro+OR+Ultra+OR+subscription+OR+student+OR+%22free+trial%22+OR+membership)+(discount+OR+free+OR+deal+OR+promo+OR+offer)&hl=en-US&gl=US&ceid=US:en", 4),
 ]
 
 # Hacker News 热门讨论关键词（Algolia 官方开放 API）
@@ -468,10 +517,10 @@ MODEL_CATALOG = [
 ]
 
 
-# ===== 正文抽取（纯标准库） =====
+# ===== 正文抽取（纯标准库，保留原顺序） =====
 
 class ArticleExtractor(HTMLParser):
-    """提取网页主体段落：优先 <article>/<main>，过滤导航/脚本/页脚"""
+    """提取网页主体段落：优先 <article>/<main>，不足 1000 字符时按原序合并全文区块"""
 
     IGNORE_TAGS = {
         "script", "style", "nav", "header", "footer", "aside",
@@ -488,8 +537,7 @@ class ArticleExtractor(HTMLParser):
         self.ignore_depth = 0
         self.main_depth = 0
         self._buf = []
-        self.main_blocks = []
-        self.fallback_blocks = []
+        self.blocks = []  # [(in_main, text), ...]
 
     def _flush(self):
         if not self._buf:
@@ -500,10 +548,7 @@ class ArticleExtractor(HTMLParser):
         min_len = 12 if has_cjk else 28
         if len(text) < min_len:
             return
-        if self.main_depth > 0:
-            self.main_blocks.append(text)
-        else:
-            self.fallback_blocks.append(text)
+        self.blocks.append((self.main_depth > 0, text))
 
     def handle_starttag(self, tag, attrs):
         t = tag.lower()
@@ -536,11 +581,11 @@ class ArticleExtractor(HTMLParser):
 
     def get_text(self, max_chars=MAX_ARTICLE_CHARS):
         self._flush()
-        main_joined = "\n".join(self.main_blocks)
-        if len(main_joined) >= 240:
+        main_joined = "\n".join(t for in_main, t in self.blocks if in_main)
+        if len(main_joined) >= 1000:
             chosen = main_joined
         else:
-            chosen = "\n".join(self.main_blocks + self.fallback_blocks)
+            chosen = "\n".join(t for _, t in self.blocks)
         return chosen[:max_chars].strip()
 
 
@@ -555,6 +600,24 @@ def normalize_url(url):
     return u.rstrip("/") if len(u) > 8 else u
 
 
+def unwrap_bing_news_url(url):
+    """Bing News RSS 会把真实文章网址明文放在 url= / r= 参数中，零额外请求直接拆出"""
+    u = normalize_url(url)
+    if not u:
+        return ""
+    parsed = urlparse(u)
+    host = (parsed.netloc or "").lower()
+    if "bing.com" not in host:
+        return u
+    qs = parse_qs(parsed.query)
+    for key in ("url", "r"):
+        for cand in qs.get(key) or []:
+            ru = normalize_url(cand)
+            if ru and "bing.com" not in (urlparse(ru).netloc or "").lower():
+                return ru
+    return u
+
+
 def is_google_news_url(url):
     if not url:
         return False
@@ -562,7 +625,18 @@ def is_google_news_url(url):
     return host == "news.google.com" or host.endswith(".news.google.com")
 
 
-def clean_html(raw_text, max_len=1000):
+def is_long_article(text):
+    """按语种区分长文门槛：中文 >= 600 字符，英文 >= 1200 字符"""
+    t = str(text or "").strip()
+    if not t:
+        return False
+    cjk_count = len(re.findall(r"[\u4e00-\u9fff]", t))
+    if cjk_count >= 120 or (cjk_count / len(t)) >= 0.15:
+        return len(t) >= LONG_THRESHOLD_ZH
+    return len(t) >= LONG_THRESHOLD_EN
+
+
+def clean_html(raw_text, max_len=MAX_RSS_CHARS):
     if not raw_text:
         return ""
     text = html.unescape(str(raw_text))
@@ -596,8 +670,13 @@ def _extract_decoded_url(entry):
     return ""
 
 
+def _looks_rate_limited(msg):
+    m = str(msg or "").lower()
+    return any(tok in m for tok in ("429", "too many requests", "captcha", "consent", "blocked", "rate limit"))
+
+
 def decode_google_news_urls(gnews_urls):
-    """使用 googlenewsdecoder 批量还原真实原链接；失败静默回退为空映射"""
+    """兜底 Google News 跳转解码（含返回样本与失败 message 诊断日志）"""
     targets = []
     seen = set()
     for u in gnews_urls:
@@ -615,58 +694,93 @@ def decode_google_news_urls(gnews_urls):
         return {}
 
     decoded_map = {}
-    batch_ok = False
+    batch_format_ok = False
+    rate_limited = False
 
-    # 优先尝试批量调用（googlenewsdecoder 0.2.x 支持一次 POST 批量解码）
     if len(targets) > 1:
         try:
             res = gnewsdecoder(targets, interval=1)
+            print(f"   [DEBUG] gnewsdecoder 批量返回类型: {type(res).__name__}")
             if isinstance(res, list) and len(res) == len(targets):
+                batch_format_ok = True
+                print(f"   [DEBUG] 首条样本: {str(res[0])[:240]}")
+                fail_msgs = []
                 for orig, entry in zip(targets, res):
                     du = _extract_decoded_url(entry)
                     if du:
                         decoded_map[orig] = du
-                batch_ok = True
+                    elif isinstance(entry, dict):
+                        msg = str(entry.get("message") or entry)
+                        fail_msgs.append(msg[:120])
+                        if _looks_rate_limited(msg):
+                            rate_limited = True
+                if not decoded_map and fail_msgs:
+                    print(f"   [WARN] Google News 批量解码失败原因示例: {fail_msgs[0]}")
             elif isinstance(res, dict):
-                # 兼容返回 {orig_url: result} 的结构
+                sample_preview = str(res)[:240]
+                print(f"   [DEBUG] 字典样本: {sample_preview}")
                 matched_any = False
+                fail_msgs = []
                 for orig in targets:
                     if orig in res:
                         matched_any = True
-                        du = _extract_decoded_url(res[orig])
+                        entry = res[orig]
+                        du = _extract_decoded_url(entry)
                         if du:
                             decoded_map[orig] = du
-                batch_ok = matched_any
+                        elif isinstance(entry, dict):
+                            msg = str(entry.get("message") or entry)
+                            fail_msgs.append(msg[:120])
+                            if _looks_rate_limited(msg):
+                                rate_limited = True
+                batch_format_ok = matched_any
+                if matched_any and not decoded_map and fail_msgs:
+                    print(f"   [WARN] Google News 批量解码失败原因示例: {fail_msgs[0]}")
+            else:
+                print(f"   [DEBUG] 未识别返回样本: {str(res)[:240]}")
         except Exception as e:
-            print(f"[WARN] Google News 批量解码未命中，回退逐条尝试: {e}")
+            print(f"   [WARN] Google News 批量解码抛异常: {e}")
 
-    # 若未走通批量路径，稳妥逐条解码并加间隔
-    if not batch_ok:
+    # 仅在未命中批量格式且未遇风控/限流时逐条诊断重试
+    if not batch_format_ok and not rate_limited:
         for i, orig in enumerate(targets):
             try:
                 if i > 0:
                     time.sleep(1.2)
                 entry = gnewsdecoder(orig, interval=1)
+                if i == 0:
+                    print(f"   [DEBUG] 单条样本: {str(entry)[:240]}")
                 du = _extract_decoded_url(entry)
                 if du:
                     decoded_map[orig] = du
+                elif isinstance(entry, dict):
+                    msg = str(entry.get("message") or "")
+                    print(f"   [WARN] 单条解码失败: {msg[:140]}")
+                    if _looks_rate_limited(msg):
+                        print("   [WARN] 检测到限流/风控信号，停止继续解码 Google News。")
+                        break
             except Exception as e:
-                print(f"[WARN] Google News 单条解码跳过: {e}")
+                print(f"   [WARN] 单条解码异常: {e}")
+    elif batch_format_ok and not decoded_map and rate_limited:
+        print("   [WARN] 批量结果命中限流/风控，跳过逐条重试以免加重封锁。")
 
     print(f"   ✓ Google News 跳转解码成功 {len(decoded_map)}/{len(targets)} 条")
     return decoded_map
 
 
 def fetch_article_text(url):
-    """尝试抓取单个网页正文，失败静默返回空串"""
+    """抓取单个网页正文，并打印状态码、字数与失败原因以便诊断"""
+    short_u = url[:95]
     if not is_fetchable_article_url(url):
         return ""
     try:
         with requests.get(url, headers=HEADERS, timeout=ARTICLE_TIMEOUT, stream=True, allow_redirects=True) as resp:
             if resp.status_code != 200:
+                print(f"   [抓取失败 HTTP {resp.status_code}] {short_u}")
                 return ""
             ctype = (resp.headers.get("Content-Type") or "").lower()
             if "html" not in ctype:
+                print(f"   [跳过非HTML {ctype[:30]}] {short_u}")
                 return ""
 
             raw_chunks = []
@@ -689,8 +803,13 @@ def fetch_article_text(url):
         parser.feed(page_html)
         parser.close()
         text = parser.get_text(MAX_ARTICLE_CHARS)
-        return text if len(text) >= 180 else ""
-    except Exception:
+        if len(text) >= 180:
+            print(f"   [抓取成功 {len(text)}字] {short_u}")
+            return text
+        print(f"   [正文过短 {len(text)}字] {short_u}")
+        return ""
+    except Exception as e:
+        print(f"   [抓取异常 {type(e).__name__}] {short_u}: {str(e)[:80]}")
         return ""
 
 
@@ -709,7 +828,6 @@ def load_existing_data():
 
 
 def normalize_legacy_item(raw, default_tag=None):
-    """兼容旧版条目：统一生成 id、sources[]（含可选 orig_url 去重键）"""
     if not isinstance(raw, dict):
         return None
     sources = []
@@ -795,7 +913,6 @@ def get_source_url_keys(source_obj):
 # ===== 数据源抓取 =====
 
 def fetch_api_status():
-    """仅请求有免登录官方状态页接口的厂商"""
     statuses = {}
     for provider, url in STATUS_ENDPOINTS.items():
         try:
@@ -808,34 +925,129 @@ def fetch_api_status():
     return statuses
 
 
+def _parse_feed_entries(source_name, url, limit):
+    """抓单个 RSS/Atom 源，自动拆 Bing 明文链接并保留最长内容（上限 6000 字符）"""
+    parsed_items = []
+    resp = requests.get(url, headers=HEADERS, timeout=12)
+    if resp.status_code != 200:
+        print(f"   [WARN] {source_name}: HTTP {resp.status_code}")
+        return parsed_items
+
+    feed = feedparser.parse(resp.content)
+    for entry in feed.entries[:limit]:
+        content_body = ""
+        if entry.get("content") and isinstance(entry.content, list):
+            content_body = max(
+                (str(c.get("value", "")) for c in entry.content if isinstance(c, dict)),
+                key=len,
+                default="",
+            )
+        desc_body = str(entry.get("summary", "") or entry.get("description", "") or "")
+        raw_body = desc_body if len(desc_body) > len(content_body) else content_body
+
+        pub_date = entry.get("published") or entry.get("updated") or ""
+        link = unwrap_bing_news_url(entry.get("link", ""))
+        title = (entry.get("title") or "").strip()
+        if not link or not title:
+            continue
+
+        parsed_items.append({
+            "source": source_name,
+            "title": title,
+            "link": link,
+            "published": str(pub_date)[:25],
+            "snippet": clean_html(raw_body, max_len=MAX_RSS_CHARS),
+        })
+    return parsed_items
+
+
 def fetch_raw_rss():
     items = []
+    print("📡 开始拉取直链 RSS / 镜像 / Bing News...")
     for source_name, url, limit in RSS_FEEDS:
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=12)
-            feed = feedparser.parse(resp.content)
-            for entry in feed.entries[:limit]:
-                raw_body = ""
-                if entry.get("content") and isinstance(entry.content, list):
-                    raw_body = entry.content[0].get("value", "")
-                if not raw_body:
-                    raw_body = entry.get("summary", "") or entry.get("description", "")
-
-                pub_date = entry.get("published") or entry.get("updated") or ""
-                link = normalize_url(entry.get("link", ""))
-                title = entry.get("title", "").strip()
-                if not link or not title:
-                    continue
-
-                items.append({
-                    "source": source_name,
-                    "title": title,
-                    "link": link,
-                    "published": str(pub_date)[:25],
-                    "snippet": clean_html(raw_body, max_len=1000),
-                })
+            got = _parse_feed_entries(source_name, url, limit)
+            items.extend(got)
+            print(f"   • {source_name}: {len(got)} 条")
         except Exception as e:
-            print(f"[WARN] RSS 抓取失败 ({source_name}): {e}")
+            print(f"   [WARN] {source_name} 抓取失败: {e}")
+    return items
+
+
+def fetch_free_llm_intel_feeds():
+    """自动探测 rockbenben/free-llm-intel 的 docs/feeds/（不硬编码未核实文件名）"""
+    items = []
+    if FREE_LLM_INTEL_MANUAL_URLS:
+        print(f"📡 拉取手动指定的 free-llm-intel 源 ({len(FREE_LLM_INTEL_MANUAL_URLS)} 个)...")
+        for url in FREE_LLM_INTEL_MANUAL_URLS[:MAX_FREE_LLM_INTEL_FILES]:
+            fname = os.path.basename(urlparse(url).path) or "feed"
+            try:
+                got = _parse_feed_entries(f"free-llm-intel ({fname})", url, MAX_FREE_LLM_INTEL_PER_FILE)
+                items.extend(got)
+                print(f"   • free-llm-intel ({fname}): {len(got)} 条")
+            except Exception as e:
+                print(f"   [WARN] free-llm-intel ({fname}) 失败: {e}")
+        return items
+
+    api_headers = {**HEADERS, "Accept": "application/vnd.github+json"}
+    gh_token = os.environ.get("GITHUB_TOKEN")
+    if gh_token:
+        api_headers["Authorization"] = f"Bearer {gh_token}"
+
+    api_url = f"https://api.github.com/repos/{FREE_LLM_INTEL_REPO}/contents/{FREE_LLM_INTEL_DIR}"
+    try:
+        resp = requests.get(api_url, headers=api_headers, timeout=12)
+        if resp.status_code == 404:
+            print(f"   [WARN] {FREE_LLM_INTEL_REPO}/{FREE_LLM_INTEL_DIR} 不存在，探测根目录结构...")
+            root_resp = requests.get(
+                f"https://api.github.com/repos/{FREE_LLM_INTEL_REPO}/contents",
+                headers=api_headers,
+                timeout=12,
+            )
+            if root_resp.status_code == 200 and isinstance(root_resp.json(), list):
+                names = [f"{x.get('name')}({x.get('type')})" for x in root_resp.json()]
+                print(f"   [DEBUG] 根目录实际内容: {', '.join(names[:25])}")
+            return items
+        if resp.status_code != 200:
+            print(f"   [WARN] 探测 {FREE_LLM_INTEL_REPO} 返回 HTTP {resp.status_code}，本轮跳过。")
+            return items
+
+        listing = resp.json()
+        if not isinstance(listing, list):
+            return items
+
+        all_names = [f"{x.get('name')}({x.get('type')})" for x in listing]
+        print(f"   [DEBUG] free-llm-intel/{FREE_LLM_INTEL_DIR} 发现: {', '.join(all_names[:30])}")
+
+        feed_files = [
+            x for x in listing
+            if x.get("type") == "file"
+            and str(x.get("name") or "").lower().endswith((".xml", ".rss", ".atom"))
+            and x.get("download_url")
+        ]
+        # 若有汇总类文件优先靠前，避免只拉到单一冷门厂
+        def _rank_feed(entry):
+            n = str(entry.get("name") or "").lower()
+            if any(k in n for k in ("all", "combined", "index", "summary", "main", "zh")):
+                return (0, n)
+            return (1, n)
+
+        feed_files.sort(key=_rank_feed)
+        if not feed_files:
+            print("   [INFO] docs/feeds/ 下暂未发现 XML/RSS/Atom 文件，本轮跳过。")
+            return items
+
+        for fobj in feed_files[:MAX_FREE_LLM_INTEL_FILES]:
+            fname = fobj["name"]
+            durl = fobj["download_url"]
+            try:
+                got = _parse_feed_entries(f"free-llm-intel ({fname})", durl, MAX_FREE_LLM_INTEL_PER_FILE)
+                items.extend(got)
+                print(f"   • free-llm-intel ({fname}): {len(got)} 条")
+            except Exception as e:
+                print(f"   [WARN] free-llm-intel ({fname}) 抓取失败: {e}")
+    except Exception as e:
+        print(f"   [WARN] 探测 {FREE_LLM_INTEL_REPO} 异常，本轮跳过: {e}")
     return items
 
 
@@ -865,7 +1077,7 @@ def fetch_hacker_news():
                 story_url = normalize_url(h.get("url") or "") or hn_discuss_url
                 points = h.get("points", 0)
                 comments = h.get("num_comments", 0)
-                story_text = clean_html(h.get("story_text", ""), max_len=600)
+                story_text = clean_html(h.get("story_text", ""), max_len=1200)
                 snippet = f"Hacker News 社区热议（{points} 赞 / {comments} 评论）。讨论页：{hn_discuss_url}。"
                 if story_text:
                     snippet += f" 原帖内容：{story_text}"
@@ -954,7 +1166,6 @@ def call_gemini_json(client, prompt, step_label="Gemini", temperature=0.2):
 # ===== 第 1 步：轻量筛选、同事件聚簇与 URL 白名单校验 =====
 
 def build_raw_url_lookup(raw_items):
-    """建立真实 URL -> (来源名, raw_item) 映射，既校验幻觉链接又方便回查摘要"""
     url_map = {}
     for it in raw_items:
         src = it.get("source", "来源")
@@ -993,7 +1204,7 @@ def analyze_step1_cluster(client, raw_items, existing_brief):
             "link": it.get("link", ""),
             "hn_url": it.get("hn_url", ""),
             "published": it.get("published", ""),
-            "snippet": (it.get("snippet") or "")[:450],
+            "snippet": (it.get("snippet") or "")[:STEP1_SNIPPET_CHARS],
         }
         for it in raw_items
     ]
@@ -1003,13 +1214,13 @@ def analyze_step1_cluster(client, raw_items, existing_brief):
 关注的 9 家厂商白名单及其 `provider` 标识（**不控制厂商比例，只要有真实分量的消息均可入选**）：
 - `openai`：OpenAI / ChatGPT / GPT 系列
 - `anthropic`：Anthropic / Claude
-- `google`：Google / Gemini / Gemma
+- `google`：Google / Gemini / Gemma / DeepMind
 - `meta`：Meta / Muse / Llama
 - `kimi`：月之暗面 / Moonshot / Kimi
 - `deepseek`：DeepSeek / 深度求索
 - `qwen`：阿里 / 通义千问 / Qwen
 - `glm`：智谱 / Z.ai / GLM
-- `xai`：xAI / SpaceXAI / Grok / SuperGrok
+- `xai`：xAI / SpaceXAI / SpaceX SI / Grok / SuperGrok
 
 请阅读「近期已收录事件简表」与「本轮原始资讯」，完成筛选、**同事件聚簇（多来源报同一件事合并成一条）**，并只输出中文标题、40 字内答案先行速览与来源列表（本步**不要**写长文详情，也不要输出评分或推荐理由）：
 
@@ -1022,7 +1233,7 @@ def analyze_step1_cluster(client, raw_items, existing_brief):
         "title": "中文标题",
         "ai_summary": "答案先行的一句话速览（40字内，直接给核心结论）",
         "sources": [
-          {{"name": "来源名", "url": "必须逐字复制本轮原始资讯里的 link 或 hn_url"}}
+          {{"name": "来源名", "url": "必须逐字复制本轮原始资讯里的 link 或 hn_url（若来自 Hacker News 优先填原文 link）"}}
         ],
         "date": "日期",
         "tag": "新模型|更新|实测|开源|传闻"
@@ -1071,7 +1282,6 @@ def analyze_step1_cluster(client, raw_items, existing_brief):
 
 
 def merge_clustered_tabs(new_tabs, old_tabs, url_lookup, max_items=MAX_ITEMS_PER_TAB):
-    """跨轮归并 + 全局防重复，分离出本轮真正全新的条目供第 2 步补写详情"""
     old_by_id = {}
     old_by_url = {}
     normalized_old = {k: [] for k in ("models", "company", "deals")}
@@ -1162,31 +1372,55 @@ def merge_clustered_tabs(new_tabs, old_tabs, url_lookup, max_items=MAX_ITEMS_PER
     return fresh_by_tab, normalized_old, all_fresh
 
 
-# ===== 中间层：解码新 Google News 链接 + 并发抓正文 =====
+# ===== 中间层：HN 补链 + 兜底 Google News 解码 + 并发抓正文 + RSS 取长 =====
 
 def enrich_fresh_events(all_fresh, url_lookup):
     if not all_fresh:
         return
 
-    # 1) 仅对尚未拥有直链的新事件尝试解码 Google News 链接
+    # 0) 若 Step 1 只抄了 HN 讨论页，自动从原始记录补回文章直链
+    recovered_hn = 0
+    for item in all_fresh:
+        if any(is_fetchable_article_url(s["url"]) for s in item["sources"]):
+            continue
+        for s in list(item["sources"]):
+            pair = url_lookup.get(s.get("orig_url") or s["url"])
+            if not pair:
+                continue
+            raw_link = normalize_url(pair[1].get("link", ""))
+            if raw_link and is_fetchable_article_url(raw_link):
+                existing_u = {x["url"] for x in item["sources"]}
+                if raw_link not in existing_u:
+                    domain_label = (urlparse(raw_link).netloc or "原文").lower().removeprefix("www.")
+                    item["sources"].insert(0, {"name": domain_label, "url": raw_link})
+                    item["url"] = item["sources"][0]["url"]
+                    item["source"] = item["sources"][0]["name"]
+                    recovered_hn += 1
+                    break
+    if recovered_hn:
+        print(f"   ✓ 自动从 HN 记录补回 {recovered_hn} 条原文直链")
+
+    # 1) 若仍有纯 Google News 链接（如备选源），再走解码兜底
     gnews_to_decode = []
     for item in all_fresh:
-        has_direct = any(is_fetchable_article_url(s["url"]) for s in item["sources"])
-        if has_direct:
+        if any(is_fetchable_article_url(s["url"]) for s in item["sources"]):
             continue
         for s in item["sources"]:
             if is_google_news_url(s["url"]):
                 gnews_to_decode.append(s["url"])
                 break
 
-    decoded_map = decode_google_news_urls(gnews_to_decode) if gnews_to_decode else {}
-    if decoded_map:
-        for item in all_fresh:
-            for s in item["sources"]:
-                if s["url"] in decoded_map:
-                    s["orig_url"] = s["url"]
-                    s["url"] = decoded_map[s["url"]]
-            item["url"] = item["sources"][0]["url"]
+    if gnews_to_decode:
+        decoded_map = decode_google_news_urls(gnews_to_decode)
+        if decoded_map:
+            for item in all_fresh:
+                for s in item["sources"]:
+                    if s["url"] in decoded_map:
+                        s["orig_url"] = s["url"]
+                        s["url"] = decoded_map[s["url"]]
+                item["url"] = item["sources"][0]["url"]
+    else:
+        print("   ✓ 本轮入选条目均为直链/社区页，无需 Google News 解码")
 
     # 2) 为每条新事件挑选最多 2 个直链并发抓正文
     fetch_jobs = []
@@ -1216,37 +1450,57 @@ def enrich_fresh_events(all_fresh, url_lookup):
                     body = ""
                 if body:
                     fetched_bodies[u] = body
-        print(f"   ✓ 成功提取 {len(fetched_bodies)}/{len(fetch_jobs)} 篇网页正文（其余回退摘要）")
+        print(f"   ✓ 成功提取 {len(fetched_bodies)}/{len(fetch_jobs)} 篇网页正文")
+    else:
+        print("   [WARN] 本轮没有可直抓的文章直链（将退回 RSS 全文/摘要）")
 
-    # 3) 硬卡分档：正文 >= 1200 字符 -> long (500-600字带小标题)；否则 -> short (100-220字不注水)
+    # 3) 网页正文与单源 RSS 全文取更长者，避免验证壳盖掉全文；按语种硬卡门槛
     long_cnt = 0
     for item in all_fresh:
+        snippets = []
+        seen_snips = set()
+        longest_raw_snip = ""
+        for s in item["sources"]:
+            lookup_key = s.get("orig_url") or s["url"]
+            pair = url_lookup.get(lookup_key)
+            if not pair:
+                continue
+            snip = (pair[1].get("snippet") or "").strip()
+            if snip and snip not in seen_snips:
+                seen_snips.add(snip)
+                snippets.append(f"[{s['name']}] {snip}")
+                if len(snip) > len(longest_raw_snip):
+                    longest_raw_snip = snip
+        combined_snip = "\n".join(snippets)[:MAX_ARTICLE_CHARS]
+
         bodies = [fetched_bodies[s["url"]] for s in item["sources"] if s["url"] in fetched_bodies]
         bodies.sort(key=len, reverse=True)
-        if bodies:
-            best_body = bodies[0][:MAX_ARTICLE_CHARS]
-            item["_input_text"] = best_body
-            item["_content_source"] = "正文"
-            if len(best_body) >= LONG_ARTICLE_THRESHOLD:
-                item["detail_mode"] = "long"
-                long_cnt += 1
-            else:
-                item["detail_mode"] = "short"
+        best_body = bodies[0][:MAX_ARTICLE_CHARS] if bodies else ""
+
+        # 取更长素材给模型，但判定是否解锁长文档只看单篇最佳内容（不拼凑短导语）
+        if best_body and len(best_body) >= len(longest_raw_snip):
+            chosen_text = best_body
+            content_source = "正文"
+        elif longest_raw_snip:
+            chosen_text = combined_snip if len(combined_snip) >= len(best_body) else best_body
+            content_source = "RSS全文" if is_long_article(longest_raw_snip) else "摘要"
+        elif best_body:
+            chosen_text = best_body
+            content_source = "正文"
         else:
-            snippets = []
-            seen_snips = set()
-            for s in item["sources"]:
-                lookup_key = s.get("orig_url") or s["url"]
-                pair = url_lookup.get(lookup_key)
-                if not pair:
-                    continue
-                snip = (pair[1].get("snippet") or "").strip()
-                if snip and snip not in seen_snips:
-                    seen_snips.add(snip)
-                    snippets.append(f"[{s['name']}] {snip}")
-            item["_input_text"] = "\n".join(snippets)[:2500]
-            item["_content_source"] = "摘要"
-            item["detail_mode"] = "short"
+            chosen_text = ""
+            content_source = "摘要"
+
+        qualifies_long = is_long_article(best_body) or is_long_article(longest_raw_snip)
+        item["detail_mode"] = "long" if qualifies_long else "short"
+        item["_input_text"] = chosen_text
+        item["_content_source"] = content_source
+        if qualifies_long:
+            long_cnt += 1
+        print(
+            f"   • [{item['detail_mode']} | {content_source} {len(chosen_text)}字] "
+            f"{item['title'][:36]}"
+        )
 
     print(f"   ✓ 详情档位划分：长文 {long_cnt} 条 / 短讯 {len(all_fresh) - long_cnt} 条")
 
@@ -1328,22 +1582,25 @@ def generate_details_step2(client, all_fresh):
         except Exception as e:
             print(f"[WARN] 第 {b_idx + 1} 批详情生成失败，该批条目将仅保留速览摘要: {e}")
 
-    # 清理内部临时字段，不写入 news.json
     for it in all_fresh:
         it.pop("_input_text", None)
         it.pop("_content_source", None)
 
 
 def main():
-    print("🚀 开始抓取知名 AI 情报（v4.0 · 9 家全覆盖 + 两步走防注水详情）...")
+    print("🚀 开始抓取知名 AI 情报（v4.1 · 直链源 + Bing 拆链 + free-llm-intel 探测 + 诊断日志）...")
     old_data = load_existing_data()
     old_tabs = build_clean_old_tabs(old_data)
 
     api_statuses = fetch_api_status()
     rss_items = fetch_raw_rss()
+    intel_items = fetch_free_llm_intel_feeds()
     hn_items = fetch_hacker_news()
-    raw_items = rss_items + hn_items
-    print(f"📦 共抓到 {len(rss_items)} 条 RSS/Atom + {len(hn_items)} 条 Hacker News")
+    raw_items = rss_items + intel_items + hn_items
+    print(
+        f"📦 共抓到 {len(rss_items)} 条 RSS/Atom + {len(intel_items)} 条 free-llm-intel "
+        f"+ {len(hn_items)} 条 Hacker News"
+    )
 
     if not raw_items:
         print("[WARN] 本轮未抓到任何原始资讯，保留历史新闻仅更新状态与模型档案。")
