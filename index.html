@@ -8,10 +8,11 @@
     :root {
       --bg-deep: #070b1a;
       --bg-nebula-1: rgba(99, 102, 241, 0.16);
-      --bg-nebula-2: rgba(56, 189, 248, 0.14);
+      --bg-nebula-2: rgba(56, 189, 248, 0.13);
       --bg-nebula-3: rgba(236, 72, 153, 0.08);
+      --sidebar-bg: rgba(10, 15, 34, 0.88);
       --card: rgba(15, 23, 42, 0.72);
-      --card-hover: rgba(24, 34, 62, 0.88);
+      --card-hover: rgba(24, 34, 62, 0.9);
       --border: rgba(148, 163, 184, 0.18);
       --border-active: rgba(56, 189, 248, 0.55);
       --text: #e2e8f0;
@@ -24,6 +25,7 @@
       --openai: #10a37f;
       --anthropic: #f59e0b;
       --google: #60a5fa;
+      --sidebar-w: 238px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,13 +35,12 @@
       color: var(--text);
       min-height: 100vh;
       background:
-        radial-gradient(circle at 15% 15%, var(--bg-nebula-1), transparent 38%),
-        radial-gradient(circle at 85% 20%, var(--bg-nebula-2), transparent 36%),
-        radial-gradient(circle at 50% 90%, var(--bg-nebula-3), transparent 42%),
+        radial-gradient(circle at 12% 18%, var(--bg-nebula-1), transparent 36%),
+        radial-gradient(circle at 88% 16%, var(--bg-nebula-2), transparent 34%),
+        radial-gradient(circle at 55% 92%, var(--bg-nebula-3), transparent 42%),
         var(--bg-deep);
       background-attachment: fixed;
       line-height: 1.55;
-      padding-bottom: 48px;
     }
 
     body::before {
@@ -48,70 +49,251 @@
       inset: 0;
       pointer-events: none;
       background-image:
-        radial-gradient(1px 1px at 12% 24%, rgba(255,255,255,0.65), transparent),
-        radial-gradient(1px 1px at 34% 68%, rgba(255,255,255,0.45), transparent),
-        radial-gradient(1.5px 1.5px at 72% 18%, rgba(56,189,248,0.6), transparent),
-        radial-gradient(1px 1px at 88% 74%, rgba(167,139,250,0.55), transparent),
-        radial-gradient(1px 1px at 56% 42%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 22% 86%, rgba(255,255,255,0.4), transparent);
+        radial-gradient(1px 1px at 14% 22%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1px 1px at 36% 70%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 74% 18%, rgba(56,189,248,0.6), transparent),
+        radial-gradient(1px 1px at 88% 76%, rgba(167,139,250,0.55), transparent),
+        radial-gradient(1px 1px at 56% 42%, rgba(255,255,255,0.45), transparent);
       background-size: 420px 420px;
-      opacity: 0.7;
+      opacity: 0.65;
       z-index: 0;
     }
 
-    .container {
+    /* 整体双栏布局 */
+    .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 18px;
+      display: flex;
+      min-height: 100vh;
     }
 
-    header {
+    /* ===== 左侧固定导航栏 ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 22px 14px 20px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      z-index: 40;
+    }
+
+    .brand {
+      padding: 0 6px;
+    }
+    .brand h1 {
+      font-size: 1.18rem;
+      line-height: 1.3;
+      background: linear-gradient(90deg, #e0f2fe, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .brand p {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+    }
+    .dot.warn { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+    .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .nav-group-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(148, 163, 184, 0.72);
+      padding: 0 8px;
+      margin-bottom: -10px;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.18));
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #f8fafc;
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    .nav-new-count {
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      line-height: 18px;
+      text-align: center;
+      color: #0b1120;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.14);
+      margin: -2px 4px;
+    }
+
+    .filter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .p-filter-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .p-filter-btn:hover { background: rgba(30, 41, 59, 0.55); color: var(--text); }
+    .p-filter-btn.active {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: var(--border-active);
+      color: #f8fafc;
+    }
+    .p-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* 手机端顶部条与遮罩 */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: rgba(10, 15, 34, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+    .menu-toggle {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 35;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* ===== 右侧主内容区 ===== */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 26px 56px;
+      max-width: 1280px;
+    }
+
+    .view-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 16px;
     }
-
-    .brand h1 {
-      font-size: 1.55rem;
-      letter-spacing: 0.02em;
-      background: linear-gradient(90deg, #e0f2fe, #38bdf8, #a78bfa);
-      -webkit-background-clip: text;
-      color: transparent;
+    .view-title-wrap h2 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: #f8fafc;
     }
-
-    .brand p {
-      font-size: 0.85rem;
+    .view-subtitle {
+      font-size: 0.8rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .meta-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--card);
+    .search-box {
+      width: 260px;
+      max-width: 100%;
+      padding: 9px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--muted);
-      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
     }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-    .dot.warn { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
-    .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .search-box:focus { border-color: var(--cyan); }
 
     .notice {
       display: none;
@@ -121,31 +303,194 @@
       background: rgba(251, 113, 133, 0.12);
       border: 1px solid rgba(251, 113, 133, 0.35);
       color: #fecdd3;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .notice.show { display: block; }
 
-    /* 顶部御三家状态卡片 */
-    .providers {
+    .filter-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .filter-hint button {
+      background: none; border: none; color: var(--cyan);
+      cursor: pointer; text-decoration: underline; font-size: 0.8rem; margin-left: 6px;
+    }
+
+    /* 通用徽章 */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill.low, .pill.operational { color: var(--green); background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.28); }
+    .pill.medium, .pill.degraded { color: var(--yellow); background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.28); }
+    .pill.high { color: var(--red); background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.28); }
+    .pill.neutral { color: var(--cyan); background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.25); }
+    .pill.fresh {
+      color: #0b1120;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      font-weight: 800;
+    }
+
+    /* ===== AIHOT 式单列聚簇情报流 ===== */
+    .feed-list {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+
+    .feed-row {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      transition: background 0.14s ease;
+    }
+    .feed-row:last-child { border-bottom: none; }
+    .feed-row:hover { background: var(--card-hover); }
+
+    .row-rank {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: rgba(148, 163, 184, 0.6);
+      padding-top: 2px;
+      text-align: center;
+    }
+    .feed-row:nth-child(-n+3) .row-rank {
+      background: linear-gradient(180deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .row-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+
+    .row-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .row-title {
+      font-size: 0.99rem;
+      font-weight: 700;
+      color: #f8fafc;
+      text-decoration: none;
+      line-height: 1.42;
+    }
+    .row-title:hover { color: var(--cyan); }
+
+    .row-summary {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .row-summary strong {
+      color: #c4b5fd;
+      font-size: 0.78rem;
+      margin-right: 4px;
+    }
+
+    .row-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .source-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.72rem;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .source-chip:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .cluster-hint {
+      color: var(--violet);
+      font-size: 0.71rem;
+      font-weight: 600;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      padding-top: 2px;
+    }
+    .toggle-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--cyan);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease;
+    }
+    .toggle-btn:hover { background: rgba(56, 189, 248, 0.18); }
+
+    .row-detail {
+      display: none;
+      grid-column: 2 / -1;
+      margin-top: 6px;
+      padding: 10px 14px 10px 26px;
+      border-radius: 10px;
+      background: rgba(7, 11, 26, 0.62);
+      border-left: 3px solid var(--violet);
+      font-size: 0.84rem;
+      color: #dbeafe;
+    }
+    .feed-row.expanded .row-detail { display: block; }
+    .row-detail li { margin-bottom: 5px; line-height: 1.5; }
+    .row-detail li:last-child { margin-bottom: 0; }
+    .row-detail li::marker { color: var(--cyan); }
+
+    /* ===== 模型榜区：顶部 3 梯队卡片 + 可排序单模型表 ===== */
+    .providers-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .provider-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px 16px;
       cursor: pointer;
       backdrop-filter: blur(14px);
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
     .provider-card:hover { transform: translateY(-2px); background: var(--card-hover); }
     .provider-card.active {
       border-color: var(--border-active);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.15);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.16);
     }
 
     .p-head {
@@ -154,243 +499,175 @@
       align-items: center;
       margin-bottom: 10px;
     }
-    .p-name { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
-    .p-tag { width: 10px; height: 10px; border-radius: 50%; }
-    .p-model {
-      font-size: 0.92rem;
-      color: #f1f5f9;
-      margin-bottom: 10px;
-      font-weight: 600;
+    .p-name {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+    .p-tag { width: 10px; height: 10px; border-radius: 50%; }
+
+    .lineup {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(7, 11, 26, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .lineup-row {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 0.78rem;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+    }
+    .lineup-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .tier-chip {
+      display: inline-block;
+      text-align: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .tier-chip.top { background: rgba(167, 139, 250, 0.24); color: #e9d5ff; }
+    .lineup-name { font-weight: 700; color: #f1f5f9; }
+    .lineup-note { color: var(--muted); font-size: 0.72rem; margin-left: 5px; }
+
     .p-foot {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .pill {
-      display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
-      border-radius: 999px;
       font-size: 0.74rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-    }
-    .pill.low, .pill.operational { color: var(--green); background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.28); }
-    .pill.medium, .pill.degraded { color: var(--yellow); background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.28); }
-    .pill.high { color: var(--red); background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.28); }
-    .pill.neutral { color: var(--cyan); background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.25); }
-
-    /* 控制栏 */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      padding: 9px 15px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
       color: var(--muted);
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 600;
-      backdrop-filter: blur(10px);
-      transition: all 0.16s ease;
-    }
-    .tab-btn:hover { color: var(--text); border-color: rgba(148,163,184,0.38); }
-    .tab-btn.active {
-      color: #0b1120;
-      background: linear-gradient(90deg, #38bdf8, #a78bfa);
-      border-color: transparent;
-      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
     }
 
-    .search-box {
-      flex: 1;
-      min-width: 210px;
-      max-width: 300px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.8);
-      color: var(--text);
-      font-size: 0.88rem;
-      outline: none;
-    }
-    .search-box:focus { border-color: var(--cyan); }
-
-    .filter-hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .filter-hint button {
-      background: none;
-      border: none;
-      color: var(--cyan);
-      cursor: pointer;
-      text-decoration: underline;
-      font-size: 0.8rem;
-      margin-left: 6px;
-    }
-
-    /* 内容卡片列表 */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 14px;
-      align-items: start;
-    }
-
-    .news-card {
+    /* 可排序明细表 */
+    .table-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
     }
-    .news-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.38); }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 980px;
+    }
+    table.lb-table thead th {
+      position: sticky;
+      top: 0;
+      padding: 12px 11px;
+      background: rgba(10, 15, 34, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+      user-select: none;
+    }
+    table.lb-table th.num,
+    table.lb-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.lb-table th.sortable {
+      cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease;
+    }
+    table.lb-table th.sortable:hover {
+      color: var(--cyan);
+      background: rgba(30, 41, 59, 0.85);
+    }
+    table.lb-table th.sort-active {
+      color: var(--cyan);
     }
 
-    .card-title {
-      font-size: 1rem;
+    table.lb-table tbody tr {
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      transition: background 0.14s ease;
+    }
+    table.lb-table tbody tr:last-child { border-bottom: none; }
+    table.lb-table tbody tr:hover { background: var(--card-hover); }
+
+    table.lb-table td {
+      padding: 12px 11px;
+      vertical-align: top;
+      color: #e2e8f0;
+    }
+    .lb-rank {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: rgba(148, 163, 184, 0.7);
+      text-align: center;
+      width: 38px;
+    }
+    tr:nth-child(-n+3) .lb-rank {
+      color: var(--cyan);
+    }
+    .lb-model-name {
       font-weight: 700;
       color: #f8fafc;
-      text-decoration: none;
-      line-height: 1.42;
+      white-space: nowrap;
     }
-    .card-title:hover { color: var(--cyan); }
-
-    .ai-box {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.08);
-      border-left: 3px solid var(--violet);
-      font-size: 0.85rem;
-      color: #cbd5e1;
-    }
-    .ai-box strong { color: #e0e7ff; font-size: 0.78rem; margin-right: 4px; }
-
-    /* 点击展开详情折叠区 */
-    details.detail-box {
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      overflow: hidden;
-    }
-
-    details.detail-box summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 8px 12px;
-      font-size: 0.8rem;
+    .lb-variant {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 0.66rem;
       font-weight: 600;
-      color: var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      user-select: none;
-      transition: background 0.15s ease;
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.12);
+      vertical-align: middle;
     }
-    details.detail-box summary::-webkit-details-marker { display: none; }
-    details.detail-box summary:hover { background: rgba(56, 189, 248, 0.08); }
-
-    details.detail-box summary::after {
-      content: "▾";
-      font-size: 0.9rem;
-      transition: transform 0.2s ease;
-    }
-    details.detail-box[open] summary::after {
-      transform: rotate(180deg);
-    }
-
-    .detail-list {
-      padding: 4px 14px 12px 24px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-      font-size: 0.83rem;
+    .lb-strengths {
+      min-width: 240px;
+      max-width: 340px;
       color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      font-size: 0.79rem;
+      line-height: 1.45;
     }
-    .detail-list li::marker { color: var(--violet); }
-
-    .card-meta {
-      margin-top: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.75rem;
+    .lb-elo {
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .lb-ci {
+      font-size: 0.68rem;
       color: var(--muted);
-      padding-top: 6px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      margin-left: 2px;
+      font-weight: 500;
+    }
+    .lb-muted {
+      color: rgba(148, 163, 184, 0.55);
     }
 
-    /* 评测榜 */
-    .bench-list { display: grid; gap: 14px; }
-    .bench-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      backdrop-filter: blur(12px);
+    .lb-footnote {
+      padding: 11px 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.5;
     }
-    .bench-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      font-weight: 700;
-    }
-    .bar-row {
-      display: grid;
-      grid-template-columns: 96px 1fr 78px;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-size: 0.85rem;
-    }
-    .bar-track {
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.45s ease;
-    }
-    .bar-val { text-align: right; color: #f1f5f9; font-weight: 600; }
 
     .empty {
-      grid-column: 1 / -1;
       text-align: center;
       padding: 46px 18px;
       border-radius: 16px;
@@ -398,63 +675,121 @@
       border: 1px dashed var(--border);
       color: var(--muted);
     }
+
+    /* ===== 窄屏 / 手机适配 ===== */
+    @media (max-width: 820px) {
+      .app-shell { flex-direction: column; }
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: 12px 0 36px rgba(2, 6, 23, 0.6);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { padding: 18px 14px 48px; }
+      .search-box { width: 100%; }
+      .feed-row {
+        grid-template-columns: 28px 1fr;
+        padding: 13px 14px;
+      }
+      .row-actions { grid-column: 2 / -1; }
+      .row-detail { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div class="app-shell">
+    <!-- 手机端顶栏 -->
+    <div class="mobile-topbar">
+      <button class="menu-toggle" id="menu-toggle" type="button">☰ 菜单</button>
+      <span class="mobile-title" id="mobile-title">🚀 新模型与更新</span>
+      <span class="dot warn" id="mobile-status-dot"></span>
+    </div>
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+    <!-- 左侧固定导航栏 -->
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <h1>AI 御三家情报看板</h1>
-        <p>OpenAI · Anthropic · Google 实时追踪与降智雷达</p>
+        <p>OpenAI · Anthropic · Google</p>
       </div>
-      <div class="meta-badge" id="update-badge">
+
+      <div class="status-box">
         <span class="dot warn" id="status-dot"></span>
-        <span id="updated-at">正在读取 news.json...</span>
+        <span id="updated-at">读取 news.json...</span>
       </div>
-    </header>
 
-    <div class="notice" id="notice-box"></div>
+      <div class="nav-group-label">情报分区</div>
+      <nav class="nav-list" id="nav-list"></nav>
 
-    <section class="providers" id="providers-container"></section>
+      <div class="sidebar-divider"></div>
 
-    <section class="controls">
-      <div class="tabs" id="tabs-container">
-        <button class="tab-btn active" data-tab="models">🚀 新模型与更新</button>
-        <button class="tab-btn" data-tab="benchmarks">📊 权威评测榜</button>
-        <button class="tab-btn" data-tab="company">🏢 公司动态与吃瓜</button>
-        <button class="tab-btn" data-tab="degradation">📉 降智与波动雷达</button>
-        <button class="tab-btn" data-tab="deals">🎁 优惠与羊毛</button>
+      <div class="nav-group-label">厂商筛选</div>
+      <div class="filter-list" id="provider-filter-list"></div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <main class="main-area">
+      <div class="notice" id="notice-box"></div>
+
+      <div class="view-header">
+        <div class="view-title-wrap">
+          <h2 id="view-title">🚀 新模型与更新</h2>
+          <p class="view-subtitle" id="view-subtitle">加载中...</p>
+        </div>
+        <input class="search-box" id="search-input" type="search" placeholder="搜索标题、详情或来源..." />
       </div>
-      <input class="search-box" id="search-input" type="search" placeholder="搜索标题、详情、来源..." />
-    </section>
 
-    <div class="filter-hint" id="filter-hint"></div>
+      <div class="filter-hint" id="filter-hint"></div>
 
-    <main id="content-container"></main>
+      <section id="content-container"></section>
+    </main>
   </div>
 
   <script>
+    const NAV_ITEMS = [
+      { key: "models", label: "🚀 新模型与更新", desc: "多来源同事件合并 · 每 6 小时抓取" },
+      { key: "company", label: "🏢 公司动态与吃瓜", desc: "高管动向、政策与社区热议" },
+      { key: "degradation", label: "📉 降智与波动雷达", desc: "实测退化、限流与 API 异常反馈" },
+      { key: "deals", label: "🎁 优惠与羊毛", desc: "降价、免费额度与限时活动" },
+      { key: "leaderboard", label: "🏆 模型榜", desc: "默认按盲测 Elo 降序排 · 每 24 小时同步公开榜与价表" },
+    ];
+
     const PROVIDER_META = {
       openai: { label: "OpenAI", color: "var(--openai)" },
       anthropic: { label: "Anthropic", color: "var(--anthropic)" },
       google: { label: "Google", color: "var(--google)" }
     };
 
-    const LEVEL_TEXT = {
-      low: "稳定",
-      medium: "偶有吐槽",
-      high: "吐槽偏多"
-    };
+    const LEVEL_TEXT = { low: "稳定", medium: "偶有吐槽", high: "吐槽偏多" };
+    const API_TEXT = { operational: "API 正常", degraded: "API 波动" };
 
-    const API_TEXT = {
-      operational: "API 正常",
-      degraded: "API 波动"
-    };
+    // 兜底模型榜（首次未重跑 Actions 前也能直接预览）
+    const DEFAULT_LEADERBOARD = [
+      { id: "gpt-6.3-astra", provider: "openai", name: "GPT-6.3 Astra", tier: "旗舰", lineup_note: "全模态旗舰·24h 长推理", strengths: "原生音视频理解与检查、超长周期推理，WebDev 与科研终端表现顶尖；提示词超 272K 价格翻倍", arena_elo: 1551, arena_variant: "Max", arena_ci: null, aa_index: 61, tb_41: 66.2, speed_tps: 55, price_in: 8, price_out: 40, context_tokens: 1050000 },
+      { id: "gemini-4-carbon", provider: "google", name: "Gemini 4 Carbon", tier: "旗舰", lineup_note: "深度核验·低幻觉科研", strengths: "擅长跨仓库排错、数学证明、法律检索与安全审计；默认 medium 档幻觉率极低", arena_elo: 1531, arena_variant: "High", arena_ci: null, aa_index: 55, tb_41: 66.7, speed_tps: 76, price_in: 4, price_out: 20, context_tokens: 1000000 },
+      { id: "gemini-4-neon", provider: "google", name: "Gemini 4 Neon", tier: "进阶", lineup_note: "Google AA 最高分·工程", strengths: "多文件重构、交互式调试及财税法代理表现突出，反幻觉率高但高档位偏慢热", arena_elo: 1519, arena_variant: "xHigh", arena_ci: null, aa_index: 59, tb_41: 65.2, speed_tps: 123, price_in: 3, price_out: 15, context_tokens: 1000000 },
+      { id: "claude-fable-5.2", provider: "anthropic", name: "Claude Fable 5.2", tier: "重型", lineup_note: "超难研究·多代理编排", strengths: "擅长数日级开放式工程难题、调度大量子代理、量化金融、科学证明与 HLE-Diamond 极限推理", arena_elo: 1504, arena_variant: "Max", arena_ci: null, aa_index: 62, tb_41: 62.1, speed_tps: 108, price_in: 8, price_out: 40, context_tokens: 1000000 },
+      { id: "gemini-helium", provider: "google", name: "Gemini Helium", tier: "日常", lineup_note: "12/18 最新高效主力", strengths: "带免费 API 层与极简思考档，适合并行子代理、视频/文档管线与高频日常任务", arena_elo: 1496, arena_variant: "xHigh", arena_ci: null, aa_index: 55, tb_41: 61.6, speed_tps: 235, price_in: 1.5, price_out: 7.5, context_tokens: 1048576 },
+      { id: "claude-opus-5.6", provider: "anthropic", name: "Claude Opus 5.6", tier: "旗舰", lineup_note: "AA 综合第 1·12/21 最新", strengths: "长周期自主编程、终端任务、办公自动化与多工具协同最强，比 Fable 便宜一半", arena_elo: 1494, arena_variant: "Medium", arena_ci: 12, aa_index: 65, tb_41: 73.7, speed_tps: 124, price_in: 4, price_out: 20, context_tokens: 1000000 },
+      { id: "gpt-6.1-terra", provider: "openai", name: "GPT-6.1 Terra", tier: "均衡", lineup_note: "视觉推理·电脑操作", strengths: "视觉理解、精准电脑操作与自然写作性价比高，支持关闭思考以压低首字延迟", arena_elo: 1475, arena_variant: "Max", arena_ci: 7, aa_index: 47, tb_41: 56.6, speed_tps: 75, price_in: 1, price_out: 5, context_tokens: 1050000 },
+      { id: "gpt-6.2-sol", provider: "openai", name: "GPT-6.2 Sol", tier: "主力", lineup_note: "编码与规模化代理主力", strengths: "日常开发、多步代理与技术/非技术写作均衡稳健，低档位单任务成本明显低于旗舰", arena_elo: 1466, arena_variant: "Max", arena_ci: 6, aa_index: 54, tb_41: 60.1, speed_tps: 83, price_in: 2, price_out: 10, context_tokens: 1050000 },
+      { id: "claude-haiku-5.5", provider: "anthropic", name: "Claude Haiku 5.5", tier: "轻量", lineup_note: "极速路由与子代理", strengths: "分类、提取、日志过滤与浏览器操作性价比极高；提示词超 100K 单价涨至 $0.50/$2.50", arena_elo: 1423, arena_variant: "High", arena_ci: null, aa_index: 34, tb_41: null, speed_tps: 254, price_in: 0.1, price_out: 0.5, context_tokens: 1000000 },
+      { id: "gemini-3.5-flash-lite", provider: "google", name: "Gemini 3.5 Flash-Lite", tier: "极速", lineup_note: "全场最快出字·最低价", strengths: "亚秒级延迟、大规模翻译、摘要与结构化 JSON 提取，适合免费层与高吞吐子任务", arena_elo: 1267, arena_variant: "", arena_ci: 7, aa_index: null, tb_41: null, speed_tps: 326, price_in: 0.3, price_out: 2.5, context_tokens: 1000000 },
+      { id: "claude-sonnet-5.6", provider: "anthropic", name: "Claude Sonnet 5.6", tier: "主力", lineup_note: "日常 IDE 写码与审阅", strengths: "速度与智能黄金平衡，擅长日常开发、文档引用核查与常规工具调用", arena_elo: null, arena_variant: "", arena_ci: null, aa_index: 59, tb_41: 67.9, speed_tps: 161, price_in: 2, price_out: 10, context_tokens: 1000000 },
+      { id: "gpt-6-luna", provider: "openai", name: "GPT-6 Luna", tier: "轻量", lineup_note: "极低价海量吞吐", strengths: "长文档摘要、批量分类与轻量工具调用，单任务成本极低", arena_elo: null, arena_variant: "", arena_ci: null, aa_index: 24, tb_41: null, speed_tps: 134, price_in: 0.1, price_out: 0.5, context_tokens: 1050000 },
+    ];
 
     let radarData = null;
     let activeTab = "models";
     let activeProvider = "all";
     let searchQuery = "";
+    let sortKey = "arena_elo";
+    let sortDir = "desc";
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -465,14 +800,404 @@
         .replace(/'/g, "&#39;");
     }
 
+    function safeUrl(url) {
+      const u = String(url ?? "").trim();
+      return /^https?:\/\//i.test(u) ? u : "#";
+    }
+
     function formatDate(raw) {
       if (!raw) return "近期";
       const d = new Date(raw);
       if (Number.isNaN(d.getTime())) return String(raw).slice(0, 16);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function fmtUsd(val) {
+      const n = Number(val);
+      if (val === null || val === undefined || Number.isNaN(n)) return null;
+      if (Number.isInteger(n)) return `$${n}`;
+      return `$${n.toFixed(n < 1 ? 2 : (n * 10 % 1 === 0 ? 1 : 2))}`;
+    }
+
+    function formatContext(tokens) {
+      const n = Number(tokens);
+      if (!n || Number.isNaN(n)) return "—";
+      if (n >= 1_000_000) {
+        const m = n / 1_000_000;
+        if (Math.abs(m - 1) < 0.06 && n !== 1050000) return "1M";
+        return `${Number(m.toFixed(2))}M`;
+      }
+      return `${Math.round(n / 1000)}K`;
+    }
+
+    function getLeaderboardRows() {
+      return Array.isArray(radarData?.leaderboard) && radarData.leaderboard.length
+        ? radarData.leaderboard
+        : DEFAULT_LEADERBOARD;
+    }
+
+    function getItemSources(item) {
+      if (Array.isArray(item.sources) && item.sources.length) {
+        return item.sources.filter(s => s && s.url);
+      }
+      if (item.url) {
+        return [{ name: item.source || "来源", url: item.url }];
+      }
+      return [];
+    }
+
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawer-backdrop").classList.remove("open");
+    }
+
+    function renderSidebar() {
+      // 1) 导航菜单 + 「新」数量角标
+      const navEl = document.getElementById("nav-list");
+      navEl.innerHTML = NAV_ITEMS.map(item => {
+        const isActive = activeTab === item.key ? "active" : "";
+        let newCountHtml = "";
+        if (item.key !== "leaderboard" && Array.isArray(radarData?.tabs?.[item.key])) {
+          const newCount = radarData.tabs[item.key].filter(x => x && x.is_new).length;
+          if (newCount > 0) {
+            newCountHtml = `<span class="nav-new-count" title="本轮新增 ${newCount} 条">${newCount}</span>`;
+          }
+        }
+        return `
+          <button class="nav-btn ${isActive}" type="button" data-tab="${item.key}">
+            <span>${item.label}</span>
+            ${newCountHtml}
+          </button>
+        `;
+      }).join("");
+
+      navEl.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.dataset.tab;
+          closeDrawer();
+          renderAll();
+        });
+      });
+
+      // 2) 厂商筛选按钮
+      const filterEl = document.getElementById("provider-filter-list");
+      const filterOpts = [
+        { key: "all", label: "全部厂商", color: "var(--cyan)" },
+        { key: "openai", label: "OpenAI", color: "var(--openai)" },
+        { key: "anthropic", label: "Anthropic", color: "var(--anthropic)" },
+        { key: "google", label: "Google", color: "var(--google)" },
+      ];
+      filterEl.innerHTML = filterOpts.map(opt => `
+        <button class="p-filter-btn ${activeProvider === opt.key ? "active" : ""}" type="button" data-provider="${opt.key}">
+          <span class="p-dot" style="background:${opt.color};"></span>
+          <span>${opt.label}</span>
+        </button>
+      `).join("");
+
+      filterEl.querySelectorAll(".p-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeProvider = btn.dataset.provider;
+          closeDrawer();
+          renderAll();
+        });
+      });
+    }
+
+    function renderHeaderAndHint() {
+      const navMeta = NAV_ITEMS.find(x => x.key === activeTab) || NAV_ITEMS[0];
+      document.getElementById("view-title").textContent = navMeta.label;
+      document.getElementById("mobile-title").textContent = navMeta.label;
+
+      const searchInput = document.getElementById("search-input");
+      if (activeTab === "leaderboard") {
+        searchInput.placeholder = "搜索模型名、档位或擅长特点...";
+        const meta = radarData?.leaderboard_sources || {};
+        const parts = ["默认按盲测 Elo 降序排"];
+        if (meta.arena_date) parts.push(`Arena 快照 ${meta.arena_date}`);
+        if (meta.openrouter_date) parts.push(`OpenRouter 价/上下文 ${meta.openrouter_date}`);
+        if (!meta.arena_date && !meta.openrouter_date) parts.push("当前显示核实基线");
+        document.getElementById("view-subtitle").textContent = parts.join(" · ");
+      } else {
+        searchInput.placeholder = "搜索标题、详情或来源...";
+        const list = Array.isArray(radarData?.tabs?.[activeTab]) ? radarData.tabs[activeTab] : [];
+        document.getElementById("view-subtitle").textContent = radarData
+          ? `${navMeta.desc} · 共 ${list.length} 条记录`
+          : navMeta.desc;
+      }
+
+      const hint = document.getElementById("filter-hint");
+      if (activeProvider === "all" && !searchQuery) {
+        hint.innerHTML = "";
+        return;
+      }
+      const bits = [];
+      if (activeProvider !== "all") bits.push(`厂商：${PROVIDER_META[activeProvider]?.label || activeProvider}`);
+      if (searchQuery) bits.push(`关键词：“${escapeHtml(searchQuery)}”`);
+      hint.innerHTML = `当前筛选 — ${bits.join(" · ")} <button id="reset-filter" type="button">清除筛选</button>`;
+      document.getElementById("reset-filter").addEventListener("click", () => {
+        activeProvider = "all";
+        searchQuery = "";
+        searchInput.value = "";
+        renderAll();
+      });
+    }
+
+    function renderNewsList(container) {
+      const rawList = Array.isArray(radarData?.tabs?.[activeTab]) ? radarData.tabs[activeTab] : [];
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = rawList.filter(item => {
+        if (activeProvider !== "all" && item.provider !== activeProvider) return false;
+        if (!q) return true;
+        const kpText = Array.isArray(item.key_points) ? item.key_points.join(" ") : "";
+        const srcText = getItemSources(item).map(s => s.name).join(" ");
+        const hay = `${item.title || ""} ${item.ai_summary || ""} ${kpText} ${srcText} ${item.tag || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">${radarData ? "这个筛选条件下暂时没有情报，试试切换厂商或清空搜索～" : "正在等待数据加载..."}</div>`;
+        return;
+      }
+
+      const html = filtered.map((item, idx) => {
+        const meta = PROVIDER_META[item.provider] || { label: item.provider || "AI", color: "var(--cyan)" };
+        const badgeText = item.tag || (activeTab === "degradation" ? `波动：${LEVEL_TEXT[item.severity] || "提示"}` : "情报");
+        const badgeClass = activeTab === "degradation" && ["low", "medium", "high"].includes(item.severity)
+          ? item.severity
+          : "neutral";
+        const sources = getItemSources(item);
+        const primaryUrl = escapeHtml(safeUrl(sources[0]?.url || item.url));
+        const points = Array.isArray(item.key_points) ? item.key_points.filter(Boolean) : [];
+        const rank = String(idx + 1).padStart(2, "0");
+
+        const sourcesHtml = sources.map(s =>
+          `<a class="source-chip" href="${escapeHtml(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}</a>`
+        ).join("");
+        const clusterTag = sources.length > 1
+          ? `<span class="cluster-hint">· ${sources.length} 源合并</span>`
+          : "";
+
+        return `
+          <article class="feed-row">
+            <div class="row-rank">${rank}</div>
+            <div class="row-body">
+              <div class="row-title-line">
+                ${item.is_new ? `<span class="pill fresh">新</span>` : ""}
+                <a class="row-title" href="${primaryUrl}" target="_blank" rel="noopener noreferrer">
+                  ${escapeHtml(item.title || "无标题")}
+                </a>
+                <span class="pill ${badgeClass}">${escapeHtml(badgeText)}</span>
+              </div>
+              <div class="row-summary">
+                <strong>AI 速览：</strong>${escapeHtml(item.ai_summary || "暂无总结")}
+              </div>
+              <div class="row-meta">
+                <span style="color:${meta.color}; font-weight:700;">● ${escapeHtml(meta.label)}</span>
+                ${sourcesHtml}
+                ${clusterTag}
+                <span>${escapeHtml(formatDate(item.date))}</span>
+              </div>
+            </div>
+            <div class="row-actions">
+              ${points.length ? `<button class="toggle-btn" type="button">展开详情</button>` : ""}
+            </div>
+            ${points.length ? `
+              <ul class="row-detail">
+                ${points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+              </ul>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="feed-list">${html}</div>`;
+      container.querySelectorAll(".toggle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const row = btn.closest(".feed-row");
+          const expanded = row.classList.toggle("expanded");
+          btn.textContent = expanded ? "收起详情" : "展开详情";
+        });
+      });
+    }
+
+    function renderLeaderboard(container) {
+      const allRows = getLeaderboardRows();
+      const providersObj = radarData?.providers || {};
+
+      // 1) 顶部 3 张「旗舰 -> 轻量」有序模型梯队卡片
+      const cardsHtml = ["openai", "anthropic", "google"].map(pKey => {
+        const meta = PROVIDER_META[pKey];
+        const pInfo = providersObj[pKey] || {};
+        const apiStatus = pInfo.api_status === "degraded" ? "degraded" : "operational";
+        const deg = ["low", "medium", "high"].includes(pInfo.degradation_level) ? pInfo.degradation_level : "low";
+        const lineup = Array.isArray(pInfo.model_lineup) && pInfo.model_lineup.length
+          ? pInfo.model_lineup
+          : allRows.filter(r => r.provider === pKey).map(r => ({ name: r.name, tier: r.tier, note: r.lineup_note }));
+
+        const lineupHtml = lineup.map((m, idx) => `
+          <div class="lineup-row">
+            <span class="tier-chip ${idx === 0 ? "top" : ""}">${escapeHtml(m.tier || "模型")}</span>
+            <div>
+              <span class="lineup-name">${escapeHtml(m.name)}</span>
+              ${m.note ? `<span class="lineup-note">${escapeHtml(m.note)}</span>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <article class="provider-card ${activeProvider === pKey ? "active" : ""}" data-provider="${pKey}">
+            <div class="p-head">
+              <span class="p-name">
+                <span class="p-tag" style="background:${meta.color}; box-shadow:0 0 8px ${meta.color};"></span>
+                ${meta.label}
+              </span>
+              <span class="pill ${apiStatus}">${API_TEXT[apiStatus]}</span>
+            </div>
+            <div class="lineup">${lineupHtml}</div>
+            <div class="p-foot">
+              <span>点击筛选下方榜单</span>
+              <span class="pill ${deg}">降智雷达：${LEVEL_TEXT[deg]}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // 2) 过滤与排序单模型明细表（空值始终沉底）
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = allRows.filter(row => {
+        if (activeProvider !== "all" && row.provider !== activeProvider) return false;
+        if (!q) return true;
+        const hay = `${row.name} ${row.provider} ${row.tier} ${row.strengths}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const getVal = (row, key) => {
+        const v = row[key];
+        return (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) ? null : Number(v);
+      };
+
+      const sorted = [...filtered].sort((a, b) => {
+        const va = getVal(a, sortKey);
+        const vb = getVal(b, sortKey);
+        if (va === null && vb === null) {
+          // 都是空值时用 AA 综合分兜底排序
+          const aaA = getVal(a, "aa_index") ?? -1;
+          const aaB = getVal(b, "aa_index") ?? -1;
+          return aaB - aaA;
+        }
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        if (va !== vb) return sortDir === "desc" ? vb - va : va - vb;
+        // 同分时用 TB 4.1 -> AA 综合分次级排序
+        const tbDiff = (getVal(b, "tb_41") ?? -1) - (getVal(a, "tb_41") ?? -1);
+        if (tbDiff !== 0) return tbDiff;
+        return (getVal(b, "aa_index") ?? -1) - (getVal(a, "aa_index") ?? -1);
+      });
+
+      const sortArrow = key => {
+        if (sortKey !== key) return "";
+        return sortDir === "desc" ? " ▾" : " ▴";
+      };
+      const sortCls = key => `num sortable ${sortKey === key ? "sort-active" : ""}`;
+
+      const rowsHtml = sorted.length
+        ? sorted.map((row, idx) => {
+            const meta = PROVIDER_META[row.provider] || { label: row.provider, color: "var(--cyan)" };
+            const eloHtml = row.arena_elo != null
+              ? `<span class="lb-elo">${Number(row.arena_elo).toLocaleString()}</span>${row.arena_ci ? `<span class="lb-ci">±${row.arena_ci}</span>` : ""}`
+              : `<span class="lb-muted">—</span>`;
+            const variantHtml = row.arena_variant
+              ? `<span class="lb-variant">${escapeHtml(row.arena_variant)}</span>`
+              : "";
+            const pIn = fmtUsd(row.price_in);
+            const pOut = fmtUsd(row.price_out);
+            const priceHtml = pIn && pOut
+              ? `${pIn} / ${pOut}`
+              : `<span class="lb-muted">—</span>`;
+
+            return `
+              <tr>
+                <td class="lb-rank">${idx + 1}</td>
+                <td>
+                  <span class="lb-model-name">${escapeHtml(row.name)}</span>${variantHtml}
+                </td>
+                <td style="white-space:nowrap;">
+                  <span style="color:${meta.color}; font-weight:700;">● ${escapeHtml(meta.label)}</span>
+                </td>
+                <td><span class="tier-chip ${row.tier === "旗舰" ? "top" : ""}">${escapeHtml(row.tier)}</span></td>
+                <td class="lb-strengths">${escapeHtml(row.strengths)}</td>
+                <td class="num">${eloHtml}</td>
+                <td class="num">${row.aa_index != null ? row.aa_index : `<span class="lb-muted">—</span>`}</td>
+                <td class="num">${row.tb_41 != null ? `${Number(row.tb_41).toFixed(1)}%` : `<span class="lb-muted">—</span>`}</td>
+                <td class="num">${row.speed_tps != null ? `~${row.speed_tps}` : `<span class="lb-muted">—</span>`}</td>
+                <td class="num">${priceHtml}</td>
+                <td class="num">${formatContext(row.context_tokens)}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="11" style="text-align:center; padding:32px; color:var(--muted);">没有匹配的模型～</td></tr>`;
+
+      container.innerHTML = `
+        <div class="providers-grid">${cardsHtml}</div>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">#</th>
+                  <th>模型</th>
+                  <th>厂商</th>
+                  <th>档位</th>
+                  <th>擅长特点</th>
+                  <th class="${sortCls("arena_elo")}" data-sort="arena_elo" title="Text Arena 盲测评分">盲测 Elo${sortArrow("arena_elo")}</th>
+                  <th class="${sortCls("aa_index")}" data-sort="aa_index" title="Artificial Analysis Intelligence Index v5.1">综合分 (AA)${sortArrow("aa_index")}</th>
+                  <th class="${sortCls("tb_41")}" data-sort="tb_41" title="Terminal-Bench 4.1 代码/终端基线">代码分 (TB 4.1)${sortArrow("tb_41")}</th>
+                  <th class="${sortCls("speed_tps")}" data-sort="speed_tps" title="输出速度（tok/s）">速度 (tok/s)${sortArrow("speed_tps")}</th>
+                  <th class="${sortCls("price_in")}" data-sort="price_in" title="每百万 Token 输入/输出美元价（按输入价排序）">API 价格 (入/出)${sortArrow("price_in")}</th>
+                  <th class="${sortCls("context_tokens")}" data-sort="context_tokens">上下文${sortArrow("context_tokens")}</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="lb-footnote">
+            数据说明：点表头可切换排序（空值固定置底）。盲测 Elo 与 API 价格 / 上下文每 24 小时从公开免鉴权源（Arena 每日 JSON 快照、OpenRouter API）尝试同步，未收录或拉取失败时静默沿用 2026-12 底核实基线；AA 综合分（v5.1）、TB 4.1 与输出速度为基线参考值（随思考档位与服务商波动）。
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".provider-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const p = card.dataset.provider;
+          activeProvider = activeProvider === p ? "all" : p;
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll("th.sortable").forEach(th => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          if (sortKey === key) {
+            sortDir = sortDir === "desc" ? "asc" : "desc";
+          } else {
+            sortKey = key;
+            // 价格默认从便宜到贵，分数/速度/上下文默认从高到低
+            sortDir = key === "price_in" ? "asc" : "desc";
+          }
+          renderLeaderboard(container);
+        });
+      });
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderHeaderAndHint();
+      const container = document.getElementById("content-container");
+      if (activeTab === "leaderboard") {
+        renderLeaderboard(container);
+      } else {
+        renderNewsList(container);
+      }
     }
 
     function showNotice(msg) {
@@ -481,178 +1206,22 @@
       box.classList.add("show");
     }
 
-    function renderProviders() {
-      const wrap = document.getElementById("providers-container");
-      const providers = radarData?.providers || {};
-      wrap.innerHTML = ["openai", "anthropic", "google"].map(key => {
-        const meta = PROVIDER_META[key];
-        const info = providers[key] || {};
-        const apiStatus = info.api_status === "degraded" ? "degraded" : "operational";
-        const deg = ["low", "medium", "high"].includes(info.degradation_level) ? info.degradation_level : "low";
-        const isActive = activeProvider === key ? "active" : "";
-        return `
-          <article class="provider-card ${isActive}" data-provider="${key}">
-            <div class="p-head">
-              <span class="p-name">
-                <span class="p-tag" style="background:${meta.color}; box-shadow:0 0 8px ${meta.color};"></span>
-                ${meta.label}
-              </span>
-              <span class="pill ${apiStatus}">${API_TEXT[apiStatus]}</span>
-            </div>
-            <div class="p-model">${escapeHtml(info.latest_model || "暂无数据")}</div>
-            <div class="p-foot">
-              <span>点击筛选该厂情报</span>
-              <span class="pill ${deg}">降智雷达：${LEVEL_TEXT[deg]}</span>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      wrap.querySelectorAll(".provider-card").forEach(card => {
-        card.addEventListener("click", () => {
-          const p = card.dataset.provider;
-          activeProvider = activeProvider === p ? "all" : p;
-          renderProviders();
-          renderContent();
-        });
-      });
-    }
-
-    function renderFilterHint() {
-      const el = document.getElementById("filter-hint");
-      if (activeProvider === "all" && !searchQuery) {
-        el.innerHTML = "";
-        return;
-      }
-      const parts = [];
-      if (activeProvider !== "all") parts.push(`厂商：${PROVIDER_META[activeProvider]?.label || activeProvider}`);
-      if (searchQuery) parts.push(`关键词：“${escapeHtml(searchQuery)}”`);
-      el.innerHTML = `当前筛选 — ${parts.join(" · ")} <button id="reset-filter">清除筛选</button>`;
-      document.getElementById("reset-filter").addEventListener("click", () => {
-        activeProvider = "all";
-        searchQuery = "";
-        document.getElementById("search-input").value = "";
-        renderProviders();
-        renderContent();
-      });
-    }
-
-    function renderBenchmarks(container) {
-      const list = Array.isArray(radarData?.benchmarks) ? radarData.benchmarks : [];
-      if (!list.length) {
-        container.innerHTML = `<div class="empty">暂无评测榜数据</div>`;
-        return;
-      }
-      container.className = "bench-list";
-      container.innerHTML = list.map(b => {
-        const vals = [Number(b.openai) || 0, Number(b.anthropic) || 0, Number(b.google) || 0];
-        const maxVal = Math.max(...vals, 1);
-        const rows = ["openai", "anthropic", "google"].map(p => {
-          const v = Number(b[p]) || 0;
-          const pct = Math.max(4, (v / maxVal) * 100);
-          return `
-            <div class="bar-row">
-              <span style="color:${PROVIDER_META[p].color}; font-weight:600;">${PROVIDER_META[p].label}</span>
-              <div class="bar-track">
-                <div class="bar-fill" style="width:${pct}%; background:${PROVIDER_META[p].color};"></div>
-              </div>
-              <span class="bar-val">${escapeHtml(v)} ${escapeHtml(b.unit || "")}</span>
-            </div>
-          `;
-        }).join("");
-        return `
-          <article class="bench-card">
-            <div class="bench-title">
-              <span>${escapeHtml(b.name)}</span>
-              <span class="pill neutral">${escapeHtml(b.unit || "分数")}</span>
-            </div>
-            ${rows}
-          </article>
-        `;
-      }).join("");
-    }
-
-    function renderContent() {
-      renderFilterHint();
-      const container = document.getElementById("content-container");
-      if (!radarData) return;
-
-      if (activeTab === "benchmarks") {
-        renderBenchmarks(container);
-        return;
-      }
-
-      const rawList = Array.isArray(radarData?.tabs?.[activeTab]) ? radarData.tabs[activeTab] : [];
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = rawList.filter(item => {
-        if (activeProvider !== "all" && item.provider !== activeProvider) return false;
-        if (!q) return true;
-        const kpText = Array.isArray(item.key_points) ? item.key_points.join(" ") : "";
-        const hay = `${item.title || ""} ${item.ai_summary || ""} ${kpText} ${item.source || ""} ${item.tag || ""}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      container.className = "grid";
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty">这个筛选条件下暂时没有情报，试试切换厂商或清空搜索～</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        const meta = PROVIDER_META[item.provider] || { label: item.provider || "AI", color: "var(--cyan)" };
-        const badgeText = item.tag || (activeTab === "degradation" ? `波动：${LEVEL_TEXT[item.severity] || "提示"}` : "情报");
-        const badgeClass = activeTab === "degradation" && ["low", "medium", "high"].includes(item.severity)
-          ? item.severity
-          : "neutral";
-        const url = escapeHtml(item.url || "#");
-        const points = Array.isArray(item.key_points) ? item.key_points.filter(Boolean) : [];
-        const detailsHtml = points.length
-          ? `
-            <details class="detail-box">
-              <summary>展开详情（${points.length} 条重点译文）</summary>
-              <ul class="detail-list">
-                ${points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
-              </ul>
-            </details>
-          `
-          : "";
-
-        return `
-          <article class="news-card">
-            <div class="card-top">
-              <span style="color:${meta.color}; font-weight:700;">● ${escapeHtml(meta.label)}</span>
-              <span class="pill ${badgeClass}">${escapeHtml(badgeText)}</span>
-            </div>
-            <a class="card-title" href="${url}" target="_blank" rel="noopener noreferrer">
-              ${escapeHtml(item.title || "无标题")}
-            </a>
-            <div class="ai-box">
-              <strong>AI 总结：</strong>${escapeHtml(item.ai_summary || "暂无总结")}
-            </div>
-            ${detailsHtml}
-            <div class="card-meta">
-              <span>${escapeHtml(item.source || "未知来源")}</span>
-              <span>${escapeHtml(formatDate(item.date))}</span>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
     async function init() {
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeTab = btn.dataset.tab;
-          renderContent();
-        });
-      });
-
       document.getElementById("search-input").addEventListener("input", e => {
         searchQuery = e.target.value;
-        renderContent();
+        renderAll();
       });
+
+      document.getElementById("menu-toggle").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("drawer-backdrop").classList.add("open");
+      });
+      document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      renderAll();
 
       try {
         const resp = await fetch(`./news.json?t=${Date.now()}`, { cache: "no-store" });
@@ -663,14 +1232,15 @@
         }
         radarData = data;
         document.getElementById("status-dot").className = "dot";
-        document.getElementById("updated-at").textContent = `最近更新：${data.updated_at || "未知时间"}`;
-        renderProviders();
-        renderContent();
+        document.getElementById("mobile-status-dot").className = "dot";
+        document.getElementById("updated-at").textContent = `更新于 ${data.updated_at || "未知"}`;
+        renderAll();
       } catch (err) {
         console.error("[Radar] 读取 news.json 失败:", err);
         document.getElementById("status-dot").className = "dot err";
+        document.getElementById("mobile-status-dot").className = "dot err";
         document.getElementById("updated-at").textContent = "数据加载失败";
-        showNotice(`无法加载 news.json：${err.message}。如果你是直接双击本地文件打开，请改用 GitHub Pages 的 https:// 网址访问。`);
+        showNotice(`无法加载 news.json：${err.message}。若在本地双击打开，请改用 GitHub Pages 的 https:// 网址访问。`);
       }
     }
 
