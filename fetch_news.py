@@ -3,9 +3,12 @@ import html
 import json
 import os
 import re
-import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
+from html.parser import HTMLParser
+from urllib.parse import urlparse
+
 import feedparser
 import requests
 from google import genai
@@ -13,8 +16,12 @@ from google.genai import errors, types
 
 # ===== 基础配置区 =====
 MAX_ITEMS_PER_TAB = 25          # 每个情报板块最多滚动保留条数
-LEADERBOARD_TTL_HOURS = 24      # 公开榜单同步间隔（小时）；新闻仍随 cron 每 6 小时跑
 NEWS_FILE = "news.json"
+ARTICLE_TIMEOUT = 7             # 单篇正文抓取超时（秒）
+MAX_ARTICLE_BYTES = 400_000     # 单页最多读取 400KB，防止异常大文件拖慢任务
+MAX_ARTICLE_CHARS = 3200        # 传给 Gemini 的单篇正文上限（字符）
+MAX_FETCH_WORKERS = 6           # 并发抓取线程数
+MAX_NEW_PAGES_TO_FETCH = 28     # 单轮最多并发抓多少篇新文章正文
 
 # 按优先级排队：主模型堵车 (503) / 限流 / 异常 JSON 就自动切下一个
 MODEL_CANDIDATES = [
@@ -23,12 +30,32 @@ MODEL_CANDIDATES = [
     "gemini-4-hydrogen",
 ]
 
-HEADERS = {"User-Agent": "AI-Big-Three-Radar/2.0 (Personal Dashboard)"}
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (compatible; AI-Big-Three-Radar/3.0; "
+        "Personal Dashboard)"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9,zh-CN;q=0.8",
+}
 
-# 公开免鉴权数据源
-ARENA_RAW_BASE = "https://raw.githubusercontent.com/oolong-tea-2026/arena-ai-leaderboards/main/data"
-ARENA_API_FALLBACK = "https://api.wulong.dev/arena-ai-leaderboards/v1/leaderboard?name=text"
-OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+# 跳过跳转页、登录墙或非正文域名
+SKIP_FETCH_DOMAINS = (
+    "news.google.com",
+    "x.com",
+    "twitter.com",
+    "youtube.com",
+    "youtu.be",
+    "reddit.com",
+    "news.ycombinator.com",
+    "facebook.com",
+    "instagram.com",
+    "t.co",
+)
+SKIP_EXTENSIONS = (
+    ".pdf", ".zip", ".tar", ".gz", ".png", ".jpg", ".jpeg", ".gif",
+    ".webp", ".svg", ".mp4", ".mov", ".mp3", ".wav", ".csv", ".json",
+)
 
 # RSS / Atom 情报源：(来源名, 订阅地址, 每次最多抓取条数)
 RSS_FEEDS = [
@@ -57,9 +84,10 @@ STATUS_ENDPOINTS = {
     "anthropic": "https://status.anthropic.com/api/v2/status.json",
 }
 
-# 单一数据源：12 个核心模型档案卡（按每家「旗舰 -> 轻量」顺序排列）
-# - 盲测 Elo / API 价格 / 上下文长度：每 24 小时尝试由 Arena 每日 JSON 与 OpenRouter 公开 API 自动刷新
-# - AA 综合分 / Terminal-Bench 4.1 / 输出速度 / 擅长特点：核实基线（2026-12 底），公开源未收录时静默回退
+# 手动维护：12 个核心模型档案卡（按每家「旗舰 -> 轻量」顺序排列，核实基线 2026-12 底）
+# 以后有新模型或数据变化，直接改这里即可
+LEADERBOARD_BASELINE_DATE = "2026-12 底"
+
 MODEL_CATALOG = [
     # --- OpenAI ---
     {
@@ -69,17 +97,15 @@ MODEL_CATALOG = [
         "tier": "旗舰",
         "lineup_note": "全模态旗舰·24h 长推理",
         "strengths": "原生音视频理解与检查、超长周期推理，WebDev 与科研终端表现顶尖；提示词超 272K 价格翻倍",
+        "aa_index": 61,
+        "tb_41": 66.2,
         "arena_elo": 1551,
         "arena_variant": "Max",
         "arena_ci": None,
-        "aa_index": 61,
-        "tb_41": 66.2,
         "speed_tps": 55,
         "price_in": 8.0,
         "price_out": 40.0,
         "context_tokens": 1050000,
-        "openrouter_ids": ["openai/gpt-6.3-astra"],
-        "arena_base_regex": r"^gpt[- ]6\.3[- ]astra",
     },
     {
         "id": "gpt-6.2-sol",
@@ -88,17 +114,15 @@ MODEL_CATALOG = [
         "tier": "主力",
         "lineup_note": "编码与规模化代理主力",
         "strengths": "日常开发、多步代理与技术/非技术写作均衡稳健，低档位单任务成本明显低于旗舰",
+        "aa_index": 54,
+        "tb_41": 60.1,
         "arena_elo": 1466,
         "arena_variant": "Max",
         "arena_ci": 6,
-        "aa_index": 54,
-        "tb_41": 60.1,
         "speed_tps": 83,
         "price_in": 2.0,
         "price_out": 10.0,
         "context_tokens": 1050000,
-        "openrouter_ids": ["openai/gpt-6.2-sol"],
-        "arena_base_regex": r"^gpt[- ]6\.2[- ]sol",
     },
     {
         "id": "gpt-6.1-terra",
@@ -107,17 +131,15 @@ MODEL_CATALOG = [
         "tier": "均衡",
         "lineup_note": "视觉推理·电脑操作",
         "strengths": "视觉理解、精准电脑操作与自然写作性价比高，支持关闭思考以压低首字延迟",
+        "aa_index": 47,
+        "tb_41": 56.6,
         "arena_elo": 1475,
         "arena_variant": "Max",
         "arena_ci": 7,
-        "aa_index": 47,
-        "tb_41": 56.6,
         "speed_tps": 75,
         "price_in": 1.0,
         "price_out": 5.0,
         "context_tokens": 1050000,
-        "openrouter_ids": ["openai/gpt-6.1-terra"],
-        "arena_base_regex": r"^gpt[- ]6\.1[- ]terra",
     },
     {
         "id": "gpt-6-luna",
@@ -126,17 +148,15 @@ MODEL_CATALOG = [
         "tier": "轻量",
         "lineup_note": "极低价海量吞吐",
         "strengths": "长文档摘要、批量分类与轻量工具调用，单任务成本极低",
+        "aa_index": 24,
+        "tb_41": None,
         "arena_elo": None,
         "arena_variant": "",
         "arena_ci": None,
-        "aa_index": 24,
-        "tb_41": None,
         "speed_tps": 134,
         "price_in": 0.10,
         "price_out": 0.50,
         "context_tokens": 1050000,
-        "openrouter_ids": ["openai/gpt-6-luna"],
-        "arena_base_regex": r"^gpt[- ]6(?:[- ]0)?[- ]luna",
     },
     # --- Anthropic ---
     {
@@ -146,17 +166,15 @@ MODEL_CATALOG = [
         "tier": "旗舰",
         "lineup_note": "AA 综合第 1·12/21 最新",
         "strengths": "长周期自主编程、终端任务、办公自动化与多工具协同最强，比 Fable 便宜一半",
+        "aa_index": 65,
+        "tb_41": 73.7,
         "arena_elo": 1494,
         "arena_variant": "Medium",
         "arena_ci": 12,
-        "aa_index": 65,
-        "tb_41": 73.7,
         "speed_tps": 124,
         "price_in": 4.0,
         "price_out": 20.0,
         "context_tokens": 1000000,
-        "openrouter_ids": ["anthropic/claude-opus-5.6"],
-        "arena_base_regex": r"^claude[- ]opus[- ]5\.6",
     },
     {
         "id": "claude-fable-5.2",
@@ -165,17 +183,15 @@ MODEL_CATALOG = [
         "tier": "重型",
         "lineup_note": "超难研究·多代理编排",
         "strengths": "擅长数日级开放式工程难题、调度大量子代理、量化金融、科学证明与 HLE-Diamond 极限推理",
+        "aa_index": 62,
+        "tb_41": 62.1,
         "arena_elo": 1504,
         "arena_variant": "Max",
         "arena_ci": None,
-        "aa_index": 62,
-        "tb_41": 62.1,
         "speed_tps": 108,
         "price_in": 8.0,
         "price_out": 40.0,
         "context_tokens": 1000000,
-        "openrouter_ids": ["anthropic/claude-fable-5.2"],
-        "arena_base_regex": r"^claude[- ]fable[- ]5\.2",
     },
     {
         "id": "claude-sonnet-5.6",
@@ -184,17 +200,15 @@ MODEL_CATALOG = [
         "tier": "主力",
         "lineup_note": "日常 IDE 写码与审阅",
         "strengths": "速度与智能黄金平衡，擅长日常开发、文档引用核查与常规工具调用",
+        "aa_index": 59,
+        "tb_41": 67.9,
         "arena_elo": None,
         "arena_variant": "",
         "arena_ci": None,
-        "aa_index": 59,
-        "tb_41": 67.9,
         "speed_tps": 161,
         "price_in": 2.0,
         "price_out": 10.0,
         "context_tokens": 1000000,
-        "openrouter_ids": ["anthropic/claude-sonnet-5.6"],
-        "arena_base_regex": r"^claude[- ]sonnet[- ]5\.6",
     },
     {
         "id": "claude-haiku-5.5",
@@ -203,17 +217,15 @@ MODEL_CATALOG = [
         "tier": "轻量",
         "lineup_note": "极速路由与子代理",
         "strengths": "分类、提取、日志过滤与浏览器操作性价比极高；提示词超 100K 单价涨至 $0.50/$2.50",
+        "aa_index": 34,
+        "tb_41": None,
         "arena_elo": 1423,
         "arena_variant": "High",
         "arena_ci": None,
-        "aa_index": 34,
-        "tb_41": None,
         "speed_tps": 254,
         "price_in": 0.10,
         "price_out": 0.50,
         "context_tokens": 1000000,
-        "openrouter_ids": ["anthropic/claude-haiku-5.5"],
-        "arena_base_regex": r"^claude[- ]haiku[- ]5\.5",
     },
     # --- Google ---
     {
@@ -223,17 +235,15 @@ MODEL_CATALOG = [
         "tier": "旗舰",
         "lineup_note": "深度核验·低幻觉科研",
         "strengths": "擅长跨仓库排错、数学证明、法律检索与安全审计；默认 medium 档幻觉率极低",
+        "aa_index": 55,
+        "tb_41": 66.7,
         "arena_elo": 1531,
         "arena_variant": "High",
         "arena_ci": None,
-        "aa_index": 55,
-        "tb_41": 66.7,
         "speed_tps": 76,
         "price_in": 4.0,
         "price_out": 20.0,
         "context_tokens": 1000000,
-        "openrouter_ids": ["google/gemini-4-carbon"],
-        "arena_base_regex": r"^gemini[- ]4[- ]carbon",
     },
     {
         "id": "gemini-4-neon",
@@ -242,17 +252,15 @@ MODEL_CATALOG = [
         "tier": "进阶",
         "lineup_note": "Google AA 最高分·工程",
         "strengths": "多文件重构、交互式调试及财税法代理表现突出，反幻觉率高但高档位偏慢热",
+        "aa_index": 59,
+        "tb_41": 65.2,
         "arena_elo": 1519,
         "arena_variant": "xHigh",
         "arena_ci": None,
-        "aa_index": 59,
-        "tb_41": 65.2,
         "speed_tps": 123,
         "price_in": 3.0,
         "price_out": 15.0,
         "context_tokens": 1000000,
-        "openrouter_ids": ["google/gemini-4-neon"],
-        "arena_base_regex": r"^gemini[- ]4[- ]neon",
     },
     {
         "id": "gemini-helium",
@@ -261,17 +269,15 @@ MODEL_CATALOG = [
         "tier": "日常",
         "lineup_note": "12/18 最新高效主力",
         "strengths": "带免费 API 层与极简思考档，适合并行子代理、视频/文档管线与高频日常任务",
+        "aa_index": 55,
+        "tb_41": 61.6,
         "arena_elo": 1496,
         "arena_variant": "xHigh",
         "arena_ci": None,
-        "aa_index": 55,
-        "tb_41": 61.6,
         "speed_tps": 235,
         "price_in": 1.50,
         "price_out": 7.50,
         "context_tokens": 1048576,
-        "openrouter_ids": ["google/gemini-helium"],
-        "arena_base_regex": r"^gemini[- ](?:4[- ])?helium",
     },
     {
         "id": "gemini-3.5-flash-lite",
@@ -280,24 +286,94 @@ MODEL_CATALOG = [
         "tier": "极速",
         "lineup_note": "全场最快出字·最低价",
         "strengths": "亚秒级延迟、大规模翻译、摘要与结构化 JSON 提取，适合免费层与高吞吐子任务",
+        "aa_index": None,
+        "tb_41": None,
         "arena_elo": 1267,
         "arena_variant": "",
         "arena_ci": 7,
-        "aa_index": None,
-        "tb_41": None,
         "speed_tps": 326,
         "price_in": 0.30,
         "price_out": 2.50,
         "context_tokens": 1000000,
-        "openrouter_ids": ["google/gemini-3.5-flash-lite"],
-        "arena_base_regex": r"^gemini[- ]3\.5[- ]flash[- ]lite",
     },
 ]
 
-# 允许出现在 Arena 模型名后面的档位/日期修饰（防止误匹配到 -mini / -cyber 等其他变体）
-ARENA_SUFFIX_PATTERN = re.compile(
-    r"^(?:[\s\(\-/_]+(?:max|xhigh|high|medium|low|none|minimal|thinking|standard|default|preview|latest|fast|api|experimental|exp|20\d{6}|\d{4})[\)\s]*)*$"
-)
+
+# ===== 正文抽取（纯标准库，零额外依赖） =====
+
+class ArticleExtractor(HTMLParser):
+    """提取网页主体段落：优先 <article>/<main>，过滤导航/脚本/页脚"""
+
+    IGNORE_TAGS = {
+        "script", "style", "nav", "header", "footer", "aside",
+        "noscript", "svg", "form", "button", "iframe", "select", "textarea",
+    }
+    MAIN_TAGS = {"article", "main"}
+    BLOCK_TAGS = {
+        "p", "h1", "h2", "h3", "h4", "li", "blockquote",
+        "div", "section", "br", "tr", "pre",
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ignore_depth = 0
+        self.main_depth = 0
+        self._buf = []
+        self.main_blocks = []
+        self.fallback_blocks = []
+
+    def _flush(self):
+        if not self._buf:
+            return
+        text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+        self._buf = []
+        # 过滤过短的按钮/菜单残片
+        has_cjk = bool(re.search(r"[\u4e00-\u9fff]", text))
+        min_len = 12 if has_cjk else 28
+        if len(text) < min_len:
+            return
+        if self.main_depth > 0:
+            self.main_blocks.append(text)
+        else:
+            self.fallback_blocks.append(text)
+
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t in self.IGNORE_TAGS:
+            self._flush()
+            self.ignore_depth += 1
+            return
+        if t in self.MAIN_TAGS:
+            self._flush()
+            self.main_depth += 1
+            return
+        if t in self.BLOCK_TAGS:
+            self._flush()
+
+    def handle_endtag(self, tag):
+        t = tag.lower()
+        if t in self.IGNORE_TAGS:
+            self.ignore_depth = max(0, self.ignore_depth - 1)
+            return
+        if t in self.MAIN_TAGS:
+            self._flush()
+            self.main_depth = max(0, self.main_depth - 1)
+            return
+        if t in self.BLOCK_TAGS:
+            self._flush()
+
+    def handle_data(self, data):
+        if self.ignore_depth == 0:
+            self._buf.append(data)
+
+    def get_text(self, max_chars=MAX_ARTICLE_CHARS):
+        self._flush()
+        main_joined = "\n".join(self.main_blocks)
+        if len(main_joined) >= 240:
+            chosen = main_joined
+        else:
+            chosen = "\n".join(self.main_blocks + self.fallback_blocks)
+        return chosen[:max_chars].strip()
 
 
 def make_id(seed_text):
@@ -311,8 +387,8 @@ def normalize_url(url):
     return u.rstrip("/") if len(u) > 8 else u
 
 
-def clean_html(raw_text, max_len=800):
-    """剥离 HTML 标签并压缩空白，保留更完整的正文片段"""
+def clean_html(raw_text, max_len=1000):
+    """剥离 HTML 标签并压缩空白，用于清洗 RSS/HN 摘要"""
     if not raw_text:
         return ""
     text = html.unescape(str(raw_text))
@@ -323,23 +399,100 @@ def clean_html(raw_text, max_len=800):
     return text[:max_len]
 
 
-def safe_float(val):
+def is_fetchable_article_url(url):
+    if not url:
+        return False
+    parsed = urlparse(url)
+    host = (parsed.netloc or "").lower()
+    path = (parsed.path or "").lower()
+    if any(host == d or host.endswith("." + d) for d in SKIP_FETCH_DOMAINS):
+        return False
+    if any(path.endswith(ext) for ext in SKIP_EXTENSIONS):
+        return False
+    return True
+
+
+def fetch_article_text(url):
+    """尝试抓取单个网页正文，失败静默返回空串（由调用方回退 RSS 摘要）"""
+    if not is_fetchable_article_url(url):
+        return ""
     try:
-        num = float(val)
-        return num if num == num else None  # 过滤 NaN
-    except (TypeError, ValueError):
-        return None
+        with requests.get(url, headers=HEADERS, timeout=ARTICLE_TIMEOUT, stream=True, allow_redirects=True) as resp:
+            if resp.status_code != 200:
+                return ""
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if "html" not in ctype:
+                return ""
+
+            raw_chunks = []
+            read_len = 0
+            for chunk in resp.iter_content(chunk_size=16384):
+                if not chunk:
+                    break
+                raw_chunks.append(chunk)
+                read_len += len(chunk)
+                if read_len >= MAX_ARTICLE_BYTES:
+                    break
+            raw_bytes = b"".join(raw_chunks)
+
+            # 尽量正确解码 UTF-8 / 站点编码，避免中文乱码
+            enc = resp.encoding or "utf-8"
+            if enc.lower() in ("iso-8859-1", "latin-1"):
+                enc = "utf-8"
+            page_html = raw_bytes.decode(enc, errors="replace")
+
+        parser = ArticleExtractor()
+        parser.feed(page_html)
+        parser.close()
+        text = parser.get_text(MAX_ARTICLE_CHARS)
+        return text if len(text) >= 180 else ""
+    except Exception:
+        return ""
 
 
-def safe_int(val):
-    try:
-        return int(round(float(val)))
-    except (TypeError, ValueError):
-        return None
+def enrich_new_items_with_articles(raw_items, existing_urls):
+    """仅对尚未入库的新直链网页并发抓取正文，省时又省请求"""
+    candidates = []
+    seen = set()
+    for idx, item in enumerate(raw_items):
+        url = normalize_url(item.get("link", ""))
+        if not url or url in existing_urls or url in seen:
+            continue
+        if not is_fetchable_article_url(url):
+            continue
+        seen.add(url)
+        candidates.append((idx, url))
+        if len(candidates) >= MAX_NEW_PAGES_TO_FETCH:
+            break
 
+    fetched_count = 0
+    if candidates:
+        print(f"📰 正在并发抓取 {len(candidates)} 篇新文章正文...")
+        with ThreadPoolExecutor(max_workers=MAX_FETCH_WORKERS) as pool:
+            future_map = {pool.submit(fetch_article_text, url): idx for idx, url in candidates}
+            for fut in as_completed(future_map):
+                idx = future_map[fut]
+                try:
+                    body = fut.result()
+                except Exception:
+                    body = ""
+                if body:
+                    raw_items[idx]["article_text"] = body
+                    raw_items[idx]["content_source"] = "正文"
+                    fetched_count += 1
+
+    # 未抓到正文的条目保留原有摘要，明确标注来源层级以防模型瞎编
+    for item in raw_items:
+        if "article_text" not in item:
+            item["article_text"] = item.get("snippet", "")
+            item["content_source"] = "摘要"
+
+    print(f"   ✓ 成功提取 {fetched_count}/{len(candidates)} 篇网页正文（其余回退摘要）")
+
+
+# ===== 读取历史与迁移旧 degradation =====
 
 def load_existing_data():
-    """读取旧的 news.json，兼容老版本格式"""
     if not os.path.exists(NEWS_FILE):
         return {}
     try:
@@ -351,8 +504,8 @@ def load_existing_data():
         return {}
 
 
-def normalize_legacy_item(raw):
-    """确保历史条目均包含 id、sources[]、key_points[]"""
+def normalize_legacy_item(raw, default_tag=None):
+    """兼容旧版条目：统一生成 id、sources[]，保留 detail_article 或 key_points"""
     if not isinstance(raw, dict):
         return None
     sources = []
@@ -378,15 +531,48 @@ def normalize_legacy_item(raw):
         return None
 
     item = dict(raw)
+    item.pop("severity", None)
     item["id"] = str(raw.get("id") or make_id(sources[0]["url"] if sources else str(raw.get("title", ""))))
     item["sources"] = sources
     if sources:
         item["url"] = sources[0]["url"]
         item["source"] = sources[0]["name"]
-    item["key_points"] = [str(p).strip() for p in (raw.get("key_points") or []) if str(p).strip()]
+    if not item.get("tag") and default_tag:
+        item["tag"] = default_tag
+    if raw.get("detail_article"):
+        item["detail_article"] = str(raw["detail_article"]).strip()
+    if isinstance(raw.get("key_points"), list):
+        item["key_points"] = [str(p).strip() for p in raw["key_points"] if str(p).strip()]
     item["is_new"] = False
     return item
 
+
+def build_clean_old_tabs(old_data):
+    """将旧的 degradation 历史消息无缝迁入 company，保留原有记录"""
+    old_tabs = old_data.get("tabs", {}) if isinstance(old_data.get("tabs"), dict) else {}
+    company_raw = list(old_tabs.get("company") or [])
+    deg_raw = list(old_tabs.get("degradation") or [])
+    if deg_raw:
+        print(f"📦 检测到旧降智雷达记录 {len(deg_raw)} 条，将去重迁入「公司动态与吃瓜」。")
+
+    migrated_company = []
+    for raw in company_raw:
+        norm = normalize_legacy_item(raw)
+        if norm:
+            migrated_company.append(norm)
+    for raw in deg_raw:
+        norm = normalize_legacy_item(raw, default_tag="波动反馈")
+        if norm:
+            migrated_company.append(norm)
+
+    return {
+        "models": [x for x in (normalize_legacy_item(r) for r in (old_tabs.get("models") or [])) if x],
+        "company": migrated_company,
+        "deals": [x for x in (normalize_legacy_item(r) for r in (old_tabs.get("deals") or [])) if x],
+    }
+
+
+# ===== 数据源抓取 =====
 
 def fetch_api_status():
     """读取官方 API 实时状态"""
@@ -403,7 +589,7 @@ def fetch_api_status():
 
 
 def fetch_raw_rss():
-    """抓取 RSS/Atom 源并提取更完整的正文片段"""
+    """抓取 RSS/Atom 源并提取基础摘要"""
     items = []
     for source_name, url, limit in RSS_FEEDS:
         try:
@@ -427,7 +613,7 @@ def fetch_raw_rss():
                     "title": title,
                     "link": link,
                     "published": str(pub_date)[:25],
-                    "snippet": clean_html(raw_body, max_len=800),
+                    "snippet": clean_html(raw_body, max_len=1000),
                 })
         except Exception as e:
             print(f"[WARN] RSS 抓取失败 ({source_name}): {e}")
@@ -461,7 +647,7 @@ def fetch_hacker_news():
                 story_url = normalize_url(h.get("url") or "") or hn_discuss_url
                 points = h.get("points", 0)
                 comments = h.get("num_comments", 0)
-                story_text = clean_html(h.get("story_text", ""), max_len=500)
+                story_text = clean_html(h.get("story_text", ""), max_len=600)
                 snippet = f"Hacker News 社区热议（{points} 赞 / {comments} 评论）。讨论页：{hn_discuss_url}。"
                 if story_text:
                     snippet += f" 原帖内容：{story_text}"
@@ -479,273 +665,31 @@ def fetch_hacker_news():
     return items
 
 
-# ===== 24 小时公开榜单同步（Arena 每日 JSON + OpenRouter 公开 API） =====
-
-def should_refresh_leaderboard(old_data, force=False):
-    if force:
-        return True
-    last_iso = old_data.get("leaderboard_updated_at")
-    if not last_iso or not isinstance(old_data.get("leaderboard"), list) or not old_data.get("leaderboard"):
-        return True
-    try:
-        last_dt = datetime.fromisoformat(str(last_iso).replace("Z", "+00:00"))
-        if last_dt.tzinfo is None:
-            last_dt = last_dt.replace(tzinfo=timezone.utc)
-        elapsed = datetime.now(timezone.utc) - last_dt
-        return elapsed >= timedelta(hours=LEADERBOARD_TTL_HOURS)
-    except Exception:
-        return True
-
-
-def fetch_arena_daily_json():
-    """从 oolong-tea-2026/arena-ai-leaderboards 每日 JSON 拉取 Text Arena 盲测 Elo"""
-    data = None
-    snapshot_date = ""
-
-    # 主通道：GitHub Raw (data/latest.json -> data/{snapshot}/text.json)
-    try:
-        latest_resp = requests.get(f"{ARENA_RAW_BASE}/latest.json", headers=HEADERS, timeout=12)
-        if latest_resp.status_code == 200:
-            latest = latest_resp.json()
-            raw_ref = str(latest.get("path") or latest.get("date") or "").strip().strip("/")
-            if raw_ref.startswith("data/"):
-                raw_ref = raw_ref[len("data/"):]
-            if raw_ref.endswith("/text.json"):
-                text_url = f"{ARENA_RAW_BASE}/{raw_ref}"
-                snapshot_date = raw_ref.split("/")[0]
-            elif raw_ref:
-                text_url = f"{ARENA_RAW_BASE}/{raw_ref}/text.json"
-                snapshot_date = raw_ref
-            else:
-                text_url = ""
-
-            if text_url:
-                text_resp = requests.get(text_url, headers=HEADERS, timeout=15)
-                if text_resp.status_code == 200:
-                    data = text_resp.json()
-    except Exception as e:
-        print(f"[WARN] Arena Raw JSON 拉取失败，尝试备用接口: {e}")
-
-    # 备用通道：api.wulong.dev 免鉴权 REST API
-    if not data:
-        try:
-            resp = requests.get(ARENA_API_FALLBACK, headers=HEADERS, timeout=15)
-            if resp.status_code == 200:
-                data = resp.json()
-        except Exception as e:
-            print(f"[WARN] Arena 备用 API 拉取失败，沿用基线/历史值: {e}")
-            return None, ""
-
-    models = data.get("models") if isinstance(data, dict) else None
-    if not isinstance(models, list):
-        return None, ""
-
-    meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
-    fetched_at = str(meta.get("fetched_at") or snapshot_date or "")[:10]
-    return models, fetched_at
-
-
-def extract_arena_variant_label(raw_model_name, base_regex):
-    """严格匹配 Arena 模型名并提取档位后缀（Max/xHigh/High/Medium/Low）"""
-    cleaned = str(raw_model_name or "").strip().lower().replace("_", "-")
-    if "/" in cleaned:
-        cleaned = cleaned.split("/", 1)[1]
-    cleaned = re.sub(r"\s+", " ", cleaned)
-
-    m = re.match(base_regex, cleaned)
-    if not m:
-        return False, ""
-
-    remainder = cleaned[m.end():].strip()
-    if not ARENA_SUFFIX_PATTERN.match(remainder):
-        return False, ""
-
-    variant_map = [
-        ("xhigh", "xHigh"),
-        ("max", "Max"),
-        ("high", "High"),
-        ("medium", "Medium"),
-        ("low", "Low"),
-        ("thinking", "Thinking"),
-    ]
-    for token, label in variant_map:
-        if token in remainder:
-            return True, label
-    return True, ""
-
-
-def fetch_openrouter_models():
-    """从 OpenRouter 公开 API 拉取价格与上下文长度（无需 API Key）"""
-    try:
-        resp = requests.get(OPENROUTER_MODELS_URL, headers=HEADERS, timeout=18)
-        if resp.status_code != 200:
-            print(f"[WARN] OpenRouter API 返回 HTTP {resp.status_code}")
-            return None
-        payload = resp.json().get("data", [])
-        if not isinstance(payload, list):
-            return None
-        index = {}
-        for m in payload:
-            mid = str(m.get("id") or "").strip()
-            if mid:
-                index[mid] = m
-        return index
-    except Exception as e:
-        print(f"[WARN] OpenRouter API 拉取失败，沿用基线/历史值: {e}")
-        return None
-
-
-def build_leaderboard(old_data, force_refresh=False):
-    """组合基线档案与可选的 24h 公开数据同步"""
-    old_board = {}
-    for row in old_data.get("leaderboard", []) if isinstance(old_data.get("leaderboard"), list) else []:
-        if isinstance(row, dict) and row.get("id"):
-            old_board[row["id"]] = row
-
-    old_sources = old_data.get("leaderboard_sources") if isinstance(old_data.get("leaderboard_sources"), dict) else {}
-    do_sync = should_refresh_leaderboard(old_data, force=force_refresh)
-
-    arena_models = None
-    arena_date = old_sources.get("arena_date", "")
-    openrouter_map = None
-    openrouter_date = old_sources.get("openrouter_date", "")
-
-    if do_sync:
-        print("🏆 距上次榜单同步已满 24 小时（或首次同步），开始拉取公开数据源...")
-        arena_models, new_arena_date = fetch_arena_daily_json()
-        if arena_models:
-            arena_date = new_arena_date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            print(f"   ✓ Arena 每日 JSON 拉取成功（{len(arena_models)} 条记录，日期 {arena_date}）")
-        openrouter_map = fetch_openrouter_models()
-        if openrouter_map:
-            openrouter_date = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
-            print(f"   ✓ OpenRouter 公开 API 拉取成功（{len(openrouter_map)} 个模型）")
-    else:
-        print("🏆 榜单距上次同步未满 24 小时，沿用缓存结果。")
-
-    board = []
-    arena_matched_count = 0
-    or_matched_count = 0
-
-    for spec in MODEL_CATALOG:
-        mid = spec["id"]
-        prev = old_board.get(mid, {})
-
-        # 1) 继承上一次同步过的动态字段（若无则用核实基线）
-        arena_elo = prev.get("arena_elo", spec["arena_elo"])
-        arena_variant = prev.get("arena_variant", spec["arena_variant"])
-        arena_ci = prev.get("arena_ci", spec["arena_ci"])
-        price_in = prev.get("price_in", spec["price_in"])
-        price_out = prev.get("price_out", spec["price_out"])
-        context_tokens = prev.get("context_tokens", spec["context_tokens"])
-
-        # 2) 用本轮拉到的 Arena 每日 JSON 局部覆盖（取同一模型最高分档位）
-        if arena_models:
-            best = None
-            for row in arena_models:
-                matched, variant_label = extract_arena_variant_label(row.get("model"), spec["arena_base_regex"])
-                if not matched:
-                    continue
-                score = safe_int(row.get("score"))
-                if score is None or score <= 0:
-                    continue
-                if best is None or score > best[0]:
-                    best = (score, variant_label, safe_int(row.get("ci")))
-            if best:
-                arena_elo, arena_variant, arena_ci = best
-                arena_matched_count += 1
-
-        # 3) 用本轮拉到的 OpenRouter API 局部覆盖价格与上下文
-        if openrouter_map:
-            for or_id in spec.get("openrouter_ids", []):
-                or_item = openrouter_map.get(or_id)
-                if not or_item:
-                    continue
-                pricing = or_item.get("pricing") or {}
-                p_in = safe_float(pricing.get("prompt"))
-                p_out = safe_float(pricing.get("completion"))
-                if p_in is not None and p_out is not None and p_in >= 0 and p_out >= 0:
-                    price_in = round(p_in * 1_000_000, 3)
-                    price_out = round(p_out * 1_000_000, 3)
-                ctx = safe_int(or_item.get("context_length"))
-                if ctx is not None and ctx > 0:
-                    context_tokens = ctx
-                or_matched_count += 1
-                break
-
-        board.append({
-            "id": mid,
-            "provider": spec["provider"],
-            "name": spec["name"],
-            "tier": spec["tier"],
-            "lineup_note": spec["lineup_note"],
-            "strengths": spec["strengths"],
-            "arena_elo": arena_elo,
-            "arena_variant": arena_variant,
-            "arena_ci": arena_ci,
-            "aa_index": spec["aa_index"],
-            "tb_41": spec["tb_41"],
-            "speed_tps": spec["speed_tps"],
-            "price_in": price_in,
-            "price_out": price_out,
-            "context_tokens": context_tokens,
+def build_providers(api_statuses):
+    """由手动维护的模型档案生成三厂状态与「旗舰 -> 轻量」有序梯队"""
+    by_provider = {"openai": [], "anthropic": [], "google": []}
+    for row in MODEL_CATALOG:
+        by_provider[row["provider"]].append({
+            "name": row["name"],
+            "tier": row["tier"],
+            "note": row["lineup_note"],
+            "price_in": row["price_in"],
+            "price_out": row["price_out"],
         })
 
-    if do_sync:
-        print(f"   ✓ 模型榜匹配完成：Arena {arena_matched_count}/{len(MODEL_CATALOG)}，OpenRouter {or_matched_count}/{len(MODEL_CATALOG)}")
-        # 只要至少有一个源成功，或者之前从无记录，就推进同步时间戳（避免单次全断死循环）
-        tz_utc8 = timezone(timedelta(hours=8))
-        if arena_models or openrouter_map or not old_data.get("leaderboard_updated_at"):
-            lb_updated_at = datetime.now(timezone.utc).isoformat()
-            lb_updated_display = datetime.now(tz_utc8).strftime("%Y-%m-%d %H:%M UTC+8")
-        else:
-            lb_updated_at = old_data.get("leaderboard_updated_at")
-            lb_updated_display = old_sources.get("updated_display", "")
-    else:
-        lb_updated_at = old_data.get("leaderboard_updated_at")
-        lb_updated_display = old_sources.get("updated_display", "")
-
-    lb_sources = {
-        "updated_display": lb_updated_display,
-        "arena_date": arena_date,
-        "openrouter_date": openrouter_date,
-    }
-    return board, lb_updated_at, lb_sources
-
-
-def build_providers(api_statuses, deg_levels, leaderboard):
-    """由单一模型目录生成三厂状态与「旗舰 -> 轻量」有序梯队"""
-    by_provider = {"openai": [], "anthropic": [], "google": []}
-    for row in leaderboard:
-        p = row["provider"]
-        if p in by_provider:
-            by_provider[p].append({
-                "name": row["name"],
-                "tier": row["tier"],
-                "note": row["lineup_note"],
-                "price_in": row["price_in"],
-                "price_out": row["price_out"],
-            })
-
-    providers = {}
-    for p in ("openai", "anthropic", "google"):
-        deg = str(deg_levels.get(p, "low")).lower()
-        if deg not in ("low", "medium", "high"):
-            deg = "low"
-        lineup = by_provider[p]
-        providers[p] = {
-            "latest_model": lineup[0]["name"] if lineup else "",
-            "model_lineup": lineup,
+    return {
+        p: {
+            "latest_model": by_provider[p][0]["name"] if by_provider[p] else "",
+            "model_lineup": by_provider[p],
             "api_status": api_statuses.get(p, "operational"),
-            "degradation_level": deg,
         }
-    return providers
+        for p in ("openai", "anthropic", "google")
+    }
 
 
 # ===== 新闻分析、同事件聚簇与 URL 硬校验 =====
 
 def build_valid_url_map(raw_items):
-    """建立本轮真实抓取 URL 白名单（彻底杜绝模型编造链接）"""
     url_map = {}
     for it in raw_items:
         src = it.get("source", "来源")
@@ -775,31 +719,40 @@ def filter_valid_sources(raw_sources, valid_url_map):
     return cleaned
 
 
-def analyze_with_gemini(raw_items, existing_brief, api_statuses):
-    """单次调用 Gemini：聚簇同事件、跨轮关联旧事件、提炼答案先行速览与中文重点译文"""
+def analyze_with_gemini(raw_items, existing_brief):
+    """单次调用 Gemini：聚簇同事件、写一句速览并输出 150-250 字中文精简短文"""
     client = genai.Client()
+
+    # 裁剪传入字段，把上下文留给正文内容
+    payload_items = [
+        {
+            "source": it.get("source", ""),
+            "title": it.get("title", ""),
+            "link": it.get("link", ""),
+            "hn_url": it.get("hn_url", ""),
+            "published": it.get("published", ""),
+            "content_source": it.get("content_source", "摘要"),
+            "text": it.get("article_text") or it.get("snippet", ""),
+        }
+        for it in raw_items
+    ]
 
     prompt = f"""
 你是一个专门追踪 AI 御三家（OpenAI、Anthropic/Claude、Google/Gemini）的情报编辑。
-请阅读下面的「近期已收录事件简表」与「本轮原始资讯」，完成筛选、**同事件聚簇（多来源报同一件事合并成一条）**、答案先行一句话速览与关键片段中文翻译。
+请阅读「近期已收录事件简表」与「本轮原始资讯」（含网页正文或 RSS 摘要），完成筛选、**同事件聚簇（多来源报同一件事合并成一条）**，并为每条事件写出「答案先行一句话速览」与「150～250 字中文精简短文」。
 
-输出严格符合以下 JSON 结构（所有标题、速览和重点片段请用自然流畅的中文，不要输出评分、热度或推荐理由）：
+输出严格符合以下 JSON 结构（所有标题、速览和短文使用自然流畅的中文，不要输出评分、热度、推荐理由或降智板块）：
 {{
-  "degradation_levels": {{
-    "openai": "low|medium|high",
-    "anthropic": "low|medium|high",
-    "google": "low|medium|high"
-  }},
   "tabs": {{
     "models": [
       {{
         "merge_into_id": "若与已有事件简表中的某条是同一事件，填它的 id；否则留空字符串",
         "provider": "openai|anthropic|google",
         "title": "中文标题",
-        "ai_summary": "答案先行的一句话速览（40字内，直接给核心结论）",
-        "key_points": ["从原文摘取并翻译的关键细节/参数/结论1（30-75字）", "关键细节2"],
+        "ai_summary": "答案先行的一句话速览（40字内，直接给结论）",
+        "detail_article": "150～250 字的中文精简短文（可分 1～2 段，段间用 \\n\\n 分隔）。交代清楚前因后果、关键参数/价格/功能细节、以及实际影响或社区主要反应。",
         "sources": [
-          {{"name": "来源名", "url": "必须逐字复制本轮原始资讯里的真实 link 或讨论页链接"}}
+          {{"name": "来源名", "url": "必须逐字复制本轮原始资讯里的 link 或 hn_url"}}
         ],
         "date": "日期",
         "tag": "新模型|更新|实测|传闻"
@@ -811,22 +764,10 @@ def analyze_with_gemini(raw_items, existing_brief, api_statuses):
         "provider": "openai|anthropic|google",
         "title": "中文标题",
         "ai_summary": "答案先行的一句话速览（40字内）",
-        "key_points": ["原文关键背景或发言翻译1", "原文影响或进展翻译2"],
+        "detail_article": "150～250 字中文精简短文（事件背景、人物发言或争议经过、相关方回应与后续影响；包含模型波动/限流/争议反馈也统一归入本板块）",
         "sources": [{{"name": "来源名", "url": "真实链接"}}],
         "date": "日期",
-        "tag": "高管|政策|争议|社区热议"
-      }}
-    ],
-    "degradation": [
-      {{
-        "merge_into_id": "",
-        "provider": "openai|anthropic|google",
-        "title": "中文标题",
-        "ai_summary": "一句话吐槽或波动速览",
-        "key_points": ["具体翻车/限流/降智表现细节1", "社区反馈或官方回应细节2"],
-        "sources": [{{"name": "来源名", "url": "真实链接"}}],
-        "date": "日期",
-        "severity": "low|medium|high"
+        "tag": "高管|政策|争议|波动反馈|社区热议"
       }}
     ],
     "deals": [
@@ -835,7 +776,7 @@ def analyze_with_gemini(raw_items, existing_brief, api_statuses):
         "provider": "openai|anthropic|google",
         "title": "中文标题",
         "ai_summary": "一句话说明怎么薅羊毛或降价幅度",
-        "key_points": ["适用人群/优惠条件/截止时间翻译1", "补充细节2"],
+        "detail_article": "150～250 字中文精简短文（交代活动/调价原因、适用对象、具体额度/价格变化、使用条件或截止时间）",
         "sources": [{{"name": "来源名", "url": "真实链接"}}],
         "date": "日期",
         "tag": "降价|免费额度|优惠"
@@ -845,16 +786,18 @@ def analyze_with_gemini(raw_items, existing_brief, api_statuses):
 }}
 
 严格要求：
-1. **同事件聚簇**：如果本轮多个来源（例如官方博客 + TechCrunch + Hacker News）报道的是同一件事，请务必合并成 **1 条**，并在 `sources` 数组里列出全部来源对象；如果某条就是「近期已收录事件简表」里某件事的同题或后续报道，填上对应的 `merge_into_id`。
-2. **禁止编造**：`sources[].url` 必须逐字来自下方「本轮原始资讯」里的 `link` 或 `hn_url`；严禁把原文没提到的公司塞进标题。
-3. **数量克制**：每个板块最多输出最值得看的 6 条事件，宁缺毋滥；`key_points` 尽量给 2～3 条有信息量的中文翻译片段，原文信息少则客观写 1～2 条。
-4. `degradation_levels` 根据本轮社区反馈与官方状态（{json.dumps(api_statuses)}）综合判断。
+1. **分类简化**：只分 `models`、`company`、`deals` 三个板块；原本涉及模型退化/限流/报错争议的消息统一归入 `company` 并标注 `波动反馈`。每个板块最多输出最值得看的 6 条事件，宁缺毋滥。
+2. **同事件聚簇**：本轮多个来源（如官方博客 + TechCrunch + Hacker News）报道同一件事时，务必合并为 **1 条**，并在 `sources` 中列出全部真实链接；若属于「近期已收录事件简表」里的同题/后续报道，填上对应 `merge_into_id`。
+3. **精简短文写作约束**：
+   - 当 `content_source` 为 `正文` 时，将原文浓缩翻译成 150～250 字读起来连贯顺畅的中文短文，保留具体数字、人名、版本与因果关系。
+   - 当 `content_source` 为 `摘要` 且信息较少时，务必如实根据现有内容撰写较短的客观说明（约 80～150 字即可），**严禁为了凑字数脑补原文未提及的数据、引号原话或时间节点**。
+4. **禁止编造链接**：`sources[].url` 必须逐字来自下方「本轮原始资讯」的 `link` 或 `hn_url`。
 
 近期已收录事件简表（用于跨轮去重与聚簇）：
 {json.dumps(existing_brief, ensure_ascii=False)}
 
 本轮原始资讯：
-{json.dumps(raw_items, ensure_ascii=False)}
+{json.dumps(payload_items, ensure_ascii=False)}
 """
 
     last_err = None
@@ -892,7 +835,7 @@ def analyze_with_gemini(raw_items, existing_brief, api_statuses):
 
 
 def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITEMS_PER_TAB):
-    """合并聚簇事件：硬校验 URL、跨轮归并旧事件、仅本轮首次出现的事件标 is_new=True"""
+    """合并聚簇事件：硬校验 URL、去重旧列表、跨轮归并、仅全新事件标 is_new=True"""
     old_by_id = {}
     old_by_url = {}
     normalized_old = []
@@ -900,6 +843,8 @@ def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITE
     for raw in old_events or []:
         item = normalize_legacy_item(raw)
         if not item:
+            continue
+        if item["id"] in old_by_id or any(s["url"] in old_by_url for s in item["sources"]):
             continue
         item["is_new"] = False
         normalized_old.append(item)
@@ -913,17 +858,14 @@ def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITE
     for raw in new_events or []:
         if not isinstance(raw, dict):
             continue
-        # 支持 Gemini 返回单条 url/source 或 sources[]
         cand_sources = raw.get("sources")
         if not isinstance(cand_sources, list) or not cand_sources:
             cand_sources = [{"name": raw.get("source", ""), "url": raw.get("url", "")}]
 
         valid_sources = filter_valid_sources(cand_sources, valid_url_map)
         if not valid_sources:
-            # 没有任何可验证的真实链接，直接丢弃防止幻觉
             continue
 
-        # 判断是否归并进旧事件（显式 merge_into_id 或命中任意旧 URL）
         target = None
         merge_id = str(raw.get("merge_into_id") or "").strip()
         if merge_id and merge_id in old_by_id:
@@ -934,7 +876,7 @@ def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITE
                     target = old_by_url[s["url"]]
                     break
 
-        new_points = [str(p).strip() for p in (raw.get("key_points") or []) if str(p).strip()]
+        detail_article = str(raw.get("detail_article") or "").strip()
 
         if target is not None:
             existing_urls = {s["url"] for s in target["sources"]}
@@ -943,14 +885,11 @@ def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITE
                     target["sources"].append(s)
                     existing_urls.add(s["url"])
                     old_by_url[s["url"]] = target
-            existing_pts = set(target.get("key_points", []))
-            for pt in new_points:
-                if pt not in existing_pts and len(target["key_points"]) < 5:
-                    target["key_points"].append(pt)
-                    existing_pts.add(pt)
+            # 如果旧记录还没有新版短文，而本轮有新短文，顺手升级补充
+            if detail_article and not target.get("detail_article"):
+                target["detail_article"] = detail_article
             continue
 
-        # 避免同轮两条新事件仍包含重复链接
         if any(s["url"] in seen_new_urls for s in valid_sources):
             continue
         for s in valid_sources:
@@ -965,7 +904,7 @@ def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITE
             "provider": provider,
             "title": str(raw.get("title") or "无标题").strip(),
             "ai_summary": str(raw.get("ai_summary") or "").strip(),
-            "key_points": new_points[:4],
+            "detail_article": detail_article,
             "sources": valid_sources,
             "source": valid_sources[0]["name"],
             "url": valid_sources[0]["url"],
@@ -974,27 +913,26 @@ def merge_clustered_tab(new_events, old_events, valid_url_map, max_items=MAX_ITE
         }
         if raw.get("tag"):
             item["tag"] = str(raw["tag"]).strip()
-        if raw.get("severity"):
-            sev = str(raw["severity"]).lower()
-            item["severity"] = sev if sev in ("low", "medium", "high") else "low"
 
         fresh_items.append(item)
 
-    merged = (fresh_items + normalized_old)[:max_items]
-    return merged
+    return (fresh_items + normalized_old)[:max_items]
 
 
 def main():
-    force_lb = "--force-leaderboard" in sys.argv
-    print("🚀 开始抓取御三家情报与同步榜单...")
-
+    print("🚀 开始抓取御三家情报（v3.0 精简稳定版）...")
     old_data = load_existing_data()
-    old_tabs = old_data.get("tabs", {}) if isinstance(old_data.get("tabs"), dict) else {}
+    old_tabs = build_clean_old_tabs(old_data)
 
-    # 1) 同步 24h 模型榜（独立容错，不阻塞新闻更新）
-    leaderboard, lb_updated_at, lb_sources = build_leaderboard(old_data, force_refresh=force_lb)
+    # 汇总已入库 URL，避免重复抓取旧文章正文
+    existing_urls = set()
+    for tab_key in ("models", "company", "deals"):
+        for it in old_tabs[tab_key]:
+            for s in it.get("sources", []):
+                u = normalize_url(s.get("url"))
+                if u:
+                    existing_urls.add(u)
 
-    # 2) 抓取 API 状态与各情报源
     api_statuses = fetch_api_status()
     rss_items = fetch_raw_rss()
     hn_items = fetch_hacker_news()
@@ -1002,46 +940,36 @@ def main():
     print(f"📦 共抓到 {len(rss_items)} 条 RSS/Atom + {len(hn_items)} 条 Hacker News")
 
     if not raw_items:
-        print("[WARN] 本轮未抓到任何原始资讯，保留历史新闻仅更新榜单与时间戳。")
-        deg_levels = {
-            p: (old_data.get("providers", {}).get(p, {}) or {}).get("degradation_level", "low")
-            for p in ("openai", "anthropic", "google")
-        }
-        merged_tabs = {
-            key: [x for x in (normalize_legacy_item(i) for i in old_tabs.get(key, [])) if x][:MAX_ITEMS_PER_TAB]
-            for key in ("models", "company", "degradation", "deals")
-        }
+        print("[WARN] 本轮未抓到任何原始资讯，保留历史新闻仅更新状态与模型档案。")
+        merged_tabs = {key: old_tabs[key][:MAX_ITEMS_PER_TAB] for key in ("models", "company", "deals")}
     else:
+        enrich_new_items_with_articles(raw_items, existing_urls)
         valid_url_map = build_valid_url_map(raw_items)
         existing_brief = []
-        for tab_key in ("models", "company", "degradation", "deals"):
-            for raw in old_tabs.get(tab_key, [])[:10]:
-                norm = normalize_legacy_item(raw)
-                if norm:
-                    existing_brief.append({
-                        "id": norm["id"],
-                        "tab": tab_key,
-                        "provider": norm.get("provider", ""),
-                        "title": norm.get("title", ""),
-                    })
+        for tab_key in ("models", "company", "deals"):
+            for it in old_tabs[tab_key][:10]:
+                existing_brief.append({
+                    "id": it["id"],
+                    "tab": tab_key,
+                    "provider": it.get("provider", ""),
+                    "title": it.get("title", ""),
+                })
 
-        print("🧠 正在呼叫 Gemini 聚簇事件、总结与翻译关键片段...")
-        new_result = analyze_with_gemini(raw_items, existing_brief, api_statuses)
+        print("🧠 正在呼叫 Gemini 聚簇事件并译写中文精简短文...")
+        new_result = analyze_with_gemini(raw_items, existing_brief)
         new_tabs = new_result.get("tabs", {}) if isinstance(new_result, dict) else {}
-        deg_levels = new_result.get("degradation_levels", {}) if isinstance(new_result, dict) else {}
 
         merged_tabs = {
-            key: merge_clustered_tab(new_tabs.get(key, []), old_tabs.get(key, []), valid_url_map, MAX_ITEMS_PER_TAB)
-            for key in ("models", "company", "degradation", "deals")
+            key: merge_clustered_tab(new_tabs.get(key, []), old_tabs[key], valid_url_map, MAX_ITEMS_PER_TAB)
+            for key in ("models", "company", "deals")
         }
 
     tz_utc8 = timezone(timedelta(hours=8))
     final_result = {
-        "providers": build_providers(api_statuses, deg_levels, leaderboard),
+        "providers": build_providers(api_statuses),
         "tabs": merged_tabs,
-        "leaderboard": leaderboard,
-        "leaderboard_updated_at": lb_updated_at,
-        "leaderboard_sources": lb_sources,
+        "leaderboard": MODEL_CATALOG,
+        "leaderboard_note": f"手动维护核实基线（{LEADERBOARD_BASELINE_DATE}）",
         "updated_at": datetime.now(tz_utc8).strftime("%Y-%m-%d %H:%M UTC+8"),
     }
 
