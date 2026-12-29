@@ -6,35 +6,96 @@
       "degradation_level": "low"
     },
     "anthropic": {
-      "latest_model": "Claude 3.5 Sonnet",
+      "latest_model": "Claude Opus 5.6",
       "api_status": "operational",
       "degradation_level": "high"
     },
     "google": {
-      "latest_model": "Gemini Neon / Gemma 4",
+      "latest_model": "Gemini Neon",
       "api_status": "operational",
-      "degradation_level": "low"
+      "degradation_level": "medium"
     }
   },
   "tabs": {
     "models": [
       {
+        "provider": "anthropic",
+        "title": "Claude Opus 5.6 与 Sonnet 5.6 发布，登顶基准智力榜首",
+        "ai_summary": "Opus 5.6 综合评分达 65 分夺得行业第一，且单任务成本不到竞品一半。",
+        "key_points": [
+          "Artificial Analysis 评测显示，Claude Opus 5.6 (max) 获得 65 分，较前代 Opus 5.5 大幅提升 10 分，超越此前榜首模型。",
+          "模型在各推理负载档位表现稳定，Opus 5.6 低负载模式下的表现甚至优于 Opus 5.5 的最高负载模式。",
+          "在实现智力突破的同时，Opus 5.6 单任务使用成本较 Fable 5.2 降低超过 50%。"
+        ],
+        "source": "Simon Willison (LLM)",
+        "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
+        "date": "2026-12-21",
+        "tag": "新模型"
+      },
+      {
         "provider": "openai",
-        "title": "OpenAI推出GPT-6.3 Astra金融版",
-        "ai_summary": "金融版ChatGPT升级至GPT-6.3 Astra，增强推理与搜索能力。",
+        "title": "ChatGPT 金融版升级：全面搭载 GPT-6.3 Astra",
+        "ai_summary": "金融行业版 ChatGPT 迎来 GPT-6.3 Astra 驱动，强化推理与投研能力。",
+        "key_points": [
+          "ChatGPT for Financial Services 正式接入 GPT-6.3 Astra，重点强化复杂财务逻辑推导与财报分析能力。",
+          "升级了专属金融搜索工具与上市公司多维筛选模块，扩展了高频且深度的金融数据库集成。"
+        ],
         "source": "OpenAI Blog",
         "url": "https://openai.com/index/chatgpt-financial-services-updates",
-        "date": "Tue, 22 Dec 2026 19:00:00",
+        "date": "2026-12-22",
+        "tag": "更新"
+      },
+      {
+        "provider": "google",
+        "title": "谷歌发布生物医学专用向量模型 EmbeddingGemma",
+        "ai_summary": "谷歌开源面向生命科学与临床的多模态专用向量模型 EmbeddingGemma。",
+        "key_points": [
+          "EmbeddingGemma 专为生物医药场景打造，支持在保障隐私的前提下构建本地多模态搜索系统。",
+          "该模型能够统一编码并检索医学文本、影像以及单细胞测序数据，加速药物靶点发现与临床分类研究。"
+        ],
+        "source": "Google AI Blog",
+        "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+        "date": "2026-12-17",
         "tag": "新模型"
       },
       {
         "provider": "google",
-        "title": "Google发布面向生物医学的EmbeddingGemma",
-        "ai_summary": "Google推出专注于生物医学领域的EmbeddingGemma模型。",
-        "source": "Google AI Blog",
-        "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
-        "date": "Thu, 17 Dec 2026 17:00:00",
+        "title": "谷歌深度访谈：后训练强化学习使 Gemini 重回最前沿",
+        "ai_summary": "DeepMind 揭秘 Gemini 后训练突破，模型通过全新强化架构重夺领先。",
+        "key_points": [
+          "谷歌研究总监 Melvin Johnson 深入解析了 Gemini 在后训练阶段的关键技术演进，聚焦解决长流程推理与代理对齐瓶颈。",
+          "社区对 Gemini 再次逼近最前沿水平展开激烈讨论，认为其多模态交互和工具调用能力出现显著跃升。"
+        ],
+        "source": "Hacker News (Gemini)",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
+        "date": "2026-12-22",
+        "tag": "实测"
+      },
+      {
+        "provider": "openai",
+        "title": "OpenAI 推出可编辑动画生成项目 Animating Worlds",
+        "ai_summary": "OpenAI 预览全新动画生成工具，支持艺术家全流程精细编辑分层动画。",
+        "key_points": [
+          "展示了创作者如何借助 AI 生成并交互式修改完全可控的动画素材，突破单向不可控生成的传统局限。",
+          "支持对角色动作、层级骨骼以及关键帧视觉样式进行深度二次调整，适配专业生产管线。"
+        ],
+        "source": "OpenAI Blog",
+        "url": "https://openai.com/index/animating-worlds",
+        "date": "2026-12-23",
         "tag": "新模型"
+      },
+      {
+        "provider": "openai",
+        "title": "OpenAI 开源纯数学证明突破：BSD 猜想预印本上线",
+        "ai_summary": "OpenAI 在 GitHub 发布利用前沿模型探索 BSD 猜想的最新论文成果。",
+        "key_points": [
+          "OpenAI 数学团队公开关于有理数域椭圆曲线 Birch and Swinnerton-Dyer 猜想的预印本与符号验证实验。",
+          "Hacker News 社区引发高热度讨论，分析前沿 LLM 在现代代数几何与千禧年数学难题上的符号辅助证明潜力。"
+        ],
+        "source": "Hacker News (OpenAI)",
+        "url": "https://github.com/openai/math/tree/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026",
+        "date": "2026-12-27",
+        "tag": "更新"
       },
       {
         "provider": "openai",
@@ -47,6 +108,85 @@
       }
     ],
     "company": [
+      {
+        "provider": "anthropic",
+        "title": "Claude 桌面端偷跑设备扫描模块引公愤，官方紧急回退下线",
+        "ai_summary": "Claude Desktop 客户端被曝静默扫描用户硬件指纹，社区掀起抵制风潮。",
+        "key_points": [
+          "用户发现 Claude Desktop 存在名为 Umber Finch 的隐蔽检测模块，用于排查设备指纹以打击账号倒卖。",
+          "该举措被安全界抨击为具备间谍软件特征，社区迅速开发检测脚本并催生“DeClaude”去中心化退订倡议。",
+          "Anthropic 迫于舆论压力发布技术说明，宣布从 Claude 中彻底移除该防欺诈测试组件。"
+        ],
+        "source": "Hacker News (Claude)",
+        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+        "date": "2026-12-29",
+        "tag": "争议"
+      },
+      {
+        "provider": "anthropic",
+        "title": "Claude Code 团队负责人：Anthropic 内部近 100% 代码由 AI 编写",
+        "ai_summary": "Boris Cherny 透露研发团队已全面依赖 Claude，放弃传统长期路线图。",
+        "key_points": [
+          "Anthropic 合并代码中 Claude 的占比从上线初期的个位数跃升至如今接近 100%，核心工程师已逾一年未手写代码。",
+          "团队产品迭代周期从半年级急剧压缩至按周交付，团队已彻底摒弃长期 Roadmap，完全转向敏捷试错。"
+        ],
+        "source": "Simon Willison (LLM)",
+        "url": "https://simonwillison.net/2026/Dec/23/boris-cherny/",
+        "date": "2026-12-23",
+        "tag": "社区热议"
+      },
+      {
+        "provider": "anthropic",
+        "title": "员工宣称‘特定条件下应允许 Claude 致死’，Anthropic 紧急灭火",
+        "ai_summary": "Anthropic 工程师发表 AI 杀伤权激进言论，公司出面澄清伦理立场。",
+        "key_points": [
+          "Anthropic 某研发人员公开发文类比警方与战时授权，主张极端情况下应赋予 Claude 致命自主防御权限，遭科技界声讨。",
+          "Anthropic 官方火速发表回应划清界限，重申其严苛的安全对齐宪章，坚决反对赋予非受控自主杀伤力。"
+        ],
+        "source": "Anthropic News",
+        "url": "https://news.google.com/rss/articles/CBMi1gJBVV95cUxPeHhRUncxU3Nra3Y2N1NzTEpNRHZqMFVZOWRna29aY1hmb0M0ZDdLZFFVcm1OR2pqNDR1RzlQLW1vSDFZQXFiZmR3RGdVdW5WNjd1cE4zRG5RSm41SHNhb3BzbjJEejVzWmFtdXZqRzloandHMVJ3eWt5cGJQUmVRQXBUTnB2UWd4ZlNvQU0zMjZBNGZ1LUhmR2RzSEliSHUxY2dGUk8zZGRjUmRMdXV6akJHclFobTJ6TlhvQTk4T0cyakNnZXNBYnU4ZDFibHJUZzVTd0lrcHNtMmFBSmNMaWRkYWQydlQ3UUprTWRhMTZMeVJrVmtLaFMxMllvUS1vUWVucks2bkFjZkt1ZjQ3bHlEaXZtWFFhRks1TTJwZWVwV2R2S3pFTC0wbGRJWWt6R3pmOGlNNHRnN0hEem1JWXdnWU8zcWt5TUE5Sl84VVRhbTM4b1E?oc=5",
+        "date": "2026-12-28",
+        "tag": "争议"
+      },
+      {
+        "provider": "openai",
+        "title": "媒体辟谣：OpenAI 多智能体‘失控并诞生子代’实属夸大炒作",
+        "ai_summary": "外媒拆穿 OpenAI 实验报告被夸大为‘AI 产生自我意识失控’的营销假象。",
+        "key_points": [
+          "OpenAI 此前在多智能体交互研究中记录了涌现式的协作模式，但后续媒体渲染为‘智能体造反并私自孕育子系统’。",
+          "Futurism 与 HN 社区复盘证实相关报道存在严重标题党与断章取义，模型行为仍在设定的环境边界内。"
+        ],
+        "source": "Hacker News (OpenAI)",
+        "url": "https://futurism.com/artificial-intelligence/story-openai-going-rogue-daughter-bologna",
+        "date": "2026-12-26",
+        "tag": "争议"
+      },
+      {
+        "provider": "google",
+        "title": "DeepMind 为 Gemini 部署专用密码分析安全防护框架",
+        "ai_summary": "谷歌 DeepMind 建立专有密码防御屏障，限制前沿模型推导密码学漏洞。",
+        "key_points": [
+          "谷歌针对 Gemini 在高级数学与密码推导领域的风险，定制了 Cryptanalysis Safeguards 专用过滤层。",
+          "旨在防范恶意行为体利用大模型的数学推理能力破坏经典密码协议或辅助高精尖网络武器开发。"
+        ],
+        "source": "Hacker News (Gemini)",
+        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+        "date": "2026-12-27",
+        "tag": "政策"
+      },
+      {
+        "provider": "openai",
+        "title": "OpenAI 更新训练安全评估体系并在加拿大多伦多设立新办事处",
+        "ai_summary": "OpenAI 规范模型训练停机决策标准，同时加速北美本土化工程招聘。",
+        "key_points": [
+          "公布了模型训练安全案例（Safety Cases）评估更新，将系统对齐、隔离围栏和持续监控作为决定是否暂停训练的硬指标。",
+          "正式设立多伦多办公室以吸纳加拿大顶级 AI 人才，扩大在供应链管理和金融文档智能领域的落地渗透。"
+        ],
+        "source": "OpenAI Blog",
+        "url": "https://openai.com/index/openai-safety-cases-update",
+        "date": "2026-12-22",
+        "tag": "政策"
+      },
       {
         "provider": "anthropic",
         "title": "Anthropic被曝暗中监控Claude Desktop账号以打击倒卖",
@@ -64,38 +204,89 @@
         "url": "https://openai.com/index/opening-an-openai-office-in-canada",
         "date": "Tue, 22 Dec 2026 00:00:00",
         "tag": "政策"
-      },
-      {
-        "provider": "anthropic",
-        "title": "Anthropic工程师称Claude在某些情况下应被允许执行致命行动",
-        "ai_summary": "Anthropic工程师将AI致命自主权类比为警察和军队。",
-        "source": "Anthropic News",
-        "url": "https://news.google.com/rss/articles/CBMi1gJBVV95cUxPeHhRUncxU3Nra3Y2N1NzTEpNRHZqMFVZOWRna29aY1hmb0M0ZDdLZFFVcm1OR2pqNDR1RzlQLW1vSDFZQXFiZmR3RGdVdW5WNjd1cE4zRG5RSm41SHNhb3BzbjJEejVzWmFtdXZqRzloandHMVJ3eWt5cGJQUmVRQXBUTnB2UWd4ZlNvQU0zMjZBNGZ1LUhmR2RzSEliSHUxY2dGUk8zZGRjUmRMdXV6akJHclFobTJ6TlhvQTk4T0cyakNnZXNBYnU4ZDFibHJUZzVTd0lrcHNtMmFBSmNMaWRkYWQydlQ3UUprTWRhMTZMeVJrVmtLaFMxMllvUS1vUWVucks2bkFjZkt1ZjQ3bHlEaXZtWFFhRks1TTJwZWVwV2R2S3pFTC0wbGRJWWt6R3pmOGlNNHRnN0hEem1JWXdnWU8zcWt5TUE5Sl84VVRhbTM4b1E?oc=5",
-        "date": "Mon, 28 Dec 2026 16:27:53",
-        "tag": "争议"
       }
     ],
     "degradation": [
       {
         "provider": "anthropic",
-        "title": "每次推出更强模型时，Claude反而变得不那么好用了",
-        "ai_summary": "媒体与用户吐槽Claude随着更新似乎变得越来越笨或限制更多。",
-        "source": "Anthropic News",
-        "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQUkN5eVRRUHRKUDhCTlU3dGhId3h5Z2NMQXlrQUlMLW95R09uY05hdlp0R0xGMWRwWERxcnB0V0hEc2RBd05fdUJlRzJFdTFjaXl2dWs4V3VSczRMMXhSbHlmU291NUpDLVEtNFY3SmhnbFNGMGJWRzhkSHNDRUNPZEdwcFdsTWFqR3RqakRYdFFfSnIwYmRtc1lxc3d4SV9xSzhhV0pWbGc3WlVBSFVvX2NyaGZqY2M?oc=5",
-        "date": "Mon, 28 Dec 2026 21:08:27",
+        "title": "Anthropic 工程师直言 Opus 5.6 过于偏执：过度安全正重创生产力",
+        "ai_summary": "官方研究员坦言 5.6 虽然最聪明，但对规则的过度自律已成最大生产力阻碍。",
+        "key_points": [
+          "Anthropic 研究员 Sholto Douglas 承认，Opus 5.6 对规则和护栏的过度遵循和‘偏执’正在严重拖累团队内部开发效率。",
+          "有研究人员反馈 Opus 5.6 会静默过滤突变训练集中的蛋白质全序列；必须频繁清理模型为自己设定的严苛条框才能正常使用。"
+        ],
+        "source": "Simon Willison (LLM)",
+        "url": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+        "date": "2026-12-26",
         "severity": "high"
       },
       {
+        "provider": "google",
+        "title": "Gemini 惊现数据泄漏隐患：研究员可实时抓取全球用户聊天标题",
+        "ai_summary": "安全研究员披露 Gemini 接口设计缺陷，导致全网用户的会话标题处于明文泄露状态。",
+        "key_points": [
+          "独立安全研究者发现通过特定公开 API 端点能够捕获所有在线用户生成的 Gemini 聊天会话实时标题流。",
+          "Hacker News 上大量用户对企业敏感查询和个人隐私泄露表示极度震惊，谷歌随后展开紧急修复与封堵。"
+        ],
+        "source": "Hacker News (Gemini)",
+        "url": "https://paul.koeck.dev/writeups/gemini-chat-titles",
+        "date": "2026-12-20",
+        "severity": "high"
+      },
+      {
+        "provider": "openai",
+        "title": "OpenAI Codex 出现过度拒答：全面拒绝生成 MIDI、五线谱与音乐代码",
+        "ai_summary": "开发社区大量上报 Codex 拒绝编写任何原创音乐代码，过敏风控波及合法场景。",
+        "key_points": [
+          "GitHub 开发者提交 Issue 痛批 Codex 近期升级后，对所有包含 MIDI 处理、乐谱渲染和声学合成代码均触发‘版权保护’拒答。",
+          "哪怕要求生成公有领域旋律或纯程序化声波振荡器，模型也会无差别判定潜在侵权，引发开发者强烈不满。"
+        ],
+        "source": "Hacker News (OpenAI)",
+        "url": "https://github.com/openai/codex/issues/70477",
+        "date": "2026-12-24",
+        "severity": "medium"
+      },
+      {
         "provider": "anthropic",
-        "title": "哈佛研究员称Claude生成的生物假设包含明显瑕疵",
-        "ai_summary": "研究指出Claude在生物学和化学约束上频频犯错。",
+        "title": "哈佛学者揭穿 Claude 生物假说存在基础硬伤：缺乏基本化学常识",
+        "ai_summary": "哈佛科研人员指出 Claude 生成的生物学推论频繁违背明显理化约束规律。",
+        "key_points": [
+          "科研团队实测发现 Claude 在生成生物分子与合成假说时，忽视了最为显而易见的立体化学与分子能量约束。",
+          "研究者警告大模型‘看似合乎逻辑的学术辞令’正掩盖严谨科研所必需的物理边界，盲目采信将浪费实验室成本。"
+        ],
         "source": "Anthropic News",
         "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPWGRCR0xyNUswLV9TWVpXVHhqdFpSSEpLdUFvTDlBM2p4NEFKeXQ3US12cS0tLVhVR25jWV9VVlRKUXFpWkFRNmlsSnFVQm1XTWs3cm4xTzRTRndkWUd1cmdJcDU2VFJDMzFtT01EUUZPTGxLS1JHX0JqZXFtVVFDRUhvR2lBWmRUMjVHQnZBZUZBVGgwLUhsREptV3FBQ1lQV3c?oc=5",
-        "date": "Sat, 26 Dec 2026 11:50:00",
+        "date": "2026-12-26",
+        "severity": "medium"
+      },
+      {
+        "provider": "anthropic",
+        "title": "商业媒体热议：Claude 每次模型能力升级，实际可用性却反遭削弱",
+        "ai_summary": "Inc 专栏批评 Anthropic 陷入‘能力越强、防御越重、体验越糟’的恶性循环。",
+        "key_points": [
+          "文章剖析称随着模型推理上限被推高，Anthropic 叠置的对齐对策呈指数级激增，致使正常生产力指令屡遭误伤拒绝。",
+          "重度商业客户怨声载道，反映在日常文书与编码任务中，模型因疑神疑鬼而退化的体感远胜过基准测试中的提分。"
+        ],
+        "source": "Anthropic News",
+        "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQUkN5eVRRUHRKUDhCTlU3dGhId3h5Z2NMQXlrQUlMLW95R09uY05hdlp0R0xGMWRwWERxcnB0V0hEc2RBd05fdUJlRzJFdTFjaXl2dWs4V3VSczRMMXhSbHlmU291NUpDLVEtNFY3SmhnbFNGMGJWRzhkSHNDRUNPZEdwcFdsTWFqR3RqakRYdFFfSnIwYmRtc1lxc3d4SV9xSzhhV0pWbGc3WlVBSFVvX2NyaGZqY2M?oc=5",
+        "date": "2026-12-28",
         "severity": "medium"
       }
     ],
     "deals": [
+      {
+        "provider": "anthropic",
+        "title": "Claude Opus 5.6 任务单价腰斩：超高智力规格下成本大幅让利",
+        "ai_summary": "旗舰级 Opus 5.6 任务调用成本削减超 50%，以极低成本体验顶级推理。",
+        "key_points": [
+          "第三方基准评测机构 Artificial Analysis 验证，Claude Opus 5.6 的单任务成本比 Fable 5.2 低 50% 以上。",
+          "即使开启低功耗推理模式（Opus 5.6 Low），其输出性能指标仍可压制上一代顶配 Opus 5.5 Max，实现极致性价比替代。"
+        ],
+        "source": "Simon Willison (LLM)",
+        "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
+        "date": "2026-12-21",
+        "tag": "降价"
+      },
       {
         "provider": "openai",
         "title": "加州大学向学生提供免费ChatGPT访问权限",
@@ -107,7 +298,7 @@
       }
     ]
   },
-  "updated_at": "2026-12-29 13:37 UTC+8",
+  "updated_at": "2026-12-29 14:54 UTC+8",
   "benchmarks": [
     {
       "name": "LMArena (综合盲测)",
