@@ -47,7 +47,10 @@ FREE_LLM_INTEL_MANUAL_URLS = [
     "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-zhipu_glm.xml",
     "https://raw.githubusercontent.com/rockbenben/free-llm-intel/main/docs/feeds/llm-news-xai_grok.xml",
 ]
-
+FREE_LLM_INTEL_REPO = "rockbenben/free-llm-intel"
+FREE_LLM_INTEL_DIR = "docs/feeds"
+MAX_FREE_LLM_INTEL_FILES = 10
+MAX_FREE_LLM_INTEL_PER_FILE = 3
 # 按优先级排队：主模型堵车 (5xx/429) 或输出异常 JSON 时自动切换
 MODEL_CANDIDATES = [
     "gemini-3.8-flash",
