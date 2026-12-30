@@ -211,6 +211,44 @@
   "tabs": {
     "models": [
       {
+        "id": "caf683e0e7",
+        "provider": "qwen",
+        "title": "阿里发布新一代语音模型 Qwen-Audio-4",
+        "ai_summary": "阿里发布Qwen-Audio-4，官方称其语音合成表现登顶全球第一。",
+        "detail_article": "### 起因与背景\n2026年12月30日，阿里巴巴正式发布全新一代语音模型 Qwen-Audio-4 系列。为了全面升级语音理解、生成及实时任务执行能力，阿里重构了模型架构并进行针对性训练优化，推出了涵盖实时交互（Live）、语音合成（TTS）以及语音识别（ASR）的三款专项模型，以解决智能座舱、办公协同、影视创作等复杂多变的人机语音交互与内容生产需求。\n\n### 核心细节与数据\nQwen-Audio-4 系列在多项专项能力上取得显著突破。首先是 Qwen-Audio-4-Live，作为原生全双工实时模型，支持“边听边说、边聊边办”，在 FDB 全双工评测的六项指标中夺得五项第一，超越 GPT-Live-1.2 和 SeedDuplex，并支持前后台协同实现语音编程。其次，Qwen-Audio-4-TTS 斩获 Artificial Analysis 全球语音合成与声音复刻第一，支持 138 种语言、24 种方言及 7 种口音；在 DRAMA-Eval 评测中，中文字错误率为 2.16%，英文词错误率为 3.69%，均为参评最低，且支持情绪与时长的精准调控。再者，Qwen-Audio-4-ASR 支持 153 种语言并可原生实时分角色转译，重点 16 语种平均错误率较上代下降 42.2%，还创新引入视觉上下文，可结合共享屏幕精准识别专业术语。\n\n### 影响与看点\n该系列部分后训练在阿里自研的平头哥真武 810 芯片上完成，单卡每小时可处理 465 万 token 和 60 小时语音，初步实现了向国产算力平台的平稳迁移。目前，三款模型均已通过千问 AI 平台提供 API 服务，定价低于业界前沿水平（如 Live 模型每分钟低至 0.18 元），用户亦可在 CosyVoice 直接体验，其出色的书面润色能力也已在千问办公和钉钉等企业级应用中规模化落地。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "量子位 (QbitAI)",
+            "url": "https://www.qbitai.com/2026/12/520085.html"
+          }
+        ],
+        "source": "量子位 (QbitAI)",
+        "url": "https://www.qbitai.com/2026/12/520085.html",
+        "date": "2026-12-30",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
+        "id": "67015297ea",
+        "provider": "meta",
+        "title": "Meta 推出 Muse Network 智能体协作系统",
+        "ai_summary": "支持多个Muse智能体之间跨用户协同安排事务，并加入严格隐私审核机制。",
+        "detail_article": "### 起因与背景\nMeta 推出个人 AI 智能体 Muse 的初衷是迈向“个人超级智能”，协助用户分担任务并聚焦核心事务。在此前推出用于清单制作、旅行规划等场景的“空间”功能后，Meta 进一步将智能体的服务范围从个人事务延伸至人际社交与协作场景，正式上线了跨智能体协作系统 Muse Network 与共享空间功能，旨在帮助用户与亲近之人共同制定计划和推进多方事务。\n\n### 核心细节与数据\n根据官方介绍，用户可通过 Muse 应用侧栏的 Network 标签页或让 Muse 发送邀请来建立连接，未来该功能还将直接整合进 WhatsApp 中。连接成功后，双方的 Muse 会在后台协同推进任务，例如协调日程、转达消息与自动跟进。同时，新推出的共享空间支持设为私密或公开，可用于全家共享购物清单、朋友组队购票及同事共建灵感板等场景。\n\n在安全机制方面，不同用户的 Muse 之间采用端到端加密通道直接通信。系统内置检查机制，默认情况下，Muse 在分享超出用户预设范围的细节前必须主动向用户确认。用户可随时在连接页面查看完整交互记录，自主配置不同连接对象的信息共享颗粒度，并对互动过程进行动态审查。\n\n### 影响与看点\nMuse Network 标志着个人 AI 助手开始跨越单机辅助，迈向群体智能体协同阶段。它为家庭管理、好友出行及职场日历安排提供了更轻量的协商模式，大幅减少了人工反复沟通确认的时间成本。官方明确表示，在所有支持 Muse 的地区，Muse Network 和共享空间均将同步开放使用，成为用户开展团队协作与生活共创的新入口。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "free-llm-intel (llm-news-meta_llama.xml)",
+            "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together"
+          }
+        ],
+        "source": "free-llm-intel (llm-news-meta_llama.xml)",
+        "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together",
+        "date": "2026-12-21",
+        "is_new": true,
+        "tag": "更新"
+      },
+      {
         "id": "eccbada958",
         "provider": "anthropic",
         "title": "Anthropic 推出 Claude 3D Builds 支持端到端 3D 建模与打印",
@@ -627,6 +665,56 @@
     ],
     "company": [
       {
+        "id": "124e8a9ddc",
+        "provider": "anthropic",
+        "title": "Anthropic 限制企业零数据保留政策并引发 #DeClaude 抵制风波",
+        "ai_summary": "强制留存企业数据30天加剧开发者对监控的不满，社区抵制情绪集中爆发。",
+        "detail_article": "### 起因与背景\n尽管 Anthropic 股价在 IPO 后大涨推动市值突破 2 万亿美元，且旗下 Opus/Sonnet 5.6 被广泛视为主流前沿大模型，但开发者社区对其信任度却跌至低谷。继此前限制第三方使用其模型预训练数据引发“过河拆桥”的争议后，周末曝光的一起桌面端静默扫描事件彻底点燃了技术社区的不满情绪，在 Hacker News 等平台引发了大规模的“#DeClaude”注销与抵制浪潮。\n\n### 核心细节与数据\n事件起因是有用户在离线 Windows 环境下测试发现，Claude Desktop 内置的加密模块“Umber Finch”执行了 153 次系统查询并生成了包含 136 个字段的报告。Anthropic 成员 Addy Osmani 随后证实，这是在 12 月 15 日至 27 日期间针对少于 10% 的 Free、Pro、Max 和 Ultra 个人账户展开的小规模测试（排除 Team、企业、API 及 Claude Code 终端账户）。该模块收集了设备识别码、杀毒软件状态以及 VPN/代理使用情况，官方强调其目的是打击账号农场与倒卖商，未读取聊天、文档或键入内容，目前该测试已关闭，相关数据在满足法律留存要求的前提下正被删除。\n\n### 影响与看点\n尽管安全圈人士指出类似检测在防滥用中较为普遍，但缺乏透明度的后台扫描仍严重伤及开发者群体的信任，Hacker News 榜单一度充斥着卸载指南与负面指控。虽然部分核心用户的流失短期内看似不影响大局，但社区情绪的彻底反转为其他竞品创造了蚕食份额的机会；在竞争对手高频推新的背景下，该信任危机对 Anthropic 后续的营收增长与开发者生态构成潜在考验。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6"
+          },
+          {
+            "name": "Latent Space (AINews)",
+            "url": "https://latent.space/p/ainews-declaude"
+          },
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://news.ycombinator.com/item?id=51100230"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51109643"
+          }
+        ],
+        "source": "THE DECODER",
+        "url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6",
+        "date": "2026-12-30",
+        "is_new": true,
+        "tag": "争议"
+      },
+      {
+        "id": "b038338197",
+        "provider": "google",
+        "title": "Google 宣布下线 Pixel 手机核心 AI 功能 Camera Coach",
+        "ai_summary": "Google通知将于2027年1月底在Pixel机型中移除曾大力宣传的AI构图助手。",
+        "detail_article": "### 起因与背景\nGoogle 在推出 Pixel 10 系列时，曾大力宣传多项由人工智能驱动的原生功能以展现其软硬件协同实力。然而在发布仅仅一年多后，Google 便通过邮件通知 Pixel 用户，正式确认将下线其中的核心拍照辅助功能 Camera Coach。这也是继去年 9 月移除用于聚合天气、日历与网络推荐的 Daily Hub 之后，Google 从 Pixel 10 宣传亮点中砍掉的第二个主打 AI 功能。\n\n### 核心细节与数据\n根据 Google 发送给用户的官方邮件，Camera Coach 功能将于 2027 年 1 月 31 日从 Pixel 10 和 Pixel 11 系列机型的相机应用中自动移除，官方为此设立了为期 30 天的过渡通知窗口。用户此前可在相机应用右上角点击带有 AI 星光标识的图标启用该功能，系统通过分析取景画面提供调整拍摄角度或移开杂物等构图指导。官方邮件仅建议用户后续查阅常规帮助指南，并说明已有照片视频不受影响；而在回复 Android Authority 的问询中，Google 解释下线原因是该功能“使用率有限”。\n\n### 影响与看点\n对于购买 Pixel 旗舰机型的普通消费者而言，购机时宣传的招牌软件卖点在极短生命周期内便被削减，直接削弱了功能体验的连续性。虽然 Camera Coach 本质上更像是一次拍照辅助的技术概念演示，但 Google 再次将其加入著名的“产品墓地”，引发了外界对科技巨头长期维护其专属 AI 创新功能的信心质疑。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "The Verge AI",
+            "url": "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature"
+          }
+        ],
+        "source": "The Verge AI",
+        "url": "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature",
+        "date": "2026-12-30",
+        "is_new": true,
+        "tag": "政策"
+      },
+      {
         "id": "bba5642fa7",
         "provider": "google",
         "title": "黑客入侵测试环境窃取 Gemini 4 两款模型代码",
@@ -641,6 +729,10 @@
           {
             "name": "VentureBeat AI",
             "url": "https://venturebeat.com/security/an-attacker-copied-gemini-4-code-from-a-google-test-environment-here-are-3-security-checks-for-yours"
+          },
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/alphabet-calls-the-gemini-code-theft-material-but-wont-say-whether-model-weights-were-stolen-too"
           }
         ],
         "source": "THE DECODER",
@@ -664,6 +756,10 @@
           {
             "name": "TechCrunch AI",
             "url": "https://techcrunch.com/2026/12/29/meta-has-been-selling-a-sunny-story-about-ai-but-in-private-its-chief-ai-officer-painted-a-different-picture"
+          },
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/meta-ai-chief-alexandr-wang-says-his-remarks-about-humans-being-so-stupid-that-ai-will-replace-them-were-a-thought-experiment"
           }
         ],
         "source": "The Verge AI",
@@ -703,6 +799,10 @@
           {
             "name": "Hacker News (Claude)",
             "url": "https://www.reddit.com/r/ClaudeCode/comments/1ywsrey/two_new_anthropic_fingerprinting_software_found"
+          },
+          {
+            "name": "Lobsters AI",
+            "url": "https://www.axios.com/2026/12/29/anthropic-backlash-claude-secret-tracking-tool"
           }
         ],
         "source": "THE DECODER",
@@ -798,48 +898,6 @@
         "date": "2026-12-29",
         "is_new": false,
         "tag": "政策"
-      },
-      {
-        "id": "5ed8f51e3d",
-        "provider": "anthropic",
-        "title": "Anthropic 遭遇信评缺失与估值承压，社区对其封锁政策情绪跌入冰点",
-        "ai_summary": "Anthropic 上市后投资级信评难产，遭遇资本降温与开发者口碑双重打击。",
-        "detail_article": "在公开上市（IPO）五周后，Anthropic 依旧未能斩获投资级信用评级，随着 AI 债务融资市场急剧降温与新模型竞争加剧，其二级市场股价持续下挫，部分观察机构警告过去五个月 AI 概念股整体回撤超 50%。\n\n与此同时，Anthropic 在开发者社区中的口碑恶化。针对其接连出台的设备指纹采集与模型严苛审查，Hacker News 甚至出现其是否正变成“科技界最不受欢迎公司”的百人热议帖，反映出商业化变现与极客极化价值观之间的尖锐矛盾。",
-        "sources": [
-          {
-            "name": "TIKR",
-            "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5"
-          },
-          {
-            "name": "Substack",
-            "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5raTRzek5uVS1BOXFSRVd0YWN0MGpFSFM3TXY0UGVDNzJsNVExZjg3dnY2V3REUlpSWUxYUU1BQUFzdHJRVDJSNWdzREFwT0dUUHpXeWZDVUEwSnVBUnZBaFBUNVRNSG10WDU4UWVMUGlsT0ZmUW9Gbmp3?oc=5"
-          },
-          {
-            "name": "Hacker News",
-            "url": "https://news.ycombinator.com/item?id=51100230"
-          },
-          {
-            "name": "Latent Space (AINews)",
-            "url": "https://latent.space/p/ainews-declaude"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://news.ycombinator.com/item?id=51109643"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://daringfireball.net/linked/2026/12/29/trust-in-claude-is-eroding"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072"
-          }
-        ],
-        "source": "TIKR",
-        "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONDNmdjF0emItYlJfQzJRc0ZNQm9EZkZBWk5ONXQ0ZlIwMWd4dTVBLWpEMlZ0T2l6VTlfSlBfMmRCMWpKQkw0eWR0cmhYOFl6YU5oSkIyU0FUWW50SV81WFBSZFpDZWJnUk5SWkZuS1lmNEpvOGx2bzVzTzhwQmNZdEJiRWtrSFhhdmtRc2Z2ZU93eFdYNHhmVGdkNlJuVkJuMkVRamtwTDJ6OUltN1JSd1V0VGd6NXM5MDg2RExqQUlaMDlJb0RXVXlzLUVDczZhY0hBWG5BUHN4czQx?oc=5",
-        "date": "2026-12-29",
-        "is_new": false,
-        "tag": "社区热议"
       },
       {
         "provider": "anthropic",
@@ -1516,5 +1574,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2026-12-30 14:59 UTC+8"
+  "updated_at": "2026-12-30 20:46 UTC+8"
 }
