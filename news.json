@@ -211,6 +211,48 @@
   "tabs": {
     "models": [
       {
+        "id": "eccbada958",
+        "provider": "anthropic",
+        "title": "Anthropic 推出 Claude 3D Builds 支持端到端 3D 建模与打印",
+        "ai_summary": "Claude 推出 3D Builds 新功能，无需 CAD 经验即可对话生成并导出 3D 打印模型。",
+        "detail_article": "### 起因与背景\nAnthropic 宣布推出全新 Artifacts 类型功能「Claude 3D Builds」，旨在帮助用户通过对话直接设计物理三维物体。该功能反映了底层模型在视觉推理与空间感知能力上的显著提升，并依托新发布的 Claude Opus 5.6 与 Claude Sonnet 5.6 模型实现。用户无需具备任何计算机辅助设计（CAD）经验，即可低门槛开启 3D 物品的工程与建模设计。\n\n### 核心细节与数据\nClaude 3D Builds 现已面向 Claude Pro、Max 和 Ultra 订阅用户推出测试版（Beta）。功能支持通过自然语言描述需求（如量身定制的储物格、带传动结构的玩具）、上传照片、草图或 CAD 文件生成初始 3D 模型。用户可在对话中标记修改、调整尺寸规格并支持版本回滚；系统具备真实物理模拟环境，支持拉扯挂钩、推动轮式玩具等动态测试，以及预测零件受力弯曲破损的应力测试。完成后可导出文件直接用于 3D 打印或导入其他 CAD 软件，也能生成纸板剪切模板。该功能会消耗订阅用量，单次设计消耗高于普通对话，并严格禁止生成武器及受版权保护的角色。\n\n### 影响与看点\n该功能的推出标志着 Claude 进一步拓展至物理实物工程设计领域。配合深度优化的 Opus 5.6（擅长复杂代码与 3D 设计）和 Sonnet 5.6，创作者、手工爱好者和工程师能更高效地完成从创意到实物的端到端流程。Anthropic 同时也提醒，涉及承重与安全的部件仍须在现实中进行测试验证。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "Claude News (Mirror)",
+            "url": "https://claude.com/resources/articles/claude-3d-builds"
+          }
+        ],
+        "source": "Claude News (Mirror)",
+        "url": "https://claude.com/resources/articles/claude-3d-builds",
+        "date": "2026-12-21",
+        "is_new": true,
+        "tag": "更新"
+      },
+      {
+        "id": "057414f2b5",
+        "provider": "google",
+        "title": "Google 发布生产级实时音视频模型 Gemini Live 1",
+        "ai_summary": "Google 正式推出生产级实时音视频模型 Gemini Live 1 并向免费及付费用户开放。",
+        "detail_article": "### 起因与背景\nGoogle 正式发布面向自然语音与视觉交互的新一代模型 Gemini Live 1 与 Gemini Live Duplex 1。两款模型基于 Gemini 4 Live 的升级底座构建，拥有更具表现力且自然的声线，以及实时视频和屏幕理解能力，旨在打破传统语音 AI 依赖生硬轮流发言的交互局限，将音视频实时对话推向全双工协作的新阶段。\n\n### 核心细节与数据\n两款模型定位明确：Gemini Live 1 定位生产级多语言对话引擎，覆盖超 70 种语言及 2000 多种声音，强化了多步骤工具调用与多语言任务完成能力；Gemini Live Duplex 1 则为 Google 首款全双工模型，主打英语并支持 2000 多种声音，将输入音频、实时视频与自身语音编织为单一流，可边听、边看、边说。基准测试中，Live Duplex 1 在 Artificial Analysis Speech-to-Speech 榜单上位列总分第一（Live 1 位列第三），在衡量打断、反馈声等能力的 Full-Duplex-Bench v1.5 中取得 88.4% 的平均分，并与 Live 1 共同领跑 Hume Real World VoiceEQ 榜单。此外，两款模型均支持隐式上下文缓存，缓存输入 Token 享有 95% 折扣以降低长会话成本。\n\n### 影响与看点\nGemini Live 1 与 Gemini Live Duplex 1 即日起可在 Google AI Studio 体验并通过 Live Interactions API 构建应用，Live 1 亦已上线移动端 Gemini App。Google 还针对音视频协同评测推出了 LiveAV-Bench。全双工能力的实现让用户可在讲话中随时插话、分享镜头画面并获得即时反馈，大幅提升了音视频 AI Agent 的实际交互体验。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "Google DeepMind Blog",
+            "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1"
+          },
+          {
+            "name": "free-llm-intel (llm-news-google_gemini.xml)",
+            "url": "https://aistudio.google.com/docs/changelog#12-16-2026"
+          }
+        ],
+        "source": "Google DeepMind Blog",
+        "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1",
+        "date": "2026-12-16",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
         "id": "ea64649db4",
         "provider": "deepseek",
         "title": "DeepSeek Search API 全面支持图片搜索",
@@ -226,7 +268,7 @@
         "source": "free-llm-intel (llm-news-deepseek.xml)",
         "url": "https://api-docs.deepseek.com/zh-cn/updates/#%E6%97%B6%E9%97%B4-2026-12-25",
         "date": "2026-12-25",
-        "is_new": true,
+        "is_new": false,
         "tag": "更新"
       },
       {
@@ -253,7 +295,7 @@
         "source": "free-llm-intel (llm-news-xai_grok.xml)",
         "url": "https://grok.com/news/how-we-built-grok-android",
         "date": "2026-12-22",
-        "is_new": true,
+        "is_new": false,
         "tag": "更新"
       },
       {
@@ -286,6 +328,10 @@
           {
             "name": "The Next Web",
             "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWVCRTRUdVRvSTZSVFZKdGtnSlhjZ2l3QXg4Y3gzZTZIbVpGeTR6cG4wazZzQk5NeTcxRWR4YXJlVnZZWnFWSVpQellfTXNLd2RaT3hJYmdBV19PWWlITDlrMEFDYlFfRy1CeThnLVpGT0JOTDR4b0dseXZUa2pPMVlvTFo?oc=5"
+          },
+          {
+            "name": "free-llm-intel (llm-news-meta_llama.xml)",
+            "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features"
           }
         ],
         "source": "The Next Web",
@@ -305,6 +351,10 @@
           {
             "name": "Hacker News (Grok)",
             "url": "https://news.ycombinator.com/item?id=51094636"
+          },
+          {
+            "name": "Hacker News (Grok)",
+            "url": "https://github.com/facebookresearch/stem-fission"
           }
         ],
         "source": "Hacker News (Grok)",
@@ -324,6 +374,10 @@
           {
             "name": "Hacker News (Qwen)",
             "url": "https://news.ycombinator.com/item?id=51080492"
+          },
+          {
+            "name": "Hacker News (Qwen)",
+            "url": "https://arxiv.org/abs/2612.32252"
           }
         ],
         "source": "Hacker News (Qwen)",
@@ -342,6 +396,10 @@
           {
             "name": "Google AI Blog",
             "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review"
+          },
+          {
+            "name": "free-llm-intel (llm-news-google_gemini.xml)",
+            "url": "https://aistudio.google.com/docs/changelog#12-18-2026"
           }
         ],
         "source": "Google AI Blog",
@@ -569,6 +627,52 @@
     ],
     "company": [
       {
+        "id": "bba5642fa7",
+        "provider": "google",
+        "title": "黑客入侵测试环境窃取 Gemini 4 两款模型代码",
+        "ai_summary": "攻击者盗用员工凭证入侵独立测试云，窃取 Gemini 4 氢/碳两款模型代码。",
+        "detail_article": "### 起因与背景\nGoogle 于周二披露一起网络安全事件：攻击者在 12 月 24 日至 25 日期间入侵了一个托管 Gemini 模型的独立云端测试环境，并复制了旗下两款广泛可用模型——Gemini 4 Hydrogen（氢）与 Gemini 4 Carbon（碳）的代码。其母公司 Alphabet 已就此向美国证券交易委员会（SEC）提交了重大网络安全事件相关的 Form 8-K 文件（Item 1.05）。\n\n### 核心细节与数据\nGoogle 官方表示，攻击者利用了涉及员工凭据的漏洞实施访问，安全团队随后识别并阻断了该行为。根据 8-K 披露内容，目前未发现模型被篡改、内部人员参与，或客户、用户及训练数据遭到未授权访问的迹象，且攻击者未接触到包含未发布版本在内的其他模型。不过，Google 未公开测试环境的具体配置，也未说明攻击者是否获取了运行模型所需的权重数据（Weights）。安全工程副总裁 Heather Adkins 与 Google Cloud CISO Chris Betz 指出，行业内针对模型代码的访问、提炼或窃取尝试近期频繁发生。目前 Google 正在配合执法部门展开调查，未透露更多细节。\n\n### 影响与看点\n数据安全公司专家指出，研发团队常因控制成本在测试环境中精简日志，而读取和复制模型文件若无事前日志记录往往难以被察觉。该事件给 AI 企业的安全防护敲响警钟，业界建议严格审查测试环境权限、排查闲置与免密长期凭证、启用不可篡改的下载审计日志并布设诱饵模型，以防范核心资产外泄。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/hacker-steals-code-from-two-of-googles-gemini-ai-models"
+          },
+          {
+            "name": "VentureBeat AI",
+            "url": "https://venturebeat.com/security/an-attacker-copied-gemini-4-code-from-a-google-test-environment-here-are-3-security-checks-for-yours"
+          }
+        ],
+        "source": "THE DECODER",
+        "url": "https://the-decoder.com/hacker-steals-code-from-two-of-googles-gemini-ai-models",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "争议"
+      },
+      {
+        "id": "f8c877cc7f",
+        "provider": "meta",
+        "title": "Meta 首席 AI 官闭门言论曝光称“人类很蠢且将被淘汰”",
+        "ai_summary": "Meta 首席 AI 官 Alexandr Wang 闭门音频曝光，称人类很蠢并预言无工作社会引争议。",
+        "detail_article": "### 起因与背景\n《纽约时报》披露了 Meta 现年 29 岁的首席 AI 官 Alexandr Wang 在一场闭门活动中的录音。他在会上宣称人类在能力上必然会被 AI 超越，并发表了诸如“人类太蠢了，AI 创业能力绝对会强于人类”等激烈言论。这一激进表态与 Meta 首席执行官马克·扎克伯格近期强调“赋能大众创业、激发经济活力”的公开宣言大相径庭，迅速在业内引发广泛关注与争议。\n\n### 核心细节与数据\nAlexandr Wang 是在去年 Meta 以 140 亿美元注资其创办的 Scale AI 后加盟担任首席 AI 官的。据悉，该录音来自风投机构 Greenoaks 举办的非公开活动，合伙人 Neil Mehta 曾要求其探讨关于 AI 未来的尖锐极端场景。录音还显示，Wang 直言加入 Meta 是因为不想在少数几家头部 AI 实验室掏空人类社会与经济后沦为“一具枯骨”；他不仅批评 Meta 此前的 AI 工作混乱，直称去年的 Llama 4 是个“糟糕的模型”，还提到有效利他主义者基本是对的、未来人类将被淘汰但政府可二次分配财富，并警告了生物安全、社会崩溃及国际冲突等潜在毁灭性风险。\n\n### 影响与看点\n事件曝光后，Wang 发布声明并致歉，承认自己在去年夏天的私下言论措辞极其愚蠢和错误，但辩称相关摘录脱离了探讨假想情境的具体语境。他强调自己始终对 AI 赋予个体的积极作用保持乐观，并对模型安全与风险缓解抱持严肃态度。此番争议不仅将 Meta 内部此前对产品与研发的真实评价推向台前，也加剧了公众对科技巨头高层 AI 价值观与未来社会演变预期的讨论。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "The Verge AI",
+            "url": "https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording"
+          },
+          {
+            "name": "TechCrunch AI",
+            "url": "https://techcrunch.com/2026/12/29/meta-has-been-selling-a-sunny-story-about-ai-but-in-private-its-chief-ai-officer-painted-a-different-picture"
+          }
+        ],
+        "source": "The Verge AI",
+        "url": "https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording",
+        "date": "2026-12-29",
+        "is_new": true,
+        "tag": "争议"
+      },
+      {
         "id": "4ac39f63b9",
         "provider": "anthropic",
         "title": "Anthropic 承认 Claude 桌面端偷跑设备扫描模块并致歉下线",
@@ -591,6 +695,10 @@
           {
             "name": "Hacker News (Claude)",
             "url": "https://news.ycombinator.com/item?id=51097445"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://daringfireball.net/linked/2026/12/29/trust-in-claude-is-eroding"
           }
         ],
         "source": "THE DECODER",
@@ -671,6 +779,14 @@
           {
             "name": "AI Weekly",
             "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPc2JDMkd0ZExFc3ZfeUEtVWk1aEJ4cXpUUi03M3BzVFhQd1A4ck5wVkFtZ2RTVnR3MV9zT0FqX0tDNnlLblJQbXNuMTZjWWpwVGRVUjVuQ2RteXdYVnhoc2hoYUtLaS1YWG5wTjA3Z1dyNWNrZUpfMVJZOE50QkdoeTBTT1BiSEdqczRKaEZ3NjFCSzBPMWc?oc=5"
+          },
+          {
+            "name": "量子位 (QbitAI)",
+            "url": "https://www.qbitai.com/2026/12/519988.html"
+          },
+          {
+            "name": "Hacker News (DeepSeek)",
+            "url": "https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer"
           }
         ],
         "source": "AI Weekly",
@@ -697,6 +813,14 @@
           {
             "name": "Hacker News",
             "url": "https://news.ycombinator.com/item?id=51100230"
+          },
+          {
+            "name": "Latent Space (AINews)",
+            "url": "https://latent.space/p/ainews-declaude"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51109643"
           }
         ],
         "source": "TIKR",
@@ -766,6 +890,10 @@
           {
             "name": "OpenAI Blog",
             "url": "https://openai.com/index/openai-safety-cases-update"
+          },
+          {
+            "name": "Latent Space (AINews)",
+            "url": "https://latent.space/p/ainews-agent-oversight"
           }
         ],
         "is_new": false,
@@ -1376,5 +1504,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2026-12-29 23:03 UTC+8"
+  "updated_at": "2026-12-30 09:50 UTC+8"
 }
