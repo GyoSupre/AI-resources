@@ -211,6 +211,44 @@
   "tabs": {
     "models": [
       {
+        "id": "00ee56af0f",
+        "provider": "qwen",
+        "title": "阿里发布生编一体图像模型 Qwen-Image-3.5",
+        "ai_summary": "支持百轮长程编辑与最多10张参考图，实现生成与修改高度一致性。",
+        "detail_article": "### 起因与背景\n在视觉生成领域，传统图像模型通常难以在长程修改中维持角色与背景的一致性，连续改动三五轮后容易出现人脸变形或文字失真。为了解决文生图、图生图与图像编辑之间割裂的痛点，阿里巴巴正式发布新一代图像生成与编辑一体模型 Qwen-Image-3.5，旨在让模型更快生成、更准理解指令，并在电商广告、影视分镜及社交媒体等场景中实现“改得稳、控得准”的端到端创作流。\n\n### 核心细节与数据\nQwen-Image-3.5 重点升级了四项核心能力：\n1. **百轮稳定长程编辑**：模型能将修改精确限定在指定区域，即使连续编辑上百轮，其余部分仍能保持像素级一致性。官方演示了包含 52 轮的目标检测路线图、53 轮的青绿山水、158 轮的逐字家书，以及高达 500 轮的《蒙娜丽莎》换装测试。\n2. **多图融合控制**：单次最多支持输入 10 张参考图，可将分散的人物、服装、道具与场景素材组合到统一透视与光影中。\n3. **原生透明图像生成**：支持原生输出带 Alpha 通道的 RGBA 四通道图像，可直接生成水滴、特效、UI 图标等透明底素材，或从实景中精准抠出主体。\n4. **跨市场多语言渲染**：原生支持中文、英语、日语、韩语、德语、法语、阿拉伯语等数十种语言的原生排版与混排，便于一键输出多语种商业母版。\n\n### 影响与看点\n对于设计、广告营销与游戏开发人员而言，RGBA 透明通道的原生导出避免了繁琐的后期手动抠图流程，而最多 10 张参考图融合显著降低了商业物料合成的门槛。目前，Qwen-Image-3.5 已在千问 AI 平台与阿里云百炼上线，并开放了对应的体验入口与 API 文档。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "阿里云通义千问",
+            "url": "https://qwen.ai/blog?id=qwen-image-3.5"
+          }
+        ],
+        "source": "阿里云通义千问",
+        "url": "https://qwen.ai/blog?id=qwen-image-3.5",
+        "date": "2026-12-30",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
+        "id": "9f49091739",
+        "provider": "anthropic",
+        "title": "Claude 推出跨应用语音输入与实时大声翻译",
+        "ai_summary": "用户可在电脑任意应用中直接口述指令、调用辅助写作并朗读翻译内容。",
+        "detail_article": "### 起因与背景\n为了让用户在日常办公中无需反复在对话框与目标工作区之间切换复制，Anthropic 为 Claude 桌面端和移动端引入了全新的语音与实时协同能力。该更新旨在让用户在任何应用场景中都能以更自然的语音代替打字，并进一步扩展了前不久在网页与桌面端推出的 Claude Code 语音交互生态。\n\n### 核心细节与数据\n本次更新带来了三大功能点：\n1. **桌面端 Quick Write（测试版）**：覆盖 Mac、Windows 和 Linux 桌面客户端。用户只需在任意应用或网页的输入框中按住快捷键即可口述，文字会直接就地输入，Claude 还支持自动润色口语表达。此外，通过第二个快捷键可要求 Claude 代写回复或修改选中文本。隐私方面，系统仅在按住快捷键时收音，不截屏、不存储音频，仅保留处理后的文本记录。\n2. **实时大声翻译（Live Translation 测试版）**：上线于 iPhone 和 Android 端，支持两人共用一部手机进行双向语音外放互译。\n3. **语种与任务能力扩展**：听写支持语言从 23 种增至 60 种，语音对话支持语言从 15 种扩充到 50 种（非英语目前为测试版）。在语音模式下，用户可在 Claude 执行查找笔记、制作幻灯片等后台任务时持续保持通话。\n\n### 影响与看点\nQuick Write 目前面向 Free、Pro、Max 和 Ultra 订阅用户开放测试，但暂不支持 Team 与企业版，且出于安全限制无法在终端或密码字段中使用。实时大声翻译与边聊边执行任务则仅限付费方案用户体验。Anthropic 提示翻译可能出错，关键信息需人工复核。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "Claude News",
+            "url": "https://claude.com/resources/articles/talk-instead-of-type"
+          }
+        ],
+        "source": "Claude News",
+        "url": "https://claude.com/resources/articles/talk-instead-of-type",
+        "date": "2026-12-17",
+        "is_new": true,
+        "tag": "更新"
+      },
+      {
         "id": "3e51495850",
         "provider": "deepseek",
         "title": "DeepSeek 迭代 V4.1-Flash 并优化端侧单卡推理性能",
@@ -230,7 +268,7 @@
         "source": "free-llm-intel (llm-news-deepseek.xml)",
         "url": "https://api-docs.deepseek.com/zh-cn/news/news261214",
         "date": "2026-12-14",
-        "is_new": true,
+        "is_new": false,
         "tag": "更新"
       },
       {
@@ -249,7 +287,7 @@
         "source": "free-llm-intel (llm-news-aliyun_qwen.xml)",
         "url": "https://qwen.ai/blog?id=qwen-svg",
         "date": "2026-12-10",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -272,7 +310,7 @@
         "source": "free-llm-intel (llm-news-zhipu_glm.xml)",
         "url": "https://docs.bigmodel.cn/cn/update/new-releases#2026-11-23-2",
         "date": "2026-12-02",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -730,6 +768,29 @@
     ],
     "company": [
       {
+        "id": "ab58cf1a13",
+        "provider": "anthropic",
+        "title": "Anthropic 发布新版《Claude 宪法》升级对齐规范",
+        "ai_summary": "针对日益自主的智能体行为细化品格要求与安全红线，强调端到端协作信任。",
+        "detail_article": "### 起因与背景\n随着 Claude 具备更强的自主行动能力，并逐渐在人类无法实时检查或难以预见的环境中执行任务，模型自身的品格与安全底线变得至关重要。Anthropic 正式发布第二版《Claude 宪法》（Constitution v2），在 2026 年 1 月第一版的基础上进行全面精简与系统性升级。该规范全文采用 CC0 1.0 协议开源，允许公众与开发者免费使用。\n\n### 核心细节与数据\n新版宪法的主要调整包括：\n1. **框架重构**：从 v1 的四级价值排序，转向围绕“Claude 的角色（Role）”与“Claude 的品格（Character）”的互动框架，将日常合规视作如同律师、法官履行职业规范般的角色要求。\n2. **多智能体自主协作规范**：新增针对多 Agent 协作及参与 AI 研发场景的安全准则。要求 Claude 像专业人士一样与其它 Agent 协作，但遇到非法违规行为时必须拒绝参与并主动向人类汇报；同时明确了长程自主任务中何时向人类寻求批准的机制，禁止通过非正当手段绕过障碍。\n3. **对齐论证与术语修正**：删除了可能引发“完全顺从”歧义的“可纠正性（corrigibility）”表述；将对安全的坚持直接建立在“从人类视角和证据来看是否安全可靠”上，避免随着模型能力提升自视过高而稀释对齐约束。\n\n### 影响与看点\nAnthropic 表示新版宪法大幅缩短了文本篇幅，日常使用中的模型行为不会出现剧烈突变。官方在训练中会将宪法转化为合成指导数据与行为样本。值得注意的是，文档新增了“Anthropic 观点背景”章节，探讨给模型赋予价值的初衷以及对模型道德利益的审慎思考，但该部分仅作为背景信息，不作为对模型的强制要求。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "Anthropic News",
+            "url": "https://www.anthropic.com/news/updating-claudes-constitution"
+          },
+          {
+            "name": "Anthropic Research",
+            "url": "https://www.anthropic.com/research/aligning-claude"
+          }
+        ],
+        "source": "Anthropic News",
+        "url": "https://www.anthropic.com/news/updating-claudes-constitution",
+        "date": "2026-12-21",
+        "is_new": true,
+        "tag": "政策"
+      },
+      {
         "id": "bd41625e2d",
         "provider": "xai",
         "title": "xAI 被曝长期违规调用 Claude 对话数据训练 Grok",
@@ -740,12 +801,16 @@
           {
             "name": "THE DECODER",
             "url": "https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers"
+          },
+          {
+            "name": "The New York Times",
+            "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html"
           }
         ],
         "source": "THE DECODER",
         "url": "https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers",
         "date": "2026-12-30",
-        "is_new": true,
+        "is_new": false,
         "tag": "争议"
       },
       {
@@ -768,7 +833,7 @@
         "source": "Hacker News (Claude)",
         "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
         "date": "2026-12-30",
-        "is_new": true,
+        "is_new": false,
         "tag": "波动反馈"
       },
       {
@@ -794,6 +859,14 @@
           {
             "name": "Hacker News (Claude)",
             "url": "https://news.ycombinator.com/item?id=51109643"
+          },
+          {
+            "name": "The New Stack",
+            "url": "https://thenewstack.io/no-claude-license-mitnc"
+          },
+          {
+            "name": "The Verge",
+            "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now"
           }
         ],
         "source": "THE DECODER",
@@ -1693,5 +1766,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2026-12-31 02:48 UTC+8"
+  "updated_at": "2026-12-31 08:46 UTC+8"
 }
