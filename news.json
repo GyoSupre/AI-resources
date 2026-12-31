@@ -74,7 +74,7 @@
           "price_note": ""
         }
       ],
-      "api_status": "operational"
+      "api_status": "degraded"
     },
     "google": {
       "latest_model": "Gemini 4 Carbon",
@@ -211,6 +211,25 @@
   "tabs": {
     "models": [
       {
+        "id": "47c8b33940",
+        "provider": "openai",
+        "title": "OpenAI 探索 AI 动画生成模型 Voyager",
+        "ai_summary": "展示首批模型 GPT-Ada，艺术家可借助 AI 创建并精细编辑完整动画。",
+        "detail_article": "### 起因与背景\nOpenAI 正在深入预览艺术家如何使用其先进模型构建完全可编辑的动画，并推出了 OpenAI Voyager 项目。随着代码编写与工具调用能力的演进，AI 模型已能够构建并驱动完整的虚拟世界。为了让创作者拥有精准的控制力，OpenAI 启动了 Voyager 项目，向选定的公司和研究机构提早开放这些前沿能力，旨在探索人机协作创造视觉作品的全新流程。\n\n### 核心细节与数据\nVoyager 计划中的首批模型之一为 GPT-Ada。该模型能编写代码并运用专业 3D 工具，构建动画影片所需的角色、环境与镜头运动。艺术家可对场景光照、角色表情时机等元素进行独立编辑与反复实验。在技术演示中，GPT-Ada 展现了高精度的物理与视觉模拟能力：在红围巾案例中，模型编排受力并通过连续物理模拟计算织物反应；在冰下城市案例中，模型跨越 900 万个网格单元模拟水下暗流与气泡运动，并追踪光线在玻璃双表面的折射与反射；在露珠案例中，模型以 0.14 毫米的分辨率模拟重力与表面张力，同时计入风力对叶片弯曲的影响；在鸟巢案例中，模型针对 4 种各具硬度和风阻的模拟纤维进行了可视化呈现。\n\n### 影响与看点\nGPT-Ada 赋予了创作者在整个制作周期内随时调整方案并保留核心细节的自由度。此外，由模型生成的底层 3D 资产具有极高的复用价值。团队已利用 GPT-Ada 将动画电影的 3D 世界转化为可供玩家自由探索、互动的可玩游戏，打通了影视动画与游戏开发之间的资产转换流程。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/animating-worlds"
+          }
+        ],
+        "source": "OpenAI Blog",
+        "url": "https://openai.com/index/animating-worlds",
+        "date": "2026-12-23",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
         "id": "dd191e6f64",
         "provider": "kimi",
         "title": "月之暗面发布以速度和成本为重点的小型模型 Kimi K3.2 Flash",
@@ -221,6 +240,10 @@
           {
             "name": "free-llm-intel (llm-news-moonshot_kimi.xml)",
             "url": "https://www.kimi.com/blog/kimi-k3-2-flash"
+          },
+          {
+            "name": "Hacker News (Kimi)",
+            "url": "https://twitter.com/casper_hansen_/status/2138353458055131327"
           }
         ],
         "source": "free-llm-intel (llm-news-moonshot_kimi.xml)",
@@ -753,6 +776,25 @@
     ],
     "company": [
       {
+        "id": "3c8f64f398",
+        "provider": "anthropic",
+        "title": "Anthropic 抵御外部网络攻击，宣布安全列为最高优先级",
+        "ai_summary": "CEO 确认成功拦截本周黑客攻击，将调集顶级核心研发人员专职投入安全。",
+        "detail_article": "### 起因与背景\n本周 Anthropic 遭遇外部黑客攻击，但成功进行了拦截。CEO Dario Amodei 随后在社交平台 X 上确认攻击者未能侵入 Anthropic 系统。此前，外界一直存在质疑声音，认为如果 AI 企业的安全防护过于薄弱、无法阻止竞争对手窃取并复现前沿模型，那么打造更强大 AI 所带来的地缘政治优势将荡然无存。面对行业攻击频发的态势，Amodei 对此作出了正面回应。\n\n### 核心细节与数据\nAmodei 坦言，与遭遇入侵的 Google 相比，Anthropic 本周可能存在运气的成分，谁能抵御攻击、谁会沦为受害者往往包含运气的因素，因此公司必须建立更强大的安全防线。在执行层面，Anthropic 在过去数月已将部分顶尖开发人员调往安全岗位，Amodei 宣布将在 1 月份进一步加大调配力度，正式把安全列为新一年的“最高优先级”。此外，针对 Google 遭受的攻击，虽然 Google 表示黑客获取了 Gemini 4 Hydrogen 和 Carbon 的代码，但始终未正式说明模型权重是否泄露，外界分析认为若能排除权重失窃 Google 早应予以澄清。\n\n### 影响与看点\nAmodei 明确指出，如果对手能够直接窃取前沿模型与知识产权，民主阵营的技术领先便毫无价值。他呼吁整个 AI 行业必须大幅加大在安全领域的资源投入，即使这一举措会拖慢模型本身的研发进度。这标志着头部前沿 AI 团队在战略重心上发生重大转变，防御模型机密外泄与知识产权防护已被置于研发速度之上。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/anthropic-fends-off-hackers-as-ceo-dario-amodei-pledges-to-make-security-its-top-priority"
+          }
+        ],
+        "source": "THE DECODER",
+        "url": "https://the-decoder.com/anthropic-fends-off-hackers-as-ceo-dario-amodei-pledges-to-make-security-its-top-priority",
+        "date": "2026-12-31",
+        "is_new": true,
+        "tag": "政策"
+      },
+      {
         "id": "ab58cf1a13",
         "provider": "anthropic",
         "title": "Anthropic 发布新版《Claude 宪法》升级对齐规范",
@@ -825,6 +867,22 @@
           {
             "name": "Hacker News (Claude)",
             "url": "https://declauding.org"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://www.tomshardware.com/tech-industry/cyber-security/claude-desktop-sent-plaintext-chat-titles-to-third-party-tracker-sift-through-a-cloaked-subdomain-telemetry-included-hardware-details-timestamps-and-chat-urls-with-zero-exemptions-for-enterprise-customers"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://www.hallattorneys.com/anthropic"
+          },
+          {
+            "name": "Lobsters AI",
+            "url": "https://www.axios.com/2026/12/29/anthropic-backlash-claude-secret-tracking-tool"
           }
         ],
         "source": "Hacker News (Claude)",
@@ -906,69 +964,14 @@
           {
             "name": "THE DECODER",
             "url": "https://the-decoder.com/meta-ai-chief-alexandr-wang-says-his-remarks-about-humans-being-so-stupid-that-ai-will-replace-them-were-a-thought-experiment"
+          },
+          {
+            "name": "量子位 (QbitAI)",
+            "url": "https://www.qbitai.com/2026/12/520409.html"
           }
         ],
         "source": "The Verge AI",
         "url": "https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording",
-        "date": "2026-12-29",
-        "is_new": false,
-        "tag": "争议"
-      },
-      {
-        "id": "4ac39f63b9",
-        "provider": "anthropic",
-        "title": "Anthropic 承认 Claude 桌面端偷跑设备扫描模块并致歉下线",
-        "ai_summary": "Anthropic就桌面端防欺诈扫描模块引发公愤致歉并删除数据。",
-        "detail_article": "### 起因与背景\nAnthropic 近期因在 Claude 桌面端和移动端应用中隐藏了名为“Umber Finch”的防欺诈测试模块而引发公众强烈批评。由于近期虚假账号批量注册和转售等账号滥用行为急剧增加，Anthropic 开发了该设备扫描模块。然而，由于缺乏透明度，未充分告知用户其对系统特征进行指纹识别的行为，导致该事件被曝光并引发争议。Anthropic 随后公开致歉，关闭了测试，并着手删除所收集的数据。\n\n### 核心细节与数据\n该测试模块在 2026 年 12 月 15 日至 27 日期间运行于 Claude 桌面端，影响了少于 10% 的 Free、Pro、Max 和 Ultra 个人账号，未涉及 Team、Enterprise、API 账号以及 Claude Code 终端、第三方安装和政府版本。iOS 和 Android 移动端应用也包含了类似的代码检查。模块收集的数据包括机器 ID、硬件序列号、TPM 公钥、处理器、内存、显卡、硬盘型号、操作系统版本、磁盘加密与防病毒状态、VPN/代理等网络设置以及时区和语言等区域设置，并且会在本地进行哈希处理。Anthropic 确认该测试未读取聊天记录、文档或键盘鼠标活动。\n\n### 影响与看点\nAnthropic 员工 Addy Osmani 在 X 平台上公开承认公司做得过火，并表示透明度严重不足。Anthropic 目前已禁用“Umber Finch”，正在通过软件更新（桌面端稳定版 20.3155.2 等）移除不活动的代码，并承诺删除绝大部分已收集的数据（除非法律另有规定）。公司正收紧软件更新的内部审查流程，将提升未来测试的透明度作为重要工作目标。",
-        "detail_mode": "long",
-        "sources": [
-          {
-            "name": "THE DECODER",
-            "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://news.ycombinator.com/item?id=51101985"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://news.ycombinator.com/item?id=51099141"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://news.ycombinator.com/item?id=51097445"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://daringfireball.net/linked/2026/12/29/trust-in-claude-is-eroding"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://www.reddit.com/r/ClaudeCode/comments/1ywsrey/two_new_anthropic_fingerprinting_software_found"
-          },
-          {
-            "name": "Lobsters AI",
-            "url": "https://www.axios.com/2026/12/29/anthropic-backlash-claude-secret-tracking-tool"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash"
-          },
-          {
-            "name": "Latent Space (AINews)",
-            "url": "https://latent.space/p/ainews-declaude"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://www.hallattorneys.com/dockets/anthropic"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://declauding.org"
-          }
-        ],
-        "source": "THE DECODER",
-        "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it",
         "date": "2026-12-29",
         "is_new": false,
         "tag": "争议"
@@ -984,6 +987,10 @@
           {
             "name": "THE DECODER",
             "url": "https://the-decoder.com/openai-prioritizes-revenue-and-efficiency-over-user-growth-ahead-of-its-planned-ipo"
+          },
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://247wallst.com/investing/2026/12/30/openai-lost-more-money-in-3-months-than-anthropic-has-in-its-entire-history-and-it-still-wants-to-go-public"
           }
         ],
         "source": "THE DECODER",
@@ -1736,5 +1743,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2026-12-31 20:45 UTC+8"
+  "updated_at": "2027-01-01 02:42 UTC+8"
 }
