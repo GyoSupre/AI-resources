@@ -226,7 +226,7 @@
         "source": "free-llm-intel (llm-news-moonshot_kimi.xml)",
         "url": "https://www.kimi.com/blog/kimi-k3-2-flash",
         "date": "2026-12-22",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -240,6 +240,10 @@
           {
             "name": "阿里云通义千问",
             "url": "https://qwen.ai/blog?id=qwen-image-3.5"
+          },
+          {
+            "name": "Latent Space (AINews)",
+            "url": "https://latent.space/p/ainews-alibaba-ships-the-3-image-model-and-the-1-tts-model-qwen-image-3-5-and-qwen-audio-4-but-no-lo"
           }
         ],
         "source": "阿里云通义千问",
@@ -482,29 +486,6 @@
         "tag": "新模型"
       },
       {
-        "id": "b0a2d38bb5",
-        "provider": "meta",
-        "title": "Meta 推出视频生成模型 Muse Video 2",
-        "ai_summary": "支持生成 30 秒高清视频，已集成至外部创意平台。",
-        "detail_article": "据科技媒体 The Next Web 报道，外部创意视频平台 Higgsfield 已正式接入 Meta 推出的全新视频生成模型 Muse Video 2。该模型支持生成长达 30 秒的高清视频片段，此次集成使创作者能够直接借助 Muse Video 2 的视频生成能力开展内容创作。",
-        "detail_mode": "short",
-        "sources": [
-          {
-            "name": "The Next Web",
-            "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWVCRTRUdVRvSTZSVFZKdGtnSlhjZ2l3QXg4Y3gzZTZIbVpGeTR6cG4wazZzQk5NeTcxRWR4YXJlVnZZWnFWSVpQellfTXNLd2RaT3hJYmdBV19PWWlITDlrMEFDYlFfRy1CeThnLVpGT0JOTDR4b0dseXZUa2pPMVlvTFo?oc=5"
-          },
-          {
-            "name": "free-llm-intel (llm-news-meta_llama.xml)",
-            "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features"
-          }
-        ],
-        "source": "The Next Web",
-        "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWVCRTRUdVRvSTZSVFZKdGtnSlhjZ2l3QXg4Y3gzZTZIbVpGeTR6cG4wazZzQk5NeTcxRWR4YXJlVnZZWnFWSVpQellfTXNLd2RaT3hJYmdBV19PWWlITDlrMEFDYlFfRy1CeThnLVpGT0JOTDR4b0dseXZUa2pPMVlvTFo?oc=5",
-        "date": "2026-12-28",
-        "is_new": false,
-        "tag": "更新"
-      },
-      {
         "id": "17c63f2760",
         "provider": "meta",
         "title": "Meta 开源音乐音源分离模型 Stem Fission",
@@ -724,33 +705,6 @@
         ],
         "is_new": false,
         "detail_article": "Google DeepMind 发布专题问答博客《Google 如何让 Gemini 重回前沿》，由研究负责人 Melvin Johnson 等人分享团队在模型后训练与对齐技术上的演进策略。该文章在 Hacker News 上引发广泛技术探讨，获得 492 次点赞和 260 条评论。"
-      },
-      {
-        "provider": "openai",
-        "title": "OpenAI 推出可编辑动画生成项目 Animating Worlds",
-        "ai_summary": "OpenAI 预览全新动画生成工具，支持艺术家全流程精细编辑分层动画。",
-        "key_points": [
-          "展示了创作者如何借助 AI 生成并交互式修改完全可控的动画素材，突破单向不可控生成的传统局限。",
-          "支持对角色动作、层级骨骼以及关键帧视觉样式进行深度二次调整，适配专业生产管线。",
-          "OpenAI 官方博客发布 Animating Worlds 项目，展示了艺术家如何通过 AI 创作并调整完全可编辑的动画内容。"
-        ],
-        "source": "OpenAI Blog",
-        "url": "https://openai.com/index/animating-worlds",
-        "date": "2026-12-23",
-        "tag": "新模型",
-        "id": "47c8b33940",
-        "sources": [
-          {
-            "name": "OpenAI Blog",
-            "url": "https://openai.com/index/animating-worlds"
-          },
-          {
-            "name": "OpenAI Blog",
-            "url": "https://openai.com/index/chatgpt-financial-services-updates"
-          }
-        ],
-        "is_new": false,
-        "detail_article": "OpenAI 官方博客发布名为 Animating Worlds 的全新项目深度预览。与传统黑盒式“文生视频”只能整段重绘不同，该项目聚焦于创作管线的实际需求，允许数字艺术家利用 AI 生成并交互式修改全可编辑动画。\n\n技术不仅能控制整体场景动力学，还支持分层、骨骼或局部形变的精细调整，标志着生成式视觉模型正从不可控的单纯展示向生产级专业工作流大步迈进。"
       },
       {
         "provider": "openai",
@@ -999,6 +953,18 @@
           {
             "name": "Hacker News (Claude)",
             "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash"
+          },
+          {
+            "name": "Latent Space (AINews)",
+            "url": "https://latent.space/p/ainews-declaude"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://www.hallattorneys.com/dockets/anthropic"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://declauding.org"
           }
         ],
         "source": "THE DECODER",
@@ -1770,5 +1736,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2026-12-31 14:58 UTC+8"
+  "updated_at": "2026-12-31 20:45 UTC+8"
 }
