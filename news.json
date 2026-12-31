@@ -211,6 +211,25 @@
   "tabs": {
     "models": [
       {
+        "id": "dd191e6f64",
+        "provider": "kimi",
+        "title": "月之暗面发布以速度和成本为重点的小型模型 Kimi K3.2 Flash",
+        "ai_summary": "月之暗面推出Kimi K3.2 Flash，支持1M上下文与原生图视频输入。",
+        "detail_article": "### 起因与背景\n自 Kimi K3 发布以来，许多用户一直希望获得一款响应速度更快、使用成本更低且适用于日常工作的模型。为此，月之暗面推出了首款注重速度与成本效益的小型模型 Kimi K3.2 Flash。官方表示，尽管在处理高要求任务时 K3.1 Pro 依然更强，且 K3.2 Flash 与顶尖前沿模型之间仍存在性能差距，但该模型在轻量化高频调用场景中提供了全新的兼顾方案。\n\n### 核心细节与数据\nKimi K3.2 Flash 拥有 1M 上下文窗口，原生支持图像与视频输入，在编程、推理与智能体任务中表现扎实。该模型已针对华为昇腾 Ascend 950DT 与平头哥真悟 M890 等多款芯片进行了深度适配与优化，在无损模型质量的前提下大幅提升推理效率。强化学习（RL）训练展示了其在视觉编程中构建场景几何、材质渲染与粒子动效的显著演进。在价格方面，API 未缓存输入为 0.30 美元/百万 tokens，输出为 1.20 美元/百万 tokens；命中缓存的输入价格仅为 0.006 美元/百万 tokens，降幅达 98%。\n\n### 影响与看点\nK3.2 Flash 适合文档处理、信息抽取等高吞吐任务，以及实时助手和多步骤浏览器自动化操作。在工程落地中，它可作为子智能体与充当协调者的 K3.1 Pro 协作，并行处理代码探索与测试验证。目前该模型存在倾向过度解释、极高推理档位下容易过度思考，以及偶尔越界探索文件等局限。模型现已接入网页端、App 及 Kimi Code，API 与权重开源将在未来数周内推出。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "free-llm-intel (llm-news-moonshot_kimi.xml)",
+            "url": "https://www.kimi.com/blog/kimi-k3-2-flash"
+          }
+        ],
+        "source": "free-llm-intel (llm-news-moonshot_kimi.xml)",
+        "url": "https://www.kimi.com/blog/kimi-k3-2-flash",
+        "date": "2026-12-22",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
         "id": "00ee56af0f",
         "provider": "qwen",
         "title": "阿里发布生编一体图像模型 Qwen-Image-3.5",
@@ -226,7 +245,7 @@
         "source": "阿里云通义千问",
         "url": "https://qwen.ai/blog?id=qwen-image-3.5",
         "date": "2026-12-30",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -245,7 +264,7 @@
         "source": "Claude News",
         "url": "https://claude.com/resources/articles/talk-instead-of-type",
         "date": "2026-12-17",
-        "is_new": true,
+        "is_new": false,
         "tag": "更新"
       },
       {
@@ -343,6 +362,10 @@
           {
             "name": "free-llm-intel (llm-news-meta_llama.xml)",
             "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together"
+          },
+          {
+            "name": "free-llm-intel (llm-news-meta_llama.xml)",
+            "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features"
           }
         ],
         "source": "free-llm-intel (llm-news-meta_llama.xml)",
@@ -541,6 +564,10 @@
           {
             "name": "free-llm-intel (llm-news-google_gemini.xml)",
             "url": "https://aistudio.google.com/docs/changelog#12-18-2026"
+          },
+          {
+            "name": "Google AI Blog",
+            "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026"
           }
         ],
         "source": "Google AI Blog",
@@ -716,6 +743,10 @@
           {
             "name": "OpenAI Blog",
             "url": "https://openai.com/index/animating-worlds"
+          },
+          {
+            "name": "OpenAI Blog",
+            "url": "https://openai.com/index/chatgpt-financial-services-updates"
           }
         ],
         "is_new": false,
@@ -787,7 +818,7 @@
         "source": "Anthropic News",
         "url": "https://www.anthropic.com/news/updating-claudes-constitution",
         "date": "2026-12-21",
-        "is_new": true,
+        "is_new": false,
         "tag": "政策"
       },
       {
@@ -828,6 +859,18 @@
           {
             "name": "Hacker News (Claude)",
             "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now"
+          },
+          {
+            "name": "Latent Space (AINews)",
+            "url": "https://latent.space/p/ainews-declaude"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://www.hallattorneys.com/dockets/anthropic"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://declauding.org"
           }
         ],
         "source": "Hacker News (Claude)",
@@ -835,45 +878,6 @@
         "date": "2026-12-30",
         "is_new": false,
         "tag": "波动反馈"
-      },
-      {
-        "id": "124e8a9ddc",
-        "provider": "anthropic",
-        "title": "Anthropic 限制企业零数据保留政策并引发 #DeClaude 抵制风波",
-        "ai_summary": "强制留存企业数据30天加剧开发者对监控的不满，社区抵制情绪集中爆发。",
-        "detail_article": "### 起因与背景\n尽管 Anthropic 股价在 IPO 后大涨推动市值突破 2 万亿美元，且旗下 Opus/Sonnet 5.6 被广泛视为主流前沿大模型，但开发者社区对其信任度却跌至低谷。继此前限制第三方使用其模型预训练数据引发“过河拆桥”的争议后，周末曝光的一起桌面端静默扫描事件彻底点燃了技术社区的不满情绪，在 Hacker News 等平台引发了大规模的“#DeClaude”注销与抵制浪潮。\n\n### 核心细节与数据\n事件起因是有用户在离线 Windows 环境下测试发现，Claude Desktop 内置的加密模块“Umber Finch”执行了 153 次系统查询并生成了包含 136 个字段的报告。Anthropic 成员 Addy Osmani 随后证实，这是在 12 月 15 日至 27 日期间针对少于 10% 的 Free、Pro、Max 和 Ultra 个人账户展开的小规模测试（排除 Team、企业、API 及 Claude Code 终端账户）。该模块收集了设备识别码、杀毒软件状态以及 VPN/代理使用情况，官方强调其目的是打击账号农场与倒卖商，未读取聊天、文档或键入内容，目前该测试已关闭，相关数据在满足法律留存要求的前提下正被删除。\n\n### 影响与看点\n尽管安全圈人士指出类似检测在防滥用中较为普遍，但缺乏透明度的后台扫描仍严重伤及开发者群体的信任，Hacker News 榜单一度充斥着卸载指南与负面指控。虽然部分核心用户的流失短期内看似不影响大局，但社区情绪的彻底反转为其他竞品创造了蚕食份额的机会；在竞争对手高频推新的背景下，该信任危机对 Anthropic 后续的营收增长与开发者生态构成潜在考验。",
-        "detail_mode": "long",
-        "sources": [
-          {
-            "name": "THE DECODER",
-            "url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6"
-          },
-          {
-            "name": "Latent Space (AINews)",
-            "url": "https://latent.space/p/ainews-declaude"
-          },
-          {
-            "name": "Hacker News (OpenAI)",
-            "url": "https://news.ycombinator.com/item?id=51100230"
-          },
-          {
-            "name": "Hacker News (Claude)",
-            "url": "https://news.ycombinator.com/item?id=51109643"
-          },
-          {
-            "name": "The New Stack",
-            "url": "https://thenewstack.io/no-claude-license-mitnc"
-          },
-          {
-            "name": "The Verge",
-            "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now"
-          }
-        ],
-        "source": "THE DECODER",
-        "url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6",
-        "date": "2026-12-30",
-        "is_new": false,
-        "tag": "争议"
       },
       {
         "id": "b038338197",
@@ -1766,5 +1770,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2026-12-31 08:46 UTC+8"
+  "updated_at": "2026-12-31 14:58 UTC+8"
 }
