@@ -74,7 +74,7 @@
           "price_note": ""
         }
       ],
-      "api_status": "degraded"
+      "api_status": "operational"
     },
     "google": {
       "latest_model": "Gemini 4 Carbon",
@@ -225,12 +225,16 @@
           {
             "name": "Simon Willison (LLM)",
             "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1"
+          },
+          {
+            "name": "Latent Space (AINews)",
+            "url": "https://latent.space/p/ainews-grok-5"
           }
         ],
         "source": "SpaceX SI / xAI (Mirror)",
         "url": "https://spacexsi.com/news/grok-5",
         "date": "2026-12-31",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -814,7 +818,7 @@
         "source": "Mooth AI Blog",
         "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
         "date": "2026-12-31",
-        "is_new": true,
+        "is_new": false,
         "tag": "争议"
       },
       {
@@ -929,6 +933,14 @@
           {
             "name": "Hacker News (Claude)",
             "url": "https://news.ycombinator.com/item?id=51139409"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51140488"
+          },
+          {
+            "name": "Claude Support",
+            "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider"
           }
         ],
         "source": "Hacker News (Claude)",
@@ -1793,5 +1805,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-01 08:45 UTC+8"
+  "updated_at": "2027-01-01 14:58 UTC+8"
 }
