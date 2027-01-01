@@ -248,6 +248,10 @@
           {
             "name": "OpenAI Blog",
             "url": "https://openai.com/index/animating-worlds"
+          },
+          {
+            "name": "Simon Willison (LLM)",
+            "url": "https://simonwillison.net/2026/Dec/30/jarvis"
           }
         ],
         "source": "OpenAI Blog",
@@ -813,6 +817,14 @@
           {
             "name": "Mooth AI Blog",
             "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
+          },
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs"
+          },
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://github.com/openai/codex/issues/71902"
           }
         ],
         "source": "Mooth AI Blog",
@@ -941,6 +953,14 @@
           {
             "name": "Claude Support",
             "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider"
+          },
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift"
+          },
+          {
+            "name": "Interconnects AI",
+            "url": "https://www.interconnects.ai/p/anthropics-guardrails-against-open"
           }
         ],
         "source": "Hacker News (Claude)",
@@ -1805,5 +1825,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-01 14:58 UTC+8"
+  "updated_at": "2027-01-01 20:47 UTC+8"
 }
