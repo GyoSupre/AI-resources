@@ -211,6 +211,29 @@
   "tabs": {
     "models": [
       {
+        "id": "bf63ea3e0b",
+        "provider": "xai",
+        "title": "xAI 发布下一代前沿模型 Grok 5 测试版",
+        "ai_summary": "测试版主打编程与长程知识工作，多项基准表现对标顶尖竞品。",
+        "detail_article": "### 起因与背景\nxAI 官方宣布推出全新前沿模型 Grok 5 的测试版（Beta）。该模型定位为面向编程、工程设计以及复杂知识工作的下一代前沿大模型，旨在解决工程、数学和科学领域的重大难题。Grok 5 采用 1.8 万亿参数的循环 Transformer 架构，训练使用了 100 万亿 token，并在由 220,000 张 NVIDIA GPU 组成的集群上历时 11 天完成训练，全面启用了全新的自研 C++ 技术栈与底层优化。\n\n### 核心细节与数据\n在真实世界的 SpaceX 与 Tesla 工程基准测试中，Grok 5 表现优异，超越了所有公开可用模型，Artificial Analysis 等基准将其评为最强模型之一。测试显示，Grok 5 能够胜任芯片设计、飞行软件、车辆仿真等高难度任务，并在此前的多个复杂生成演示中大显身手——例如从单次会话中运行 29,000 个智能体并产出 450 万行代码，或者仅用 82 秒的手机视频重建出 3D 办公室场景并实时渲染 215 万个三角形。此外，在成本效率方面，Grok 5 同样处于帕累托前沿：在 Artificial Analysis Briefcase 测试中，其成本比 GPT-6.3 Astra 低 55%；在 Databricks OfficeQA Pro V2 测试中，其每项任务成本比 Gemini 4 Neon 低约 40%，比 Claude Fable 5.2 低 60%。\n\n### 影响与看点\n在测试期间，Grok 5 的 API 价格限时提供 5 折优惠，并配有大幅提升的使用额度，xAI 正在招募愿意分享反馈的开发者加入测试。官方在测试中注重模型的安全性与实用平衡，确保其在拒绝严重危害的同时，不拒绝网络安全、机器学习及游戏开发等合法工作。测试结果还表明，Grok 5 在 Bot 中的每轮响应速度提升了 25% 至 40%，首条回复速度快了约 60%，其整体用户满意度与当前其他前沿模型处于同一水平，展现出强大的长任务处理能力和实际应用潜力。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "SpaceX SI / xAI (Mirror)",
+            "url": "https://spacexsi.com/news/grok-5"
+          },
+          {
+            "name": "Simon Willison (LLM)",
+            "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1"
+          }
+        ],
+        "source": "SpaceX SI / xAI (Mirror)",
+        "url": "https://spacexsi.com/news/grok-5",
+        "date": "2026-12-31",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
         "id": "47c8b33940",
         "provider": "openai",
         "title": "OpenAI 探索 AI 动画生成模型 Voyager",
@@ -226,7 +249,7 @@
         "source": "OpenAI Blog",
         "url": "https://openai.com/index/animating-worlds",
         "date": "2026-12-23",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -776,6 +799,25 @@
     ],
     "company": [
       {
+        "id": "4ec1379169",
+        "provider": "openai",
+        "title": "ChatGPT 桌面端被曝关闭数据共享开关仍上传本地代码",
+        "ai_summary": "独立审计显示，即使关闭训练与分析选项，客户端仍违规向云端同步代码。",
+        "detail_article": "独立审计与 Hacker News 社区热议显示，OpenAI 的 ChatGPT 桌面端近期被曝光：即便用户在设置中手动关闭了数据共享与分析选项，客户端依然会违规将本地代码上传至云端服务器。相关讨论在技术社区引发广泛关注与热议。",
+        "detail_mode": "short",
+        "sources": [
+          {
+            "name": "Mooth AI Blog",
+            "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
+          }
+        ],
+        "source": "Mooth AI Blog",
+        "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+        "date": "2026-12-31",
+        "is_new": true,
+        "tag": "争议"
+      },
+      {
         "id": "3c8f64f398",
         "provider": "anthropic",
         "title": "Anthropic 抵御外部网络攻击，宣布安全列为最高优先级",
@@ -791,7 +833,7 @@
         "source": "THE DECODER",
         "url": "https://the-decoder.com/anthropic-fends-off-hackers-as-ceo-dario-amodei-pledges-to-make-security-its-top-priority",
         "date": "2026-12-31",
-        "is_new": true,
+        "is_new": false,
         "tag": "政策"
       },
       {
@@ -883,6 +925,10 @@
           {
             "name": "Lobsters AI",
             "url": "https://www.axios.com/2026/12/29/anthropic-backlash-claude-secret-tracking-tool"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://news.ycombinator.com/item?id=51139409"
           }
         ],
         "source": "Hacker News (Claude)",
@@ -1203,6 +1249,10 @@
           {
             "name": "Hacker News",
             "url": "https://news.ycombinator.com/item?id=51074534"
+          },
+          {
+            "name": "Google DeepMind Blog",
+            "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents"
           }
         ],
         "is_new": false,
@@ -1743,5 +1793,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-01 02:42 UTC+8"
+  "updated_at": "2027-01-01 08:45 UTC+8"
 }
