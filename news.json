@@ -229,6 +229,10 @@
           {
             "name": "Latent Space (AINews)",
             "url": "https://latent.space/p/ainews-grok-5"
+          },
+          {
+            "name": "THE DECODER",
+            "url": "https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic"
           }
         ],
         "source": "SpaceX SI / xAI (Mirror)",
@@ -317,6 +321,10 @@
           {
             "name": "Claude News",
             "url": "https://claude.com/resources/articles/talk-instead-of-type"
+          },
+          {
+            "name": "free-llm-intel (llm-news-anthropic.xml)",
+            "url": "https://claude.com/resources/articles/claude-3d-builds"
           }
         ],
         "source": "Claude News",
@@ -807,6 +815,25 @@
     ],
     "company": [
       {
+        "id": "953292800c",
+        "provider": "anthropic",
+        "title": "Anthropic 承认无意中将用户聊天及位置数据传输给第三方",
+        "ai_summary": "Anthropic 承认其 Claude 聊天标题与位置数据被长期误传至防欺诈平台 Sift。",
+        "detail_article": "### 起因与背景\n事件起因于用户近期发现 Claude 客户端正在向第三方防欺诈服务商 Sift 传输数据。在此之前，Anthropic 刚从 Claude 桌面端移除了在后台静默收集设备信息的“Umber Finch”模块，随后又移除了同样涉嫌收集设备信息的“Glistening Summit”工具。在多起设备数据收集行为曝光并引发社区质疑后，Anthropic 正式发布声明，承认公司在长达两年多的时间里，“无意中”将用户的聊天标题与位置数据持续发送给了用于识别虚假账户的 Sift 平台，并坦承 Sift 并不需要这些数据，官方原本不应进行传输。\n\n### 核心细节与数据\n根据 Anthropic 披露的调查细节，该数据共享问题影响了 2024 年 6 月至 2026 年 12 月期间使用 Claude Web 端和桌面端的所有方案用户。在此期间，被传输的内容包括聊天、项目（projects）以及工件（artifacts）的标题；虽然多数标题为模型自动生成的简短摘要，但部分标题会逐字直接摘录用户的提示词。此外，在 2026 年的部分时间段内，桌面端 Claude Code 以及 Web 端和桌面端 Claude Duet 也受到了波及。若移动端用户授予了定位权限，其位置数据在 2025 年 9 月至 2026 年 7 月间同样被同步发送给 Sift。同时，带有预填充提示词的网页 URL 也在传输之列，极易泄露对话内容。\n\n### 影响与看点\nAnthropic 表示目前正与 Sift 紧密合作以彻底清除这些外泄数据，并补充说明 Sift 已向其保证绝不会将此类数据用于模型训练。针对这起严峻的隐私风波，Anthropic 首席技术官 Rahul Patil 在社交媒体 X 上公开表示，团队已深入审查用户隐私与反欺诈机制，并承认在此过程中“确实发现了一些错误”。Patil 承诺，Anthropic 接下来将正式发布一套明确的隐私原则，同时针对所有供应商合作关系和公司内部的数据收集规范展开全面审计。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "The Verge AI",
+            "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift"
+          }
+        ],
+        "source": "The Verge AI",
+        "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
+        "date": "2027-01-01",
+        "is_new": true,
+        "tag": "争议"
+      },
+      {
         "id": "4ec1379169",
         "provider": "openai",
         "title": "ChatGPT 桌面端被曝关闭数据共享开关仍上传本地代码",
@@ -825,6 +852,10 @@
           {
             "name": "Hacker News (OpenAI)",
             "url": "https://github.com/openai/codex/issues/71902"
+          },
+          {
+            "name": "Hacker News (OpenAI)",
+            "url": "https://news.ycombinator.com/item?id=51143884"
           }
         ],
         "source": "Mooth AI Blog",
@@ -1825,5 +1856,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-01 20:47 UTC+8"
+  "updated_at": "2027-01-02 02:39 UTC+8"
 }
