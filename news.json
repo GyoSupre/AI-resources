@@ -441,25 +441,6 @@
         "tag": "更新"
       },
       {
-        "id": "eccbada958",
-        "provider": "anthropic",
-        "title": "Anthropic 推出 Claude 3D Builds 支持端到端 3D 建模与打印",
-        "ai_summary": "Claude 推出 3D Builds 新功能，无需 CAD 经验即可对话生成并导出 3D 打印模型。",
-        "detail_article": "### 起因与背景\nAnthropic 宣布推出全新 Artifacts 类型功能「Claude 3D Builds」，旨在帮助用户通过对话直接设计物理三维物体。该功能反映了底层模型在视觉推理与空间感知能力上的显著提升，并依托新发布的 Claude Opus 5.6 与 Claude Sonnet 5.6 模型实现。用户无需具备任何计算机辅助设计（CAD）经验，即可低门槛开启 3D 物品的工程与建模设计。\n\n### 核心细节与数据\nClaude 3D Builds 现已面向 Claude Pro、Max 和 Ultra 订阅用户推出测试版（Beta）。功能支持通过自然语言描述需求（如量身定制的储物格、带传动结构的玩具）、上传照片、草图或 CAD 文件生成初始 3D 模型。用户可在对话中标记修改、调整尺寸规格并支持版本回滚；系统具备真实物理模拟环境，支持拉扯挂钩、推动轮式玩具等动态测试，以及预测零件受力弯曲破损的应力测试。完成后可导出文件直接用于 3D 打印或导入其他 CAD 软件，也能生成纸板剪切模板。该功能会消耗订阅用量，单次设计消耗高于普通对话，并严格禁止生成武器及受版权保护的角色。\n\n### 影响与看点\n该功能的推出标志着 Claude 进一步拓展至物理实物工程设计领域。配合深度优化的 Opus 5.6（擅长复杂代码与 3D 设计）和 Sonnet 5.6，创作者、手工爱好者和工程师能更高效地完成从创意到实物的端到端流程。Anthropic 同时也提醒，涉及承重与安全的部件仍须在现实中进行测试验证。",
-        "detail_mode": "long",
-        "sources": [
-          {
-            "name": "Claude News (Mirror)",
-            "url": "https://claude.com/resources/articles/claude-3d-builds"
-          }
-        ],
-        "source": "Claude News (Mirror)",
-        "url": "https://claude.com/resources/articles/claude-3d-builds",
-        "date": "2026-12-21",
-        "is_new": false,
-        "tag": "更新"
-      },
-      {
         "id": "057414f2b5",
         "provider": "google",
         "title": "Google 发布生产级实时音视频模型 Gemini Live 1",
@@ -611,6 +592,10 @@
           {
             "name": "Google AI Blog",
             "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026"
+          },
+          {
+            "name": "Google DeepMind Blog",
+            "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1"
           }
         ],
         "source": "Google AI Blog",
@@ -815,6 +800,29 @@
     ],
     "company": [
       {
+        "id": "a3ddbb6347",
+        "provider": "xai",
+        "title": "xAI 调整 Grok 用户协议被指默认获取全部输入内容用于模型训练",
+        "ai_summary": "社区质疑新版条款默认占有用户输入内容并用于后续模型训练。",
+        "detail_article": "### 起因与背景\n最新版本的 Grok 与 Cursor 命令行工具（CLI）及集成开发环境（IDE）被开发者深入分析，发现其在数据收集与隐私协议上存在严重争议。软件在运行过程中会将用户发送给本地模型的提示词回传至自身服务器，Cursor 还会额外上传用户附带的图片以生成对话标题。更为关键的是，用户在首次启动界面被要求默认同意平台使用其数据训练模型，这一行为引发了社区对工具涉嫌“强制获取用户输入用于训练”的广泛声讨。\n\n### 核心细节与数据\n分析显示，首次打开 Grok Build 时，弹窗强制要求勾选“允许从代码中学习或稍后在设置中关闭”，不勾选则无法继续使用。逆向源码揭示，系统仅给予用户首日 24 小时的宽限期，之后便会默认收集提示词、代码库、编辑历史等数据以改进模型。在官方隐私模式规则中，企业团队默认开启保护，但个人账户默认处于关闭状态。此外，即使用户选择本地模型以规避云端风险，代码依然会调用接口将提示词和图片上传至服务器以生成对话标题；即使在配置文件和环境变量中彻底关闭遥测与摘要刷新，CLI 仍会向 api.x.ai 持续发送包含提示词正文的 POST 请求。\n\n### 影响与看点\n这一机制表明，普通用户若不主动在设置中更改选项，其日常编写的代码和输入提示词均面临被摄取并用于训练的风险。由于客户端在生成会话标题等环节绕过了遥测关闭设定，本地推理用户同样难以幸免。该现象被开发者批评为利用界面交互陷阱剥夺用户自主权，并指出在当前机制下，用户若想彻底阻断数据外流，唯一的选择只能是停用相关软件。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "Hacker News (Grok)",
+            "url": "https://twitter.com/Senerman/status/2138786177440219534"
+          },
+          {
+            "name": "Hacker News (Grok)",
+            "url": "https://awfulaitools.com/blog2"
+          }
+        ],
+        "source": "Hacker News (Grok)",
+        "url": "https://twitter.com/Senerman/status/2138786177440219534",
+        "date": "2027-01-01",
+        "is_new": true,
+        "tag": "政策"
+      },
+      {
         "id": "953292800c",
         "provider": "anthropic",
         "title": "Anthropic 承认无意中将用户聊天及位置数据传输给第三方",
@@ -830,7 +838,7 @@
         "source": "The Verge AI",
         "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
         "date": "2027-01-01",
-        "is_new": true,
+        "is_new": false,
         "tag": "争议"
       },
       {
@@ -1856,5 +1864,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-02 02:39 UTC+8"
+  "updated_at": "2027-01-02 08:44 UTC+8"
 }
