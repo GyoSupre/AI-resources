@@ -842,6 +842,10 @@
           {
             "name": "Hacker News",
             "url": "https://news.ycombinator.com/item?id=51149095"
+          },
+          {
+            "name": "Hacker News (Claude)",
+            "url": "https://www.bloomberg.com/news/articles/2027-01-01/anthropic-apologizes-for-sharing-claude-chat-and-location-data"
           }
         ],
         "source": "The Verge AI",
@@ -1881,5 +1885,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-02 20:41 UTC+8"
+  "updated_at": "2027-01-03 02:34 UTC+8"
 }
