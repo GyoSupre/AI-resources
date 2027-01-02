@@ -226,7 +226,7 @@
         "source": "Google AI Studio",
         "url": "https://aistudio.google.com/docs/changelog#12-18-2026",
         "date": "2026-12-18",
-        "is_new": true,
+        "is_new": false,
         "tag": "新模型"
       },
       {
@@ -807,6 +807,14 @@
           {
             "name": "xAI Legal",
             "url": "https://spacexsi.com/legal/terms-of-service"
+          },
+          {
+            "name": "Hacker News",
+            "url": "https://news.ycombinator.com/item?id=51152617"
+          },
+          {
+            "name": "Hacker News",
+            "url": "https://news.ycombinator.com/item?id=51149357"
           }
         ],
         "source": "Hacker News (Grok)",
@@ -830,6 +838,10 @@
           {
             "name": "量子位",
             "url": "https://www.qbitai.com/2027/01/520542.html"
+          },
+          {
+            "name": "Hacker News",
+            "url": "https://news.ycombinator.com/item?id=51149095"
           }
         ],
         "source": "The Verge AI",
@@ -865,6 +877,10 @@
           {
             "name": "量子位",
             "url": "https://www.qbitai.com/2027/01/520518.html"
+          },
+          {
+            "name": "Hacker News",
+            "url": "https://news.ycombinator.com/item?id=51133672"
           }
         ],
         "source": "Mooth AI Blog",
@@ -1865,5 +1881,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-02 14:41 UTC+8"
+  "updated_at": "2027-01-02 20:41 UTC+8"
 }
