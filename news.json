@@ -211,6 +211,25 @@
   "tabs": {
     "models": [
       {
+        "id": "dcd1b1b3e9",
+        "provider": "google",
+        "title": "Google 全面开放 Gemini Helium 模型 API",
+        "ai_summary": "作为 Hydrogen 后继者正式 GA，兼具高推理速度与 1M 上下文。",
+        "detail_article": "### 起因与背景\n\n2026 年 12 月 18 日，Google 宣布 Gemini Helium（gemini-helium）模型正式进入通用可用性（GA）阶段，同步上线 Google AI Studio 与 Gemini API，全面覆盖 Interactions API 及 generateContent 接口，并面向免费与付费套餐用户开放。作为 gemini-4-hydrogen 的正统后继模型，Gemini Helium 主打高智能、高速率与高运行效率的结合，旨在为大批量工作负载、并行子 Agent、计算机操作、编程及日常复杂任务提供更强大的底层支撑。\n\n### 核心细节与数据\n\n在规格与控制机制上，Gemini Helium 提供统一的 1M token 上下文窗口，单次请求默认截取 64K token。模型提供了五种可灵活配置的“思考级别”（minimal 表示近乎关闭思考，此外还有 low、medium、默认配置 high 以及 xhigh），以满足不同精度的推理需求。在多模态方面，系统新增了默认的“AUTO”视频处理模式（通过在 generateContent 中设置 media_processing=\"AUTO\" 启用），由服务端根据视频长度自动分配路径，短视频走静态处理，长视频走 Agent 式处理流程，免除客户端预检时长的工作。针对 PDF 解析，平台简化了页面提取机制：默认仅提取 page_image；将 content_layers 设为 [\"page_image\", \"page_text\"] 可同步提取文本与图像；若仅指定 [\"page_text\"] 则不渲染图像，且显式提取的文本 token 将产生计费。\n\n### 影响与看点\n\nGemini Helium 为开发者在并行 Agent 构建和批量数据处理上提供了更弹性的控制手段。服务端全自动的长短视频自适应管线，显著降低了多模态视频交互系统的开发复杂度。五档思考级别的开放与按需细化的 PDF 解析计费模式，有助于开发者在延迟、质量与成本之间精准权衡。支持该特性的 Google GenAI SDK 已默认启用相关能力，相关批处理速率限制与定价细节也已同步生效。",
+        "detail_mode": "long",
+        "sources": [
+          {
+            "name": "Google AI Studio",
+            "url": "https://aistudio.google.com/docs/changelog#12-18-2026"
+          }
+        ],
+        "source": "Google AI Studio",
+        "url": "https://aistudio.google.com/docs/changelog#12-18-2026",
+        "date": "2026-12-18",
+        "is_new": true,
+        "tag": "新模型"
+      },
+      {
         "id": "bf63ea3e0b",
         "provider": "xai",
         "title": "xAI 发布下一代前沿模型 Grok 5 测试版",
@@ -575,36 +594,6 @@
         "tag": "实测"
       },
       {
-        "id": "6bce76f242",
-        "provider": "google",
-        "title": "Google 发布 2026 年度研究回顾：推出高能效 Gemini Helium 模型",
-        "ai_summary": "Google 年度回顾聚焦智能体时代，推出兼具速度与效率的 Gemini Helium 模型。",
-        "detail_article": "Google 发布《2026 年度研究回顾》，系统梳理了过去一年在 Gemini 基础模型、定制硬件及科研工具上的前沿进展，重点展示了 AI 如何迈入智能体时代并加速医学发现与灾害预警。\n\n文中特别介绍了全新推出的 Gemini Helium 模型，主打兼具顶尖智能与高速低耗特性，专为高并发负载、并行子智能体及复杂日常任务打造。此外，Google 在开放模型、交互式世界模型及机器人领域也实现重要突破，并同步强化了安全与风险缓解机制。",
-        "sources": [
-          {
-            "name": "Google AI Blog",
-            "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review"
-          },
-          {
-            "name": "free-llm-intel (llm-news-google_gemini.xml)",
-            "url": "https://aistudio.google.com/docs/changelog#12-18-2026"
-          },
-          {
-            "name": "Google AI Blog",
-            "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026"
-          },
-          {
-            "name": "Google DeepMind Blog",
-            "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1"
-          }
-        ],
-        "source": "Google AI Blog",
-        "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
-        "date": "2026-12-18",
-        "is_new": false,
-        "tag": "新模型"
-      },
-      {
         "id": "b2314f97e6",
         "provider": "google",
         "title": "Google 汇总 Gemini 与搜索 AI 模式升级：Meet 支持 63 语种实时互译",
@@ -814,12 +803,16 @@
           {
             "name": "Hacker News (Grok)",
             "url": "https://awfulaitools.com/blog2"
+          },
+          {
+            "name": "xAI Legal",
+            "url": "https://spacexsi.com/legal/terms-of-service"
           }
         ],
         "source": "Hacker News (Grok)",
         "url": "https://twitter.com/Senerman/status/2138786177440219534",
         "date": "2027-01-01",
-        "is_new": true,
+        "is_new": false,
         "tag": "政策"
       },
       {
@@ -833,6 +826,10 @@
           {
             "name": "The Verge AI",
             "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift"
+          },
+          {
+            "name": "量子位",
+            "url": "https://www.qbitai.com/2027/01/520542.html"
           }
         ],
         "source": "The Verge AI",
@@ -864,6 +861,10 @@
           {
             "name": "Hacker News (OpenAI)",
             "url": "https://news.ycombinator.com/item?id=51143884"
+          },
+          {
+            "name": "量子位",
+            "url": "https://www.qbitai.com/2027/01/520518.html"
           }
         ],
         "source": "Mooth AI Blog",
@@ -1864,5 +1865,5 @@
     }
   ],
   "leaderboard_note": "手动维护核实基线（2026-12 底 · 9 家 20 模型）",
-  "updated_at": "2027-01-02 08:44 UTC+8"
+  "updated_at": "2027-01-02 14:41 UTC+8"
 }
